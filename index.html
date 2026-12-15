@@ -1,0 +1,1804 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111112">
+<title>PCX125 부품 주문요청</title>
+<style>
+:root{
+  --red:#e10600; --red-dk:#a80400; --red-soft:#fdecea;
+  --bg:#efece6; --panel:#ffffff; --panel-2:#f7f5f1;
+  --ink:#17140f; --ink-2:#413b33; --muted:#7b7367; --line:#e3ded4; --line-2:#d3ccbf;
+  --shadow:0 1px 2px rgba(23,20,15,.06), 0 8px 24px -12px rgba(23,20,15,.28);
+  --ok:#1f7a3f;
+  /* 카톡 붙여넣기 강조 안내(노랑·앰버) — 라이트 */
+  --ph-bg:#fff7cc; --ph-bd:#b37c00; --ph-ink:#3a2b00; --ph-sub:#6b5400;
+  --ph-key-bg:#ffdf3d; --ph-key:#241a00; --ph-glow:rgba(179,124,0,.18);
+  --f-body:'Pretendard',system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  --f-disp:'Barlow Condensed','Pretendard',system-ui,sans-serif;
+  --f-mono:'JetBrains Mono',ui-monospace,'SF Mono',Menlo,monospace;
+  --safe:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --red:#ff2d20; --red-dk:#ff5b4f; --red-soft:#2a1210;
+    --bg:#0e0e0f; --panel:#191a1c; --panel-2:#212225;
+    --ink:#f5f1ea; --ink-2:#d8d2c8; --muted:#9a948a; --line:#2b2c30; --line-2:#3a3b40;
+    --shadow:0 1px 2px rgba(0,0,0,.5), 0 12px 30px -14px rgba(0,0,0,.8);
+    --ok:#57c98a;
+    /* 카톡 붙여넣기 강조 안내(노랑·앰버) — 다크 */
+    --ph-bg:#251f06; --ph-bd:#ffd400; --ph-ink:#ffeaa6; --ph-sub:#dcc57e;
+    --ph-key-bg:#ffd400; --ph-key:#241f06; --ph-glow:rgba(255,212,0,.16);
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:var(--f-body); background:var(--bg); color:var(--ink);
+  font-size:15px; line-height:1.45; -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+button,input,textarea{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+a{color:inherit}
+.mono{font-family:var(--f-mono);font-variant-ligatures:none;letter-spacing:-.2px}
+
+/* ---------- header ---------- */
+.top{position:relative;z-index:30}
+header.bar{
+  background:#111112; color:#fff;
+  border-bottom:2px solid var(--red);
+}
+.bar-in{display:flex;align-items:center;gap:10px;padding:10px 14px 9px;max-width:1400px;margin:0 auto}
+.wing{display:flex;align-items:center;gap:8px;min-width:0}
+.wing svg{display:block;width:30px;height:20px;flex:0 0 auto}
+.who{min-width:0;display:flex;flex-direction:column;line-height:1.2}
+.who b{font-size:13.5px;font-weight:700;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who span{font-family:var(--f-disp);font-size:10.5px;letter-spacing:1.4px;color:#b9b4ad;text-transform:uppercase}
+.model{
+  margin-left:auto;text-align:right;border-left:1px solid #34343a;padding-left:10px;flex:0 0 auto;
+}
+.model b{display:block;font-family:var(--f-disp);font-size:17px;letter-spacing:.6px;line-height:1}
+.model b em{font-style:normal;color:var(--red);font-size:12px;margin-left:3px}
+.model small{font-family:var(--f-mono);font-size:9px;color:#a8a29a;letter-spacing:.2px}
+
+/* ---------- search ---------- */
+.searchwrap{
+  background:var(--bg);
+  padding:9px 14px 8px; border-bottom:1px solid var(--line);
+}
+.search{position:relative;display:flex;align-items:center;gap:8px}
+.search svg{position:absolute;left:11px;width:16px;height:16px;color:var(--muted);pointer-events:none}
+.search input{
+  width:100%;padding:10px 36px 10px 33px;border-radius:9px;border:1px solid var(--line-2);
+  background:var(--panel);font-size:14.5px;outline:none;appearance:none;
+}
+.search input::placeholder{color:var(--muted)}
+.search input:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(225,6,0,.15)}
+.search .clr{position:absolute;right:6px;width:26px;height:26px;border-radius:50%;display:none;place-items:center;color:var(--muted)}
+.search .clr.on{display:grid}
+.search .clr svg{position:static;width:13px;height:13px}
+
+/* ---------- vehicle selector (차종 · 연식 · 색상) ---------- */
+/* ---------- 첫 화면: 저작권 · 무단 도용 금지 안내 ---------- */
+.legalwrap{background:var(--red-soft);border-bottom:1px solid var(--red)}
+.legal{display:flex;align-items:flex-start;gap:8px;max-width:1400px;margin:0 auto;padding:8px 14px 9px}
+.legal .lg-ic{flex:0 0 auto;width:17px;height:17px;margin-top:1px;color:var(--red)}
+.legal .lg-ic svg{display:block;width:17px;height:17px}
+.legal .lg-tx{margin:0;min-width:0;font-size:10.5px;line-height:1.5;color:var(--ink-2);word-break:keep-all;overflow-wrap:anywhere}
+.legal .lg-tx b{display:block;font-size:11.5px;font-weight:800;letter-spacing:-.2px;line-height:1.35;color:var(--red-dk);margin-bottom:1px}
+
+.fitwrap{background:var(--panel);border-bottom:1px solid var(--line-2)}
+.fitbar{
+  display:grid;grid-template-columns:1.12fr .78fr 1.1fr;max-width:1400px;margin:0 auto;
+}
+.fitbar .pick{
+  display:flex;align-items:flex-start;gap:7px;padding:7px 11px 8px;min-width:0;text-align:left;
+  border-right:1px solid var(--line);position:relative;
+}
+.fitbar .pick:last-child{border-right:0}
+.fitbar .pick .k{
+  font-family:var(--f-disp);font-size:9px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);
+  padding-top:3px;flex:0 0 auto;
+}
+.fitbar .pick .v{min-width:0;display:flex;flex-direction:column;line-height:1.15;flex:1}
+.fitbar .pick .v.row{flex-direction:row;align-items:center;gap:5px}
+.fitbar .pick b{
+  font-size:13.5px;font-weight:700;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.fitbar .pick i{
+  font-family:var(--f-mono);font-size:9.5px;color:var(--muted);font-style:normal;letter-spacing:-.2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.fitbar .pick .ch{width:11px;height:11px;color:var(--muted);flex:0 0 auto;margin-top:5px}
+.fitbar .pick.on{background:var(--red-soft);box-shadow:inset 0 -2px 0 var(--red)}
+.fitbar .pick.on .k{color:var(--red-dk)}
+.fitbar .pick.on b{color:var(--red-dk)}
+.dot{
+  width:11px;height:11px;border-radius:50%;display:inline-block;flex:0 0 auto;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.3), 0 0 0 1px rgba(255,255,255,.25);
+}
+.dot.all{background:conic-gradient(#e9e7e2 0 25%,#a9aaa4 0 50%,#2b2e32 0 75%,#1a1c20 0 100%)}
+
+/* ---------- colour picker sheet ---------- */
+.pkveil{position:fixed;inset:0;background:rgba(10,9,8,.42);z-index:55;display:none}
+.pkveil.on{display:block}
+.pk{
+  position:fixed;left:0;right:0;bottom:0;z-index:56;background:var(--bg);max-height:84vh;
+  border-radius:16px 16px 0 0;display:flex;flex-direction:column;
+  padding:8px 0 calc(8px + var(--safe));transform:translateY(102%);
+  transition:transform .26s cubic-bezier(.3,.9,.3,1);box-shadow:0 -10px 40px -12px rgba(0,0,0,.4);
+}
+.pk.on{transform:translateY(0)}
+.pk .grab{width:38px;height:4px;border-radius:2px;background:var(--line-2);margin:0 auto 6px;flex:0 0 auto}
+.pk h3{margin:0;padding:2px 18px 6px;font-size:15px;font-weight:700;letter-spacing:-.3px;flex:0 0 auto}
+.pk .pkh{display:flex;align-items:center;gap:8px;padding:2px 10px 6px 18px;flex:0 0 auto}
+.pk .pkh h3{padding:0;margin:0;flex:1;min-width:0}
+.pk .pkh .x{
+  width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;
+  background:var(--panel);border:1px solid var(--line);
+}
+.pk .pkh .x svg{width:13px;height:13px}
+.pk .list{overflow-y:auto;min-height:0;padding:0 8px 4px;-webkit-overflow-scrolling:touch}
+.pk .grp{
+  padding:10px 10px 3px;font-family:var(--f-disp);font-size:10px;letter-spacing:1.3px;
+  text-transform:uppercase;color:var(--muted);
+}
+.pk .hint{padding:7px 18px 2px;font-size:11px;line-height:1.5;color:var(--muted);margin:0;flex:0 0 auto}
+.opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 10px;border-radius:10px}
+.opt:active{background:var(--panel-2)}
+.opt.on{background:var(--red-soft)}
+.opt .t{min-width:0;flex:1}
+.opt b{display:block;font-size:14px;font-weight:650;letter-spacing:-.2px}
+.opt i{
+  display:block;font-style:normal;font-size:11px;color:var(--muted);font-family:var(--f-mono);
+  letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.opt .ck{width:18px;flex:0 0 auto;text-align:center;color:var(--red);font-size:13px;opacity:0}
+.opt.on .ck{opacity:1}
+
+/* colour chip inside part rows / cart */
+.cchip{
+  display:inline-flex;align-items:center;gap:4px;font-size:9.5px;letter-spacing:-.1px;
+  color:var(--ink-2);background:var(--panel-2);border:1px solid var(--line);border-radius:20px;
+  padding:1px 7px 1px 4px;vertical-align:1px;
+}
+.cchip .dot{width:8px;height:8px}
+.part .cdrow{display:flex;align-items:center;gap:5px;margin-top:3px;flex-wrap:wrap}
+.part.dim{opacity:.55}
+.part .pn .cc.hit{background:var(--red);color:#fff;border-radius:3px;padding:0 2px}
+.plist .ogrp{
+  display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin:8px 0 0;
+  padding:9px 8px;border:1px dashed var(--line-2);border-radius:9px;
+  font-size:11.5px;color:var(--muted);background:transparent;
+}
+.plist .ogrp b{color:var(--ink-2);font-weight:650}
+.plist .ohd{
+  padding:11px 4px 3px;font-size:10.5px;letter-spacing:.4px;color:var(--muted);
+  font-family:var(--f-disp);text-transform:uppercase;border-top:1px dashed var(--line-2);margin-top:8px;
+}
+.sres .hit.dim{opacity:.5}
+
+/* ---------- layout ---------- */
+.app{max-width:1400px;margin:0 auto;display:block;min-height:60vh}
+#nav{display:block;min-width:0}
+#main{display:none;min-width:0}
+body.detail #nav{display:none}
+body.detail #main{display:block}
+
+/* tabs */
+.tabs{display:flex;gap:6px;padding:10px 14px 2px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;
+  background:var(--panel);border:1px solid var(--line);font-weight:600;font-size:13.5px;color:var(--ink-2);
+}
+.tab b{font-family:var(--f-mono);font-size:10.5px;font-weight:500;color:var(--muted)}
+.tab.on{background:var(--red);border-color:var(--red);color:#fff}
+.tab.on b{color:rgba(255,255,255,.8)}
+
+/* chips */
+.chips{display:flex;gap:6px;padding:8px 14px 2px;overflow-x:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+  flex:0 0 auto;padding:6px 10px;border-radius:7px;font-size:12.5px;color:var(--ink-2);
+  background:transparent;border:1px dashed var(--line-2);
+}
+.chip:active{background:var(--panel-2)}
+.howto{padding:8px 14px 0;font-size:11.5px;line-height:1.5;color:var(--muted)}
+.howto b{color:var(--red);font-weight:700}
+
+/* block list */
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;padding:14px 14px 6px}
+.sec-h h2{
+  margin:0;font-family:var(--f-disp);font-size:12px;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted);
+}
+.sec-h span{font-size:11.5px;color:var(--muted)}
+.blocks{padding:0 8px 8px}
+.blk{
+  display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;
+  width:100%;text-align:left;padding:9px 8px;border-radius:9px;border-bottom:1px solid var(--line);
+}
+.blk:active{background:var(--panel-2)}
+.blk.on{background:var(--panel);border-radius:9px;box-shadow:var(--shadow);border-bottom-color:transparent}
+.blk .id{
+  font-family:var(--f-mono);font-size:11px;font-weight:600;color:var(--red);text-align:center;
+  background:var(--red-soft);border-radius:5px;padding:4px 0;letter-spacing:-.4px;
+}
+.blk .tt{min-width:0}
+.blk .tt b{display:block;font-size:14px;font-weight:650;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blk .tt i{
+  display:block;font-style:normal;font-family:var(--f-disp);font-size:11px;letter-spacing:.9px;
+  color:var(--muted);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.blk .n{font-family:var(--f-mono);font-size:11px;color:var(--muted)}
+.blk .n::after{content:'개'}
+
+/* ---------- block detail ---------- */
+.bhead{
+  position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);
+  padding:9px 12px 9px;
+}
+.bhead .row1{display:flex;align-items:center;gap:9px}
+.back{
+  width:34px;height:34px;flex:0 0 auto;border-radius:9px;background:var(--panel);border:1px solid var(--line);
+  display:grid;place-items:center;
+}
+.back svg{width:16px;height:16px}
+.bhead .bt{min-width:0;flex:1}
+.bhead .bt b{display:block;font-size:15.5px;font-weight:700;letter-spacing:-.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bhead .bt span{display:block;font-family:var(--f-disp);font-size:11px;letter-spacing:1px;color:var(--muted);text-transform:uppercase}
+.bhead .bid{
+  font-family:var(--f-mono);font-size:12px;font-weight:600;color:#fff;background:var(--red);
+  padding:5px 8px;border-radius:6px;letter-spacing:-.4px;flex:0 0 auto;
+}
+.bhead .sub{display:flex;gap:8px;align-items:center;padding:5px 0 0 43px;font-size:11.5px;color:var(--muted);flex-wrap:wrap}
+.bhead .sub .kotog{
+  margin-left:auto;flex:0 0 auto;font-size:10.5px;letter-spacing:-.1px;color:var(--ink-2);
+  border:1px solid var(--line-2);background:var(--panel);border-radius:20px;padding:3px 9px;
+}
+.bhead .sub .kotog.on{background:var(--red);border-color:var(--red);color:#fff}
+.pnone{padding:28px 12px 34px;text-align:center;color:var(--muted);font-size:12.5px;line-height:1.65}
+
+.dia{
+  margin:10px 12px 0;background:#fff;border:1px solid var(--line-2);border-radius:11px;overflow:hidden;
+  position:relative;box-shadow:var(--shadow);
+}
+.dia img{display:block;width:100%;height:auto;aspect-ratio:442/221;background:#fff}
+.dia .tag{
+  position:absolute;top:8px;left:8px;font-family:var(--f-mono);font-size:9.5px;letter-spacing:.4px;
+  background:rgba(17,17,18,.82);color:#fff;padding:3px 6px;border-radius:4px;
+}
+.dia .zoomhint{
+  position:absolute;bottom:8px;right:8px;font-size:10.5px;color:#5d564c;background:rgba(255,255,255,.9);
+  border:1px solid #ddd8ce;padding:3px 7px;border-radius:20px;
+}
+.dia:active{filter:brightness(.99)}
+
+.plist{padding:4px 12px 0}
+.plist .col-h{
+  display:grid;grid-template-columns:26px minmax(0,1fr) 76px;gap:8px;padding:8px 4px 5px;
+  font-size:10.5px;letter-spacing:.6px;color:var(--muted);text-transform:uppercase;font-family:var(--f-disp);
+  border-bottom:1px solid var(--line);
+}
+.part{
+  display:grid;grid-template-columns:26px minmax(0,1fr) 76px;gap:8px;align-items:start;
+  padding:9px 4px;border-bottom:1px solid var(--line);width:100%;text-align:left;position:relative;
+  cursor:pointer;user-select:none;-webkit-user-select:none;
+}
+.part:active{background:var(--panel-2)}
+.part .r{
+  font-family:var(--f-mono);font-size:11px;color:var(--ink-2);border:1px solid var(--line-2);
+  border-radius:4px;text-align:center;padding:1px 0;margin-top:1px;background:var(--panel);
+}
+.part .r.none{border-style:dashed;color:var(--muted)}
+.part .bd{min-width:0}
+.part .pn{font-family:var(--f-mono);font-size:12.5px;font-weight:600;letter-spacing:-.3px;word-break:break-all}
+.part .pn .cc{color:var(--red-dk);font-weight:500}
+.part .d{display:block;font-size:12.5px;color:var(--ink-2);margin-top:1px;line-height:1.35}
+.part .g{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.part .badges{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.part .bg{
+  font-size:9.5px;letter-spacing:.2px;padding:1px 5px;border-radius:3px;
+  background:var(--panel-2);border:1px solid var(--line);color:var(--muted);
+}
+.part .bg.warn{color:var(--red-dk);border-color:rgba(225,6,0,.28);background:var(--red-soft)}
+/* 파츠리스트 기준 수량 (참고용) */
+.plq{
+  font-family:var(--f-mono);font-size:10px;letter-spacing:-.2px;color:var(--muted);
+  white-space:nowrap;line-height:1.4;
+}
+/* 주문 수량 컨트롤: 담기 전 + , 담은 뒤 − n + */
+.ctrl{display:flex;justify-content:flex-end;align-items:flex-start;padding-top:1px;min-width:0}
+.add{
+  width:30px;height:30px;flex:0 0 auto;border-radius:8px;border:1px solid var(--line-2);background:var(--panel);
+  display:grid;place-items:center;font-size:16px;line-height:1;color:var(--ink-2);
+}
+.add:active{background:var(--panel-2)}
+.step{
+  display:inline-flex;align-items:stretch;height:30px;flex:0 0 auto;
+  border:1px solid var(--line-2);border-radius:8px;background:var(--panel);overflow:hidden;
+}
+.step button{width:24px;display:grid;place-items:center;font-size:14px;line-height:1;color:var(--ink-2)}
+.step button:active{background:var(--panel-2)}
+.step .sn{
+  min-width:26px;display:grid;place-items:center;font-family:var(--f-mono);
+  font-size:11.5px;font-weight:600;color:var(--red-dk);
+}
+.part.flash,.hit.flash{animation:flash .5s ease}
+@keyframes flash{0%{background:rgba(225,6,0,.15)}100%{background:transparent}}
+.pfoot{padding:14px 12px 120px;font-size:11px;color:var(--muted);line-height:1.5}
+@media (hover:hover){
+  .blk:hover,.part:hover,.hit:hover,.citem .r button:hover{background:var(--panel-2)}
+  .chip:hover,.abtn.ghost:hover,.back:hover{background:var(--panel-2)}
+  .blk.on:hover{background:var(--panel)}
+}
+
+/* ---------- search results ---------- */
+.sres{padding:2px 8px 100px}
+.sres .hit{
+  display:grid;grid-template-columns:26px minmax(0,1fr) 76px;gap:8px;padding:9px 8px;
+  border-bottom:1px solid var(--line);width:100%;text-align:left;align-items:start;cursor:pointer;
+  user-select:none;-webkit-user-select:none;
+}
+.sres .hit:active{background:var(--panel-2)}
+.sres .hit .b{font-family:var(--f-mono);font-size:9.5px;color:var(--red);border:1px solid var(--line);
+  border-radius:4px;text-align:center;padding:2px 0;background:var(--panel);align-self:start;margin-top:2px}
+.sres .hit .pn{font-family:var(--f-mono);font-size:12.5px;font-weight:600}
+.sres .hit .d{display:block;font-size:12px;color:var(--ink-2)}
+.sres .hit .k{display:block;font-size:10.5px;color:var(--muted);margin-top:2px}
+.sres .empty{padding:34px 16px;text-align:center;color:var(--muted);font-size:13px}
+
+/* ---------- cart bar ---------- */
+.cartbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:40;padding:10px 14px calc(10px + var(--safe));
+  background:linear-gradient(to top,var(--bg) 62%,transparent);
+  display:flex;gap:10px;align-items:center;pointer-events:none;
+}
+.cartbar .btn{
+  pointer-events:auto;flex:1;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 15px;box-shadow:var(--shadow);
+}
+.cartbar .btn.empty{background:var(--panel);color:var(--muted);border:1px solid var(--line)}
+.cartbar .btn .l{display:flex;align-items:baseline;gap:6px;font-size:12.5px}
+.cartbar .btn .l b{font-family:var(--f-mono);font-size:16px}
+.cartbar .btn .go{font-size:13px;font-weight:700;display:flex;align-items:center;gap:5px}
+.cartbar .btn .go svg{width:14px;height:14px}
+
+/* ---------- cart sheet ---------- */
+.sheet-veil{
+  position:fixed;inset:0;background:rgba(10,9,8,.42);z-index:50;opacity:0;pointer-events:none;
+  transition:opacity .2s;
+}
+.sheet-veil.on{opacity:1;pointer-events:auto}
+.sheet{
+  position:fixed;left:0;right:0;bottom:0;z-index:51;max-height:92vh;background:var(--bg);
+  border-radius:16px 16px 0 0;transform:translateY(102%);transition:transform .26s cubic-bezier(.3,.9,.3,1);
+  display:flex;flex-direction:column;box-shadow:0 -10px 40px -12px rgba(0,0,0,.4);
+}
+.sheet.on{transform:translateY(0)}
+.sheet .grab{width:38px;height:4px;border-radius:2px;background:var(--line-2);margin:8px auto 0}
+.sheet .sh{display:flex;align-items:center;gap:10px;padding:10px 16px 8px;border-bottom:1px solid var(--line)}
+.sheet .sh h3{margin:0;font-size:15.5px;font-weight:700;letter-spacing:-.3px}
+.sheet .sh .tag{font-family:var(--f-mono);font-size:10px;color:var(--muted)}
+.sheet .sh .x{margin-left:auto;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--panel);border:1px solid var(--line)}
+.sheet .sh .x svg{width:13px;height:13px}
+.sheet .sel{
+  padding:0 16px 8px;font-family:var(--f-mono);font-size:10.5px;color:var(--muted);letter-spacing:-.2px;
+  background:var(--panel);border-bottom:1px solid var(--line);
+}
+.sheet .body{overflow-y:auto;min-height:0;padding:0 0 calc(14px + var(--safe));-webkit-overflow-scrolling:touch}
+
+.citem{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line)}
+.citem .l{min-width:0}
+.citem .bk{font-family:var(--f-mono);font-size:9.5px;color:var(--red-dk);letter-spacing:.3px}
+.citem .pn{display:block;font-family:var(--f-mono);font-size:12.5px;font-weight:600;word-break:break-all}
+.citem .d{display:block;font-size:12px;color:var(--ink-2);line-height:1.3}
+.citem .r{display:flex;align-items:center;gap:0;border:1px solid var(--line-2);border-radius:8px;overflow:hidden;background:var(--panel);align-self:start}
+.citem .r button{width:28px;height:28px;display:grid;place-items:center;font-size:15px;color:var(--ink-2)}
+.citem .r span{min-width:26px;text-align:center;font-family:var(--f-mono);font-size:12.5px}
+.citem .rm{font-size:10.5px;color:var(--muted);text-decoration:underline;justify-self:end;margin-top:2px}
+.citem .cdrow{display:flex;align-items:center;gap:4px;margin-top:4px;flex-wrap:wrap}
+.citem .bg{
+  font-size:9.5px;letter-spacing:.2px;padding:1px 5px;border-radius:3px;
+  background:var(--panel-2);border:1px solid var(--line);color:var(--muted);
+}
+.citem .bg.warn{color:var(--red-dk);border-color:rgba(225,6,0,.28);background:var(--red-soft)}
+.cart-empty{padding:26px 16px;text-align:center;color:var(--muted);font-size:12.5px;line-height:1.6}
+
+.form{padding:12px 16px 4px;border-top:6px solid var(--panel-2)}
+.form h4{margin:0 0 8px;font-family:var(--f-disp);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.field{display:block;margin-bottom:7px}
+.field input,.field textarea{
+  width:100%;padding:9px 11px;border-radius:8px;border:1px solid var(--line-2);background:var(--panel);
+  font-size:13px;outline:none;
+}
+.field input:focus,.field textarea:focus{border-color:var(--red)}
+.field textarea{resize:vertical;min-height:52px}
+.field label{display:block;font-size:10.5px;color:var(--muted);margin-bottom:3px;letter-spacing:.2px}
+.field > span{display:block;font-size:10.5px;color:var(--muted);margin-bottom:3px;letter-spacing:.2px}
+
+.addrow{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:2px}
+.addrow .full{grid-column:1/-1}
+.mini{font-size:11px;color:var(--muted);line-height:1.5;margin:6px 0 0}
+/* 차대번호(VIN): 성함·핸드폰 바로 아래, 입력값은 모노로 읽기 쉽게 */
+#fVin{font-family:var(--f-mono);letter-spacing:.1px}
+/* 필수 입력 강조: 이름·연락처·차대번호 — 칸들 위에 붉은 띠로 한 번만 또렷하게 */
+.reqnote{
+  display:flex;align-items:center;gap:6px;margin:0 0 9px;padding:7px 10px 7px 9px;
+  border:1px solid var(--red);border-left-width:3px;border-radius:8px;
+  background:var(--red-soft);color:var(--red-dk);
+  font-size:11.5px;font-weight:800;letter-spacing:-.2px;line-height:1.4;word-break:keep-all;
+}
+.reqnote i{flex:0 0 auto;font-style:normal;font-weight:800;font-size:13px;line-height:1;color:var(--red)}
+.reqnote span{min-width:0}
+
+.actions{padding:12px 16px calc(16px + var(--safe));background:var(--bg);border-top:1px solid var(--line)}
+.actions .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.abtn{
+  display:flex;align-items:center;justify-content:center;gap:6px;padding:12px 10px;border-radius:11px;
+  font-size:13.5px;font-weight:700;text-decoration:none;border:1px solid transparent;
+}
+.abtn svg{width:15px;height:15px}
+.abtn.ghost{background:var(--panel);border-color:var(--line-2);color:var(--ink)}
+.abtn.primary{background:var(--red);color:#fff}
+.abtn.primary:active{background:var(--red-dk)}
+.abtn[disabled]{opacity:.45;pointer-events:none}
+.actions .note{font-size:10.5px;color:var(--muted);text-align:center;margin:9px 0 0;line-height:1.5}
+.actions .clear{display:block;width:100%;margin-top:9px;font-size:11.5px;color:var(--muted);text-decoration:underline}
+
+/* ---------- zoom ---------- */
+.zoom{position:fixed;inset:0;z-index:60;background:#fff;display:none;flex-direction:column}
+.zoom.on{display:flex}
+.zoom .zh{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#111112;color:#fff;flex:0 0 auto}
+.zoom .zh b{font-family:var(--f-mono);font-size:12px}
+.zoom .zh .sp{margin-left:auto;display:flex;gap:6px}
+.zoom .zh button{width:32px;height:32px;border-radius:8px;background:#26262a;color:#fff;display:grid;place-items:center;font-size:15px}
+.zoom .zh button svg{width:14px;height:14px}
+.zoom .vp{flex:1;overflow:hidden;position:relative;touch-action:none;background:#fff}
+.zoom .vp img{position:absolute;top:0;left:0;transform-origin:0 0;will-change:transform;max-width:none}
+
+/* ---------- final order sheet (최종 주문요청서) ---------- */
+.orderveil{position:fixed;inset:0;z-index:80;background:rgba(10,9,8,.55);display:none;align-items:flex-end}
+.orderveil.on{display:flex}
+.orderbox{
+  width:100%;max-height:92vh;background:var(--bg);border-radius:16px 16px 0 0;
+  display:flex;flex-direction:column;box-shadow:0 -12px 44px -14px rgba(0,0,0,.5);
+  transform:translateY(14px);transition:transform .24s cubic-bezier(.3,.9,.3,1);
+}
+.orderveil.on .orderbox{transform:translateY(0)}
+.orderbox .oh{display:flex;align-items:center;gap:8px;padding:11px 14px 10px;background:var(--panel);border-bottom:1px solid var(--line);flex:0 0 auto}
+.orderbox .oh .tag{font-family:var(--f-disp);font-size:9.5px;letter-spacing:1.7px;text-transform:uppercase;color:var(--red);padding-top:2px}
+.orderbox .oh b{font-size:15px;letter-spacing:-.3px}
+.orderbox .oh .x{margin-left:auto;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:1px solid var(--line);flex:0 0 auto}
+.orderbox .oh .x svg{width:13px;height:13px}
+.orderbox .obody{overflow-y:auto;min-height:0;padding:0 0 6px;-webkit-overflow-scrolling:touch}
+
+.oslip{position:relative;margin:12px 12px 0;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+.oslip .ohead{display:flex;align-items:center;gap:7px;padding:9px 12px;background:#111112;color:#fff}
+.oslip .ohead svg{width:24px;height:16px;flex:0 0 auto}
+.oslip .ohead b{font-size:11.5px;font-weight:700;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oslip .ohead .no{margin-left:auto;font-family:var(--f-mono);font-size:9.5px;color:#b9b4ad;flex:0 0 auto}
+.oslip .stamp{
+  position:absolute;right:10px;top:34px;transform:rotate(-7deg);border:2px solid var(--red);color:var(--red);
+  border-radius:5px;padding:1px 6px;font-family:var(--f-disp);font-size:10px;letter-spacing:2px;opacity:.45;pointer-events:none;
+}
+.oslip .stamp + .osec{padding-right:88px}
+.osec{padding:9px 12px;border-bottom:1px dashed var(--line-2)}
+.osec:last-child,.oslip .osec:nth-last-child(2){border-bottom:0}
+.osec h5{margin:0 0 4px;font-family:var(--f-disp);font-size:9.5px;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);display:flex;align-items:baseline;gap:6px}
+.osec h5 .cnt{margin-left:auto;font-family:var(--f-mono);font-size:10px;letter-spacing:0;color:var(--ink-2);text-transform:none}
+.orow{display:flex;align-items:baseline;gap:8px;padding:2px 0;min-width:0}
+.orow .k{flex:0 0 62px;font-size:10.5px;color:var(--muted);letter-spacing:.2px}
+.orow .v{flex:1;min-width:0;font-size:13px;font-weight:650;letter-spacing:-.2px;overflow-wrap:anywhere}
+.orow .v .code{font-family:var(--f-mono);font-size:10.5px;font-weight:500;color:var(--ink-2);margin-left:4px;letter-spacing:-.2px}
+.orow .v .sub{display:block;font-size:10px;font-weight:400;color:var(--muted);margin-top:1px;letter-spacing:0}
+.miss{color:var(--red-dk);font-weight:600;font-size:11.5px}
+.otbl{width:100%;border-collapse:collapse;margin-top:2px}
+.otbl th{font-family:var(--f-disp);font-size:9px;letter-spacing:1.1px;text-transform:uppercase;color:var(--muted);text-align:left;padding:0 0 4px;border-bottom:1px solid var(--line);font-weight:600}
+.otbl th.q,.otbl td.q{text-align:right;white-space:nowrap}
+.otbl td{padding:5px 0;border-bottom:1px dotted var(--line);vertical-align:top;font-size:12px}
+.otbl tr:last-child td{border-bottom:0}
+.otbl td.n{width:16px;font-family:var(--f-mono);font-size:10px;color:var(--muted);padding-right:5px}
+.otbl td .pn{display:block;font-family:var(--f-mono);font-size:11.5px;font-weight:600;letter-spacing:-.3px;overflow-wrap:anywhere}
+.otbl td .d{display:block;font-size:11.5px;color:var(--ink-2);line-height:1.3}
+.otbl td .bk{display:block;font-size:9px;color:var(--muted);margin-top:1px;letter-spacing:.2px}
+.otbl td.q{font-family:var(--f-mono);font-size:12.5px;font-weight:600;padding-left:8px}
+.otbl tr.cu td .bk{color:var(--red-dk)}
+.otot{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:7px 12px;background:var(--panel-2);border-top:1px solid var(--line);font-size:11.5px;color:var(--ink-2)}
+.otot b{font-family:var(--f-mono);font-size:13px;color:var(--ink)}
+.omemo{white-space:pre-wrap;font-size:12px;line-height:1.45;color:var(--ink-2);margin:0}
+.onone{font-size:11.5px;color:var(--muted);margin:2px 0 0}
+
+.tafold{margin:10px 12px 6px;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.tafold summary{display:flex;align-items:center;gap:6px;padding:9px 12px;font-size:11.5px;color:var(--ink-2);cursor:pointer;list-style:none}
+.tafold summary::-webkit-details-marker{display:none}
+.tafold summary .cv{margin-left:auto;font-size:10.5px;color:var(--muted)}
+.tafold .c{display:none}
+.tafold[open] .c{display:inline}
+.tafold[open] .o{display:none}
+.tafold textarea{
+  display:block;width:100%;height:150px;border:0;border-top:1px solid var(--line);padding:10px 12px;
+  background:var(--panel-2);color:var(--ink);font-family:var(--f-mono);font-size:11px;line-height:1.5;
+  resize:none;user-select:text;-webkit-user-select:text;
+}
+.ofoot{padding:10px 12px calc(12px + var(--safe));border-top:1px solid var(--line);background:var(--bg);display:flex;flex-direction:column;gap:8px;flex:0 0 auto}
+.ofoot .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.abtn.kakao{background:#fee500;color:#3c1e1e}
+/* 주문서 복사 후 나타나는 공식 부품팀 카톡방 링크 */
+.okopen{display:none;font-size:13px;letter-spacing:-.3px;padding:11px 8px;line-height:1.25;text-align:center}
+.okopen.on{display:flex}
+.ostatus{font-size:10.5px;line-height:1.5;color:var(--muted);margin:0;text-align:center;transition:color .2s}
+.ostatus.ok{color:var(--ok)}
+.ostatus.warn{color:var(--red-dk)}
+/* 카톡 붙여넣기 강조 안내 — 카톡방 열기 버튼 바로 위. 라이트/다크 모두 노랑·앰버 테두리 + 굵은 글씨 */
+.pastehint{
+  display:flex;gap:9px;align-items:flex-start;
+  padding:9px 11px 10px 10px;border-radius:12px;
+  background:var(--ph-bg);border:2px solid var(--ph-bd);color:var(--ph-ink);
+  box-shadow:0 0 0 3px var(--ph-glow),0 4px 14px -6px rgba(80,60,0,.35);
+}
+.pastehint .ph-ic{flex:0 0 auto;width:25px;height:25px;border-radius:50%;display:grid;place-items:center;background:var(--ph-bd);color:var(--ph-bg)}
+.pastehint .ph-ic svg{width:14px;height:14px;display:block}
+.pastehint .ph-tx{min-width:0;display:flex;flex-direction:column;gap:3px}
+.pastehint .ph-h{font-size:12.5px;font-weight:800;line-height:1.4;letter-spacing:-.3px;color:var(--ph-ink);word-break:keep-all}
+.pastehint .ph-h em{font-style:normal;font-weight:800;background:var(--ph-key-bg);color:var(--ph-key);border-radius:5px;padding:1px 4px;white-space:nowrap}
+.pastehint .ph-b{margin:0;font-size:11.5px;line-height:1.45;color:var(--ph-sub);word-break:keep-all}
+.pastehint .ph-b b{font-weight:800;color:var(--ph-ink)}
+.olink{align-self:center;font-size:10.5px;color:var(--muted);text-decoration:underline;padding:2px 6px}
+.field.bad input{border-color:var(--red);box-shadow:0 0 0 3px rgba(225,6,0,.12)}
+.field .req{color:var(--red);font-weight:700}
+
+/* toast */
+.toast{
+  position:fixed;left:50%;bottom:calc(84px + var(--safe));transform:translate(-50%,12px);z-index:90;
+  background:var(--ink);color:var(--bg);font-size:12.5px;padding:9px 15px;border-radius:20px;
+  opacity:0;transition:all .22s;pointer-events:none;box-shadow:var(--shadow);max-width:88vw;text-align:center;
+}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* empty state (wide) */
+.empty-state{padding:40px 24px;max-width:520px;margin:0 auto;text-align:center}
+.empty-state h2{font-family:var(--f-disp);font-size:22px;letter-spacing:1px;margin:0 0 6px;text-transform:uppercase}
+.empty-state p{color:var(--muted);font-size:13px;margin:0 0 16px}
+.stats{display:flex;gap:10px;justify-content:center;margin:18px 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:10px 14px;min-width:82px}
+.stat b{display:block;font-family:var(--f-mono);font-size:19px;color:var(--red)}
+.stat span{font-size:10.5px;color:var(--muted);letter-spacing:.3px}
+
+/* ---------- wide ---------- */
+@media (min-width:900px){
+  html,body{height:100%;overflow:hidden}
+  body{font-size:15.5px}
+  .top{position:relative;z-index:30}
+  .app{
+    max-width:1500px;margin:0 auto;height:calc(100vh - var(--toph,104px));overflow:hidden;
+    display:grid;grid-template-columns:330px minmax(0,1fr) 390px;align-items:stretch;
+  }
+  #nav{display:block !important;height:100%;overflow-y:auto;border-right:1px solid var(--line);min-width:0}
+  #main{display:block !important;height:100%;overflow-y:auto;border-right:1px solid var(--line);min-width:0}
+  body.detail #nav{display:block}
+  .bhead{position:sticky;top:0}
+  .bhead .back{display:none}
+  .bhead .sub{padding-left:0}
+  .cartbar{display:none}
+  .sheet-veil{display:none}
+  .sheet{
+    position:static;left:auto;right:auto;bottom:auto;top:auto;width:auto;height:100%;
+    max-height:none;transform:none;border-radius:0;box-shadow:none;background:var(--bg);
+  }
+  .sheet .grab,.sheet .sh .x{display:none}
+  .sheet .body{flex:1;overflow-y:auto}
+  .sheet .sh{padding-top:14px;border-bottom:1px solid var(--line-2);background:var(--panel)}
+  .part{grid-template-columns:30px minmax(0,1fr) 76px}
+  .blk{padding:10px 8px}
+  .pfoot{padding-bottom:40px}
+  .zoom .vp{max-width:1500px;margin:0 auto;width:100%}
+  .pk{
+    left:50%;right:auto;bottom:auto;top:50%;width:430px;max-height:76vh;border-radius:14px;
+    transform:translate(-50%,-46%) scale(.97);opacity:0;pointer-events:none;
+    transition:transform .18s ease, opacity .18s ease;padding-bottom:10px;
+  }
+  .pk.on{transform:translate(-50%,-50%) scale(1);opacity:1;pointer-events:auto}
+  .pk .grab{display:none}
+}
+@media (min-width:900px) and (max-width:1240px){
+  .app{grid-template-columns:290px minmax(0,1fr) 340px}
+}
+@media (min-width:900px){
+  .orderveil{align-items:center;justify-content:center;padding:22px}
+  .orderbox{max-width:560px;max-height:86vh;border-radius:16px;box-shadow:0 24px 60px -18px rgba(0,0,0,.55)}
+  .ostatus{font-size:11px}
+}
+</style>
+</head>
+<body>
+<div class="top">
+<header class="bar">
+  <div class="bar-in">
+    <div class="wing">
+      <svg viewBox="0 0 34 22" aria-hidden="true">
+        <path d="M1 14c6-8 13-11 22-11 4 0 7 1 9 3-4-1-8 0-11 2 3 0 5 1 7 3-3-1-6-1-9 0 2 1 3 3 4 5-4-3-9-4-14-3-3 .6-5 2-8 4z" fill="#e10600"/>
+        <path d="M2 19h21" stroke="#fff" stroke-width="1.4" opacity=".9"/>
+      </svg>
+      <div class="who">
+        <b>혼다 모터사이클 울산중구점</b>
+        <span>ALL BIKE · Parts Order</span>
+      </div>
+    </div>
+    <div class="model">
+      <b><span id="hdrModel">PCX125</span><em id="hdrYear">2025</em></b>
+      <small id="hdrCode">WW125/A/S</small>
+    </div>
+  </div>
+</header>
+
+<div class="searchwrap">
+  <div class="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+    <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="품번 · 부품명 검색  (예: 95701, 볼트, 에어필터)">
+    <button class="clr" id="qclr" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+  </div>
+</div>
+
+<div class="fitwrap">
+<div class="fitbar" role="group" aria-label="차종·연식·색상 선택">
+  <button class="pick" id="pickModel" data-sheet="model">
+    <span class="k">차종</span>
+    <span class="v"><b id="fitModel">PCX125</b><i id="fitModelCode">WW125/A/S</i></span>
+    <svg class="ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+  </button>
+  <button class="pick" id="pickYear" data-sheet="year">
+    <span class="k">연식</span>
+    <span class="v"><b id="fitYear">2025년식</b></span>
+    <svg class="ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+  </button>
+  <button class="pick" id="pickColor" data-sheet="color">
+    <span class="k">색상</span>
+    <span class="v row"><span class="dot all" id="fitDot"></span><b id="fitColor">전체 색상</b></span>
+    <svg class="ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+  </button>
+</div>
+</div>
+<div class="legalwrap" role="note" aria-label="저작권 및 무단 도용 금지 안내">
+  <div class="legal" id="legalNotice">
+    <span class="lg-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.4 2.9 19.2a1.4 1.4 0 0 0 1.2 2.1h15.8a1.4 1.4 0 0 0 1.2-2.1L12 3.4z"/><path d="M12 9.6v4.3"/><path d="M12 17.4h.01"/></svg></span>
+    <p class="lg-tx"><b>저작권 및 무단 도용 금지</b><span>본 사이트에 게시된 부품 도면, 품번 데이터 및 주문 시스템 자료는 혼다 모터사이클 울산중구점(ALL BIKE)의 부품 주문 안내 목적으로만 제공됩니다. 사전 동의 없는 무단 복제·크롤링·상업적 도용 및 재배포 시 저작권법·부정경쟁방지법 등 관련 법령에 따라 민·형사상 법적 제재를 받을 수 있습니다.</span></p>
+  </div>
+</div>
+</div>
+<!-- /top -->
+
+<div class="app">
+  <aside id="nav">
+    <div class="tabs" role="tablist">
+      <button class="tab on" id="tabE" role="tab">엔진 <b>ENGINE</b></button>
+      <button class="tab" id="tabF" role="tab">차대·외장 <b>FRAME</b></button>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="howto" id="howto">① 차종·연식·색상 확인 → ② 부위(블록) 선택 → ③ 도면에서 번호 확인 → ④ <b>+</b> 로 1개씩 담기, 수량은 <b>− +</b> 로 조절 → ⑤ 주문서 보내기</div>
+    <div class="sec-h"><h2 id="secTitle">Engine group</h2><span id="secCount"></span></div>
+    <div class="blocks" id="blockList"></div>
+    <div id="searchPane" class="sres" hidden></div>
+    <div class="pfoot" id="navFoot"></div>
+  </aside>
+
+  <main id="main">
+    <div class="empty-state" id="emptyState">
+      <h2>Parts counter</h2>
+      <p>위에서 차종·연식·색상을 확인하고, 정비 부위(블록)를 고르면 도면과 부품 목록이 열립니다.<br>품번·부품명으로 바로 찾아도 됩니다.</p>
+      <div class="stats" id="stats"></div>
+    </div>
+    <div id="blockView" hidden></div>
+  </main>
+
+  <section class="sheet" id="sheet" aria-label="장바구니">
+    <div class="grab"></div>
+    <div class="sh">
+      <h3>주문서</h3>
+      <span class="tag" id="sheetTag">0종</span>
+      <button class="x" id="sheetX" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    </div>
+    <div class="sel" id="selLine">PCX125 2025년식 · 전체 색상</div>
+    <div class="body" id="sheetBody">
+      <div id="cartList"></div>
+
+      <div class="form">
+        <h4>주문자 정보</h4>
+        <p class="reqnote" id="reqNote"><i aria-hidden="true">*</i><span>이름 · 연락처 · 차대번호는 필수 입력입니다</span></p>
+        <div class="f2">
+          <label class="field" id="fNameField"><span>성함 / 상호 <i class="req">*</i></span><input id="fName" placeholder="예: 혼다 울산중구점" autocomplete="off" aria-required="true"></label>
+          <label class="field" id="fTelField"><span>핸드폰번호 <i class="req">*</i></span><input id="fTel" placeholder="010-0000-0000" inputmode="tel" autocomplete="off" aria-required="true"></label>
+        </div>
+        <label class="field" id="fVinField"><span>차대번호 (VIN) <i class="req">*</i></span><input id="fVin" placeholder="예: RLHJK05K*SY300001" autocomplete="off" spellcheck="false" aria-required="true"></label>
+        <label class="field"><span>요청 메모</span><textarea id="fMemo" placeholder="급한 부품, 대체 품번 문의 등"></textarea></label>
+      </div>
+
+      <div class="form" style="border-top-color:transparent">
+        <h4>목록에 없는 부품 추가</h4>
+        <div class="addrow">
+          <label class="field"><span>품번</span><input id="addPn" placeholder="예: 17210-K1Y-DC0" autocomplete="off"></label>
+          <label class="field"><span>수량</span><input id="addQty" value="1" inputmode="numeric"></label>
+          <label class="field full"><span>부품명 / 비고</span><input id="addDesc" placeholder="예: 에어크리너 엘리먼트" autocomplete="off"></label>
+        </div>
+        <button class="abtn ghost" id="addBtn" style="margin-top:2px;padding:9px;font-size:12.5px">+ 직접 추가</button>
+        <p class="mini">단종·대체 품번은 비고에 적어 주세요. 확인 후 연락드립니다.</p>
+      </div>
+    </div>
+    <div class="actions">
+      <div class="two">
+        <button class="abtn ghost" id="btnCopy">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="9" y="9" width="11" height="12" rx="2"/><path d="M15 5H6a2 2 0 0 0-2 2v9"/></svg>
+          주문서 미리보기
+        </button>
+        <button class="abtn primary" id="btnSend" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4L3 11l7 3 3 7 8-17z"/></svg>
+          주문 요청하기
+        </button>
+      </div>
+      <p class="note" id="sendNote">성함·핸드폰번호·차대번호와 담은 부품이 <b>최종 주문요청서</b> 한 장으로 정리됩니다.<br>주문서를 복사해 부품팀 카톡방에 붙여넣으면 접수됩니다.<br><span style="opacity:.75">샘플 화면입니다 — 카톡방은 ‘카톡으로 보내기’를 누르면 열리고, 매장 구글 시트 자동저장은 아직 연결 전입니다.</span></p>
+      <button class="clear" id="btnClear">장바구니 비우기</button>
+    </div>
+  </section>
+</div>
+
+<div class="cartbar" id="cartbar">
+  <button class="btn empty" id="openCart">
+    <span class="l"><b id="cartbarLbl">0</b>종 <span id="cartbarPcs" style="opacity:.7">0개</span></span>
+    <span class="go">주문서 보기
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+    </span>
+  </button>
+</div>
+
+<div class="sheet-veil" id="veil"></div>
+
+<div class="zoom" id="zoom">
+  <div class="zh">
+    <b id="zoomId">도면</b>
+    <div class="sp">
+      <button id="zOut" aria-label="축소">−</button>
+      <button id="zIn" aria-label="확대">+</button>
+      <button id="zReset" aria-label="원래대로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+      <button id="zClose" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    </div>
+  </div>
+  <div class="vp" id="zoomVp"><img id="zoomImg" alt="부품 도면"></div>
+</div>
+
+<div class="pkveil" id="pkveil"></div>
+<div class="pk" id="pk" role="dialog" aria-modal="true" aria-labelledby="pkTitle">
+  <div class="grab"></div>
+  <div class="pkh">
+    <h3 id="pkTitle">차종 선택</h3>
+    <button class="x" id="pkX" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+  </div>
+  <div class="list" id="pkList"></div>
+  <p class="hint" id="pkHint"></p>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="orderveil" id="orderveil">
+  <div class="orderbox" role="dialog" aria-modal="true" aria-labelledby="orderTitle">
+    <div class="oh">
+      <span class="tag">Final order</span>
+      <b id="orderTitle">최종 주문요청서</b>
+      <button class="x" id="orderX" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    </div>
+    <div class="obody" id="orderBody">
+      <div id="orderCard"></div>
+      <details class="tafold" id="orderTaFold">
+        <summary>복사용 주문서 텍스트<span class="cv"><span class="o">펼치기</span><span class="c">접기</span></span></summary>
+        <textarea id="orderTa" readonly spellcheck="false" aria-label="복사용 주문서 텍스트"></textarea>
+      </details>
+    </div>
+    <div class="ofoot">
+      <div class="two">
+        <button class="abtn ghost" id="orderCopy">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="9" y="9" width="11" height="12" rx="2"/><path d="M15 5H6a2 2 0 0 0-2 2v9"/></svg>
+          주문서 복사
+        </button>
+        <button class="abtn kakao" id="orderKakao">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.9 3 2.8 6.2 2.8 10.2c0 2.6 1.7 4.9 4.3 6.2-.2.7-.8 2.4-.9 2.8 0 0-.1.3.1.4.2.1.4 0 .4 0 .5-.1 3-2 3.6-2.5.5.1 1.1.1 1.7.1 5.1 0 9.2-3.2 9.2-7.1S17.1 3 12 3z"/></svg>
+          카톡으로 보내기
+        </button>
+      </div>
+      <p class="ostatus" id="orderStatus"></p>
+      <div class="pastehint" id="orderPasteHint" role="note">
+        <span class="ph-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="5" width="11" height="15" rx="2.2"/><path d="M9.6 5V3.9a1.7 1.7 0 0 1 1.7-1.7h1.4a1.7 1.7 0 0 1 1.7 1.7V5"/><path d="M9.4 10.6h5.2M9.4 14h3.1"/></svg></span>
+        <div class="ph-tx">
+          <b class="ph-h">카톡방이 열리면 채팅창을 길게 눌러 <em>[붙여넣기]</em> → <em>[전송]</em>을 꼭 눌러 주세요!</b>
+          <p class="ph-b" id="orderPasteBody">‘카톡으로 보내기’를 누르면 주문서가 복사되고 바로 아래에 <b>카톡방 열기</b> 버튼이 나타납니다.</p>
+        </div>
+      </div>
+      <a class="abtn kakao okopen" id="orderKakaoOpen" href="https://pf.kakao.com/_IlLvX/chat" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.9 3 2.8 6.2 2.8 10.2c0 2.6 1.7 4.9 4.3 6.2-.2.7-.8 2.4-.9 2.8 0 0-.1.3.1.4.2.1.4 0 .4 0 .5-.1 3-2 3.6-2.5.5.1 1.1.1 1.7.1 5.1 0 9.2-3.2 9.2-7.1S17.1 3 12 3z"/></svg>
+        혼다모터사이클울산중구점 부품팀 카톡방 열기
+      </a>
+      <a class="olink" id="orderPrompt" href="prompt:파츠앱에서 마지막으로 연 PCX125 부품 주문요청서를 확인해서 정리해 줘">피클 채팅으로 테스트 전송</a>
+    </div>
+  </div>
+</div>
+
+<script src="parts.js"></script>
+<script>
+(function(){
+"use strict";
+var D = window.PCX_PARTS;
+var $ = function(s,r){return (r||document).querySelector(s)};
+var $$ = function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var B = {};
+
+/* ---------------- 카탈로그 (차종 · 연식) --------------
+   차종이나 연식이 늘면 CATALOG 에 항목을 더한다.
+   years[].data 는 parts.js 와 같은 형식(blocks · colors · counts)의 페이로드이고,
+   색상 버튼도 그 연식 데이터의 colors 를 그대로 쓴다.            */
+var CATALOG = [
+  { id:'pcx125', name:'PCX125', code:'WW125/A/S', years:[
+      { year:2025, label:'2025년식', data:D }
+  ]}
+];
+var COLBY = {};
+function useData(d){
+  D = d; B = {}; COLBY = {};
+  d.blocks.forEach(function(b){ B[b.id]=b; });
+  (d.colors||[]).forEach(function(c){ COLBY[c.k]=c; });
+}
+function findModel(id){ for(var i=0;i<CATALOG.length;i++){ if(CATALOG[i].id===id) return CATALOG[i] } return null }
+function curModel(){ return findModel(S.model) || CATALOG[0] }
+function curYear(){
+  var m = curModel();
+  for(var i=0;i<m.years.length;i++){ if(m.years[i].year===S.year) return m.years[i] }
+  return m.years[0];
+}
+useData(D);
+
+/* ---------------- state ---------------- */
+var S = { tab:'ENGINE', block:null, q:'', cart:{}, custom:[], info:{}, koOnly:false,
+          model:CATALOG[0].id, year:CATALOG[0].years[0].year, color:'all', more:{} };
+var PKEY = 'cart.';
+var LS = window.localStorage, SS = window.sessionStorage;
+
+function loadState(){
+  try{
+    for(var i=0;i<LS.length;i++){
+      var k = LS.key(i);
+      if(k && k.indexOf(PKEY)===0){
+        var pn = k.slice(PKEY.length);
+        var v = parseInt(LS.getItem(k),10);
+        if(pn && v>0) S.cart[pn]=v;
+      }
+    }
+    var c = LS.getItem('custom'); if(c) S.custom = JSON.parse(c)||[];
+    var inf = LS.getItem('info'); if(inf) S.info = JSON.parse(inf)||{};
+    var sm = LS.getItem('sel.model'); if(sm && findModel(sm)) S.model = sm;
+    var m = curModel();
+    var sy = parseInt(LS.getItem('sel.year'),10);
+    if(sy && m.years.some(function(y){ return y.year===sy })) S.year = sy;
+    useData(curYear().data);
+    /* 저장된 색상이 지금 목록에 없으면(예: 예전에 고른 수출 사양 색상) 전체 색상으로 되돌린다 */
+    var sc = LS.getItem('sel.color');
+    if(sc && sc!=='all' && !COLBY[sc]){ try{ LS.setItem('sel.color','all'); }catch(e2){} sc = 'all'; }
+    if(sc) S.color = sc;
+  }catch(e){}
+}
+function saveSel(){
+  try{ LS.setItem('sel.model',S.model); LS.setItem('sel.year',String(S.year)); LS.setItem('sel.color',S.color); }catch(e){}
+}
+function saveCart(pn,v){
+  try{ if(v>0) LS.setItem(PKEY+pn, String(v)); else LS.removeItem(PKEY+pn); }catch(e){}
+}
+function saveCustom(){ try{ LS.setItem('custom', JSON.stringify(S.custom)); }catch(e){} }
+function saveInfo(){
+  S.info = { name:$('#fName').value, tel:$('#fTel').value, vin:$('#fVin').value, memo:$('#fMemo').value };
+  try{ LS.setItem('info', JSON.stringify(S.info)); }catch(e){}
+}
+
+/* ---------------- helpers ---------------- */
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}) }
+function cartCount(){ var n=0,c=0; for(var k in S.cart){ n++; c+=S.cart[k]; } c += S.custom.reduce(function(a,x){return a+(x.q||1)},0); n+=S.custom.length; return {lines:n, pcs:c}; }
+function toast(msg){ var t=$('#toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(t._h); t._h=setTimeout(function(){t.classList.remove('on')},1700); }
+function partKey(p){ return p.p }
+function colorOf(p){ return p.ck ? (COLBY[p.ck]||null) : null }
+function pnHtml(p){
+  var pn = p.p;
+  if(p.cc && pn.slice(-p.cc.length)===p.cc){
+    var hit = (S.color!=='all' && p.ck===S.color) ? ' hit' : '';
+    return esc(pn.slice(0,-p.cc.length))+'<span class="cc'+hit+'">'+esc(p.cc)+'</span>';
+  }
+  return esc(pn);
+}
+function koNotApplicable(p){ return !!p.c && p.c.split(',').indexOf('KO')<0 }
+function qtyText(p){
+  if(p.q[0]!=='-' && p.q[0]!=='') return p.q[0];
+  var alt=[];
+  if(p.q[1]&&p.q[1]!=='-') alt.push('AS '+p.q[1]);
+  if(p.q[2]&&p.q[2]!=='-') alt.push('SS '+p.q[2]);
+  return alt.length? alt.join(' / ') : '-';
+}
+/* 파츠리스트상 1대당 장착 수량(참고용 표기). 주문 수량과는 별개. */
+function plQty(p){
+  var q0 = (p.q[0]==null?'':String(p.q[0])).trim();
+  if(q0 && q0!=='-') return '1대분 '+q0;
+  var alt = qtyText(p);
+  return alt==='-' ? '1대분 -' : '사양별 '+alt;
+}
+/* 주문 수량 컨트롤: 장바구니에 없으면 +, 담겨 있으면 − n + 스텝퍼 */
+function ctrlHtml(pn){
+  var n = parseInt(S.cart[pn],10)||0;
+  if(n<1)
+    return '<button type="button" class="add" data-add="'+esc(pn)+'" aria-label="1개 담기">+</button>';
+  return '<span class="step">'+
+    '<button type="button" data-dec="'+esc(pn)+'" aria-label="주문 수량 줄이기">−</button>'+
+    '<span class="sn" aria-label="주문 수량">'+n+'</span>'+
+    '<button type="button" data-inc="'+esc(pn)+'" aria-label="주문 수량 늘리기">+</button>'+
+    '</span>';
+}
+
+/* ---------------- vehicle selector ---------------- */
+function renderFit(){
+  var m = curModel(), y = curYear();
+  $('#fitModel').textContent = m.name;
+  $('#fitModelCode').textContent = m.code;
+  $('#fitYear').textContent = y.label || (y.year+'년식');
+  var c = S.color!=='all' ? COLBY[S.color] : null;
+  $('#fitColor').textContent = c ? c.ko : '전체 색상';
+  var dot = $('#fitDot');
+  dot.className = 'dot'+(c?'':' all');
+  dot.setAttribute('style', c ? 'background:'+c.hex : '');
+  $('#pickColor').classList.toggle('on', !!c);
+  $('#hdrModel').textContent = m.name;
+  $('#hdrYear').textContent = y.year;
+  $('#hdrCode').textContent = m.code;
+  $('#selLine').textContent = m.name+' '+y.year+'년식'+(c?' · '+c.ko+' ('+c.honda+')':' · 전체 색상');
+}
+
+var PK = { kind:null };
+function colorOpt(k, name, sub, isAll){
+  var c = k!=='all' ? COLBY[k] : null;
+  return '<button class="opt'+(S.color===k?' on':'')+'" data-pick="color" data-val="'+esc(k)+'">'+
+    '<span class="dot'+(isAll?' all':'')+'"'+(c?' style="background:'+c.hex+'"':'')+'></span>'+
+    '<span class="t"><b>'+esc(name)+'</b><i>'+esc(sub)+'</i></span>'+
+    '<span class="ck">✓</span></button>';
+}
+function openPicker(kind){
+  PK.kind = kind;
+  var list = $('#pkList'), title = $('#pkTitle'), hint = $('#pkHint'), html = '';
+  if(kind==='model'){
+    title.textContent = '차종 선택';
+    html = CATALOG.map(function(m){
+      return '<button class="opt'+(m.id===S.model?' on':'')+'" data-pick="model" data-val="'+esc(m.id)+'">'+
+        '<span class="t"><b>'+esc(m.name)+'</b><i>'+esc(m.code)+' · 연식 '+m.years.length+'종</i></span>'+
+        '<span class="ck">✓</span></button>';
+    }).join('');
+    hint.textContent = '차종을 바꾸면 연식·색상 목록도 그 차종 기준으로 바뀝니다.';
+  } else if(kind==='year'){
+    var m2 = curModel();
+    title.textContent = '연식 선택';
+    html = m2.years.map(function(y){
+      return '<button class="opt'+(y.year===S.year?' on':'')+'" data-pick="year" data-val="'+y.year+'">'+
+        '<span class="t"><b>'+esc(y.label||y.year+'년식')+'</b><i>'+esc((y.data&&y.data.catalog)||'')+'</i></span>'+
+        '<span class="ck">✓</span></button>';
+    }).join('');
+    hint.textContent = m2.years.length>1
+      ? '같은 차종이라도 연식별로 부품이 달라집니다.'
+      : m2.name+' 카탈로그에 들어 있는 연식은 '+m2.years[0].year+'년식 한 가지입니다.';
+  } else {
+    title.textContent = '색상 선택';
+    /* 국내 정식 판매 색상만 올린다. 수출 사양 색상(dom:0)은 목록에서 뺀다. */
+    var cols = (D.colors||[]).filter(function(c){ return c.dom!==0 });
+    html = colorOpt('all','전체 색상','국내 색상 부품을 함께 보기',1);
+    if(cols.length) html += '<div class="grp">국내 정식 색상 · KO</div>'+
+      cols.map(function(c){ return colorOpt(c.k,c.ko,c.en+' · '+c.honda) }).join('');
+    hint.textContent = '국내 정식 색상 '+cols.length+'색입니다. 색상을 고르면 카울·커버처럼 색상별로 나뉘는 부품은 그 색상 품번만 보이고, 엔진·볼트 같은 공용 부품은 그대로 보입니다.';
+  }
+  list.innerHTML = html;
+  $('#pk').classList.add('on'); $('#pkveil').classList.add('on');
+  document.body.style.overflow = 'hidden';
+}
+function closePicker(){
+  $('#pk').classList.remove('on'); $('#pkveil').classList.remove('on');
+  if(!$('#sheet').classList.contains('on') && !$('#orderveil').classList.contains('on'))
+    document.body.style.overflow = '';
+}
+function applyPick(kind, val){
+  var changed = false;
+  if(kind==='model'){
+    if(val!==S.model){ S.model = val; S.year = curModel().years[0].year; changed = true; }
+  } else if(kind==='year'){
+    var yy = parseInt(val,10);
+    if(yy!==S.year){ S.year = yy; changed = true; }
+  } else if(kind==='color'){
+    if(val!==S.color){ S.color = val; changed = true; }
+  }
+  closePicker();
+  if(!changed) return;
+  if(kind==='model' || kind==='year'){
+    useData(curYear().data);
+    if(S.color!=='all' && !COLBY[S.color]) S.color = 'all';
+    S.more = {};
+  }
+  saveSel();
+  renderFit();
+  if(kind==='model' || kind==='year'){
+    renderTabs(); renderBlocks();
+    if(S.block && B[S.block]) openBlock(S.block);
+    else { S.block = null; document.body.classList.remove('detail');
+           $('#blockView').hidden = true; $('#emptyState').hidden = false; renderBlocks(); }
+    renderCart();
+    toast(curModel().name+' '+curYear().year+'년식 기준입니다');
+  } else {
+    renderBlocks();
+    refreshPlist();
+    if(S.q) renderSearch(S.q);
+    toast(S.color==='all' ? '전체 색상으로 표시합니다' : '색상 · '+COLBY[S.color].ko+' 기준');
+  }
+}
+
+/* ---------------- nav: blocks ---------------- */
+function renderTabs(){
+  $('#tabE').classList.toggle('on', S.tab==='ENGINE');
+  $('#tabF').classList.toggle('on', S.tab==='FRAME');
+}
+function renderBlocks(){
+  var list = D.blocks.filter(function(b){ return b.gr===S.tab });
+  $('#secTitle').textContent = S.tab==='ENGINE' ? 'Engine group · 엔진' : 'Frame group · 차대·외장';
+  $('#secCount').textContent = list.length + '개 블록';
+  $('#blockList').innerHTML = list.map(function(b){
+    return '<button class="blk'+(S.block===b.id?' on':'')+'" data-b="'+b.id+'">'+
+      '<span class="id">'+b.id+'</span>'+
+      '<span class="tt"><b>'+esc(b.ko)+'</b><i>'+esc(b.t)+'</i></span>'+
+      '<span class="n">'+b.parts.length+'</span></button>';
+  }).join('');
+}
+function renderChips(){
+  var chips = [
+    ['엔진오일 · 스트레이너','STRAINER'],
+    ['에어필터 엘리먼트','ELEMENT'],
+    ['브레이크 패드','PAD'],
+    ['배터리','BATTERY'],
+    ['스파크플러그','SPARK'],
+    ['벨트','BELT'],
+    ['오일씰','OIL SEAL']
+  ];
+  $('#chips').innerHTML = chips.map(function(c){ return '<button class="chip" data-q="'+c[1]+'">'+c[0]+'</button>' }).join('');
+}
+
+/* ---------------- block view ---------------- */
+function partRow(p, dim){
+  var na = (p.q[0]==='-'||p.q[0]==='');
+  var c = colorOf(p);
+  var badges = '';
+  if(koNotApplicable(p)) badges += '<span class="bg warn">국내(KO) 미적용</span>';
+  if(p.a) badges += '<span class="bg">사양별 품번</span>';
+  var chip = '';
+  if(c && (S.color==='all' || dim))
+    chip = '<span class="cchip"><span class="dot" style="background:'+c.hex+'"></span>'+esc(c.ko)+'</span>';
+  return '<div class="part'+(dim?' dim':'')+'" data-p="'+esc(p.p)+'" data-c="'+esc(p.ck||'')+'" role="button" tabindex="0">'+
+    '<span class="r'+(p.r?'':' none')+'">'+(esc(p.r)||'·')+'</span>'+
+    '<span class="bd"><span class="pn">'+pnHtml(p)+'</span>'+
+      '<span class="d">'+esc(p.d)+'</span>'+
+      (p.g?'<span class="g">'+esc(p.g)+'</span>':'')+
+      '<span class="cdrow"><span class="plq'+(na?' na':'')+'">'+esc(plQty(p))+'</span>'+chip+
+        (badges?'<span class="badges" style="margin:0">'+badges+'</span>':'')+'</span>'+
+    '</span>'+
+    '<span class="ctrl">'+ctrlHtml(p.p)+'</span>'+
+  '</div>';
+}
+function plistHtml(b){
+  var list = S.koOnly ? b.parts.filter(function(p){ return !(p.q[0]==='-'||p.q[0]==='') && !koNotApplicable(p) }) : b.parts;
+  var selC = S.color!=='all' ? (COLBY[S.color]||null) : null;
+  var same = [], other = [];
+  list.forEach(function(p){
+    if(!selC || !p.ck || p.ck===S.color) same.push(p); else other.push(p);
+  });
+  var head = '<div class="col-h"><span>Ref</span><span>품번 / 부품명</span><span style="text-align:right">주문 수량</span></div>';
+  if(!list.length) return head+'<div class="pnone">이 블록에는 국내 사양(WW125S)에 쓰는 부품이 없습니다.<br>‘전체 사양’으로 바꾸면 볼 수 있습니다.</div>';
+  var html = head + same.map(function(p){ return partRow(p,false) }).join('');
+  if(other.length){
+    if(S.more[b.id]){
+      html += '<div class="ohd">다른 색상 부품 · '+other.length+'종</div>'+
+        other.map(function(p){ return partRow(p,true) }).join('')+
+        '<button class="ogrp" data-more="'+esc(b.id)+'">다른 색상 접기</button>';
+    } else {
+      html += '<button class="ogrp" data-more="'+esc(b.id)+'">'+
+        '<b>'+esc(selC?selC.ko:'')+'</b> 외 다른 색상 부품 '+other.length+'종 보기</button>';
+    }
+  }
+  return html;
+}
+function refreshPlist(){
+  if(!S.block || !B[S.block]) return;
+  var cc = $('#bColorChip'); if(cc) cc.innerHTML = colorChipHtml();
+  var el = $('#plist'); if(!el) return;
+  el.innerHTML = plistHtml(B[S.block]);
+  syncAllBadges();
+}
+function syncKoToggle(){
+  var el = $('#koToggle'); if(!el) return;
+  el.classList.toggle('on', S.koOnly);
+  el.textContent = S.koOnly ? '국내 사양만 보는 중' : '전체 사양 보기';
+}
+function colorChipHtml(){
+  var c = S.color!=='all' ? (COLBY[S.color]||null) : null;
+  return c ? '<span class="cchip"><span class="dot" style="background:'+c.hex+'"></span>'+esc(c.ko)+' 기준</span>' : '';
+}
+function openBlock(id, focusPn){
+  S.block = id;
+  document.body.classList.add('detail');
+  var fp = focusPn ? findPart(focusPn) : null;
+  if(fp && fp.ck && S.color!=='all' && fp.ck!==S.color) S.more[id] = 1;
+  var b = B[id];
+  var html = ''+
+    '<div class="bhead">'+
+      '<div class="row1">'+
+        '<button class="back" id="backBtn" aria-label="목록"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>'+
+        '<div class="bt"><b>'+esc(b.ko)+'</b><span>'+esc(b.t)+'</span></div>'+
+        '<span class="bid">'+b.id+'</span>'+
+      '</div>'+
+      '<div class="sub"><span>'+esc(b.tag)+'</span><span>·</span><span>부품 '+b.parts.length+'종</span><span>·</span><span>도면 p.'+b.pg[0]+(b.pg[1]!==b.pg[0]?'–'+b.pg[1]:'')+'</span>'+
+        '<span id="bColorChip">'+colorChipHtml()+'</span>'+
+        '<button class="kotog" id="koToggle">전체 사양 보기</button></div>'+
+    '</div>'+
+    '<div class="dia" id="dia"><img src="'+b.img+'" alt="'+esc(b.id+' '+b.t)+' 도면" loading="eager">'+
+      '<span class="tag">'+b.id+' · '+esc(b.t)+'</span><span class="zoomhint">탭하면 확대</span></div>'+
+    '<div class="plist" id="plist">'+plistHtml(b)+'</div>'+
+    '<div class="pfoot">부품명 밑 <b>1대분 5</b> 는 파츠리스트상 1대당 장착 수량(국내 사양 WW125S 기준)입니다. AS·SS 표기는 그 사양에만 쓰는 수량입니다.<br>'+
+      '오른쪽 <b>+</b> 를 누르면 1개부터 담기고, 담은 뒤에는 <b>− n +</b> 로 주문 수량을 바로 조절할 수 있습니다.<br>'+
+      '도면과 품번은 Honda WW125/A/S 2025 파츠리스트(2024.12.01 기준)에서 추출했습니다. 실제 형상·재고는 다를 수 있습니다.</div>';
+  var bv = $('#blockView'); bv.innerHTML = html; bv.hidden = false;
+  $('#emptyState').hidden = true;
+  renderBlocks();
+  syncKoToggle();
+  syncAllBadges();
+  if(focusPn){
+    var el = bv.querySelector('[data-p="'+focusPn+'"]');
+    if(el){ el.classList.add('flash'); setTimeout(function(){ el.scrollIntoView({block:'center',behavior:'smooth'}) },60); }
+  } else {
+    try{ $('#main').scrollTop = 0; }catch(e){}
+    window.scrollTo({top:0});
+  }
+}
+function closeBlock(){
+  S.block = null; document.body.classList.remove('detail');
+  $('#blockView').hidden = true; $('#emptyState').hidden = false;
+  renderBlocks();
+}
+
+/* ---------------- cart ---------------- */
+function addPart(pn, fromEl){
+  var p = findPart(pn); if(!p) return;
+  S.cart[pn] = (parseInt(S.cart[pn],10)||0) + 1;
+  saveCart(pn, S.cart[pn]);
+  syncAllBadges(); renderCart();
+  if(fromEl) flashRow(fromEl);
+  toast(pn+' 담았습니다 · 주문 '+S.cart[pn]+'개');
+}
+function flashRow(el){
+  if(!el || !el.closest) return;
+  var row = el.closest('.part') || el.closest('.hit');
+  if(!row) return;
+  row.classList.remove('flash'); void row.offsetWidth; row.classList.add('flash');
+}
+function stepQty(pn, d){
+  var v = (parseInt(S.cart[pn],10)||0) + d;
+  if(v>0){ setQty(pn, v); toast(pn+' · 주문 '+v+'개'); }
+  else { setQty(pn, 0); toast(pn+' 장바구니에서 뺐습니다'); }
+}
+function findPart(pn){
+  for(var i=0;i<D.blocks.length;i++){ var ps=D.blocks[i].parts; for(var j=0;j<ps.length;j++){ if(ps[j].p===pn) return ps[j]; } }
+  return null;
+}
+function blockOfPart(pn){
+  for(var i=0;i<D.blocks.length;i++){ var ps=D.blocks[i].parts; for(var j=0;j<ps.length;j++){ if(ps[j].p===pn) return D.blocks[i]; } }
+  return null;
+}
+function setQty(pn, v){
+  if(v>0){ S.cart[pn]=v; saveCart(pn,v); } else { delete S.cart[pn]; saveCart(pn,0); }
+  syncAllBadges(); renderCart();
+}
+function syncAllBadges(){
+  $$('.part, .hit').forEach(function(row){
+    var el = row.querySelector('.ctrl');
+    if(el) el.innerHTML = ctrlHtml(row.getAttribute('data-p'));
+  });
+  var c = cartCount();
+  var bar = $('#cartBarBtn');
+  var bb = $('#cartbarLbl'), bc=$('#cartbarPcs'), tag=$('#sheetTag');
+  if(bb) bb.textContent = c.lines; if(bc) bc.textContent = c.pcs;
+  if(tag) tag.textContent = c.lines+'종 '+c.pcs+'개';
+  var btn = $('#openCart'); if(btn) btn.classList.toggle('empty', c.lines===0);
+  $('#btnCopy').disabled = c.lines===0;
+  $('#btnSend').setAttribute('aria-disabled', c.lines===0?'true':'false');
+}
+
+function renderCart(){
+  var rows = [];
+  Object.keys(S.cart).forEach(function(pn){
+    var p = findPart(pn), b = blockOfPart(pn);
+    if(!p) { delete S.cart[pn]; saveCart(pn,0); return; }
+    rows.push({pn:pn, q:S.cart[pn], p:p, b:b});
+  });
+  var html = '';
+  if(!rows.length && !S.custom.length){
+    html = '<div class="cart-empty">아직 담은 부품이 없습니다.<br>부품 목록에서 <b>+</b> 를 눌러 담아 주세요.</div>';
+  } else {
+    html = rows.map(function(r){
+      var c = colorOf(r.p);
+      var off = c && S.color!=='all' && r.p.ck!==S.color;
+      return '<div class="citem">'+
+        '<div class="l"><span class="bk">'+r.b.id+' · '+esc(r.b.ko)+'</span>'+
+        '<span class="pn">'+esc(r.pn)+'</span><span class="d">'+esc(r.p.d)+'</span>'+
+        (c?'<span class="cdrow"><span class="cchip"><span class="dot" style="background:'+c.hex+'"></span>'+esc(c.ko)+'</span>'+
+          (off?'<span class="bg warn">선택 색상 아님</span>':'')+'</span>':'')+'</div>'+
+        '<div><div class="r"><button data-m="'+esc(r.pn)+'">−</button><span>'+r.q+'</span><button data-pl="'+esc(r.pn)+'">+</button></div>'+
+        '<button class="rm" data-rm="'+esc(r.pn)+'">삭제</button></div>'+
+      '</div>';
+    }).join('');
+    html += S.custom.map(function(c,i){
+      return '<div class="citem">'+
+        '<div class="l"><span class="bk">직접 추가</span>'+
+        '<span class="pn">'+esc(c.p||'(품번 미기재)')+'</span><span class="d">'+esc(c.d||'')+'</span></div>'+
+        '<div><div class="r"><button data-cm="'+i+'">−</button><span>'+c.q+'</span><button data-cp="'+i+'">+</button></div>'+
+        '<button class="rm" data-crm="'+i+'">삭제</button></div>'+
+      '</div>';
+    }).join('');
+  }
+  $('#cartList').innerHTML = html;
+  syncAllBadges();
+}
+
+/* ---------------- order text ---------------- */
+function pad(n){ return (n<10?'0':'')+n }
+function stamp(){
+  var d = new Date();
+  return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes());
+}
+function requester(){
+  return { name:($('#fName').value||'').trim(), tel:($('#fTel').value||'').trim(),
+           vin:($('#fVin').value||'').trim(), memo:($('#fMemo').value||'').trim() };
+}
+/* 주문 품목: 화면의 주문요청서와 복사용 텍스트가 같은 순서·같은 번호를 쓴다.
+   블록(E-02 …) 순서대로 담은 부품 → 맨 뒤에 직접 추가 품목. */
+function orderItems(){
+  var out = [], byBlock = {};
+  Object.keys(S.cart).forEach(function(pn){
+    var b = blockOfPart(pn); if(!b) return;
+    (byBlock[b.id] = byBlock[b.id] || []).push(pn);
+  });
+  D.blocks.forEach(function(b){
+    var arr = byBlock[b.id]; if(!arr) return;
+    arr.forEach(function(pn){
+      var p = findPart(pn) || {};
+      out.push({ pn:pn, d:p.d||'', q:S.cart[pn]||1, block:b.id, bko:b.ko, bt:b.t,
+                 col:(p.ck&&COLBY[p.ck])?COLBY[p.ck].ko:'' });
+    });
+  });
+  S.custom.forEach(function(c){
+    out.push({ pn:c.p||'', d:c.d||'', q:Math.max(1,parseInt(c.q,10)||1), block:'', bko:'직접 추가 (목록 외)', bt:'', col:'', custom:true });
+  });
+  return out;
+}
+function orderTotals(items){
+  var pcs = 0;
+  items.forEach(function(x){ pcs += x.q });
+  return { kinds:items.length, pcs:pcs };
+}
+function orderText(){
+  var info = requester();
+  var m = curModel(), y = curYear();
+  var sc = S.color!=='all' ? (COLBY[S.color]||null) : null;
+  var items = orderItems(), tt = orderTotals(items);
+  var lines = [];
+  lines.push('[혼다 모터사이클 울산중구점 · 부품 주문요청]');
+  lines.push('차종 : '+m.name+' ('+m.code+')');
+  lines.push('연식 : '+y.year+'년식');
+  lines.push('색상 : '+(sc ? sc.ko+' · '+sc.en+' ('+sc.honda+')' : '전체 색상 (미지정)'));
+  /* 차대번호는 입력 여부와 상관없이 항상 한 줄 — 비면 '미입력'으로 알린다 */
+  lines.push('차대번호 : '+(info.vin||'미입력'));
+  lines.push('요청 : '+stamp());
+  lines.push('주문자 : '+(info.name||'-'));
+  lines.push('핸드폰 : '+(info.tel||'-'));
+  if(info.memo) lines.push('메모 : '+info.memo);
+  lines.push('');
+  var last = null;
+  items.forEach(function(x, i){
+    var head = x.custom ? '__custom' : x.block;
+    if(head && head!==last){
+      if(last!==null) lines.push('');
+      lines.push(x.custom ? '■ '+x.bko : '■ '+x.block+' '+x.bko+' ('+x.bt+')');
+      last = head;
+    }
+    lines.push('  '+(i+1)+'. '+(x.pn||'(품번 미기재)')+'  '+(x.d||'')+(x.col?'  〔'+x.col+'〕':'')+'  × '+x.q);
+  });
+  if(items.length) lines.push('');
+  lines.push('합계 : '+tt.kinds+'종 / '+tt.pcs+'개');
+  lines.push('');
+  lines.push('※ 품번 확인 후 재고·납기 회신 부탁드립니다.');
+  return lines.join('\n');
+}
+
+/* ---------------- 최종 주문요청서 (한눈에 보기) ---------------- */
+/* 부품팀 공식 카카오 채널 1:1 채팅방 (혼다모터사이클울산중구점부품팀)
+   주소는 페이지 아래 <a id="orderKakaoOpen" href=...> 에 직접 쓴다. */
+var KAKAO_ROOM_NAME = '혼다모터사이클울산중구점 부품팀';
+var OSTATUS = {
+  idle: '샘플 화면입니다 — ‘카톡으로 보내기’를 누르면 주문서가 복사되고 '+KAKAO_ROOM_NAME+' 카톡방 링크가 나타납니다. (구글시트 자동저장은 아직 연결 전)',
+  copied: '주문서를 복사했습니다 · 아래 ‘'+KAKAO_ROOM_NAME+' 카톡방 열기’를 눌러 대화창에 붙여넣어 주세요.',
+  manual: '복사가 막혀 있어요 · 아래 ‘복사용 주문서 텍스트’를 길게 눌러 전체 선택 → 복사한 뒤, 카톡방 열기에서 붙여넣어 주세요.'
+};
+/* 카톡 붙여넣기 강조 안내: 제목 줄은 HTML에 고정, 본문만 복사 결과에 따라 바뀐다. */
+var PHINT = {
+  copied: '주문서가 복사되었습니다. 아래 버튼을 눌러 카톡방이 열리면, <b>채팅창을 길게 눌러 [붙여넣기] → [전송]</b>을 꼭 해 주세요!',
+  manual: '위 주문서를 길게 눌러 <b>[전체 선택 → 복사]</b> 한 뒤, 아래 버튼으로 카톡방을 열어 <b>채팅창을 길게 눌러 [붙여넣기] → [전송]</b>을 꼭 해 주세요.'
+};
+function setPasteHint(kind){
+  var el = $('#orderPasteBody'); if(!el) return;
+  var t = PHINT[kind]; if(!t) return;
+  el.innerHTML = t;
+}
+/* 카톡방 링크: 파일에 적어 둔 <a href>를 보여 주기만 한다 (스크립트로 링크를 만들지 않는다). */
+function showKakaoRoom(on){
+  var a = $('#orderKakaoOpen'); if(!a) return;
+  if(on) a.classList.add('on'); else a.classList.remove('on');
+}
+function setOrderStatus(msg, kind){
+  var el = $('#orderStatus'); if(!el) return;
+  el.textContent = msg;
+  el.classList.remove('ok'); el.classList.remove('warn');
+  if(kind==='ok') el.classList.add('ok');
+  if(kind==='warn') el.classList.add('warn');
+}
+/* 주문자 필수값: 성함/상호 · 핸드폰번호 · 차대번호(VIN).
+   비어 있으면 장바구니로 되돌려 그 칸에 빨간 테두리·포커스를 주고 토스트로 알린다. */
+function requireRequester(){
+  var nm = $('#fName'), tl = $('#fTel'), vn = $('#fVin'), miss = [];
+  if(!nm.value.trim()) miss.push(nm);
+  if(!tl.value.trim()) miss.push(tl);
+  if(!vn.value.trim()) miss.push(vn);
+  if(!miss.length) return true;
+  closeOrderSheet();
+  if(!isWide()) openSheet();
+  [nm, tl, vn].forEach(function(el){
+    var f = el.closest ? el.closest('.field') : null;
+    if(f) f.classList.remove('bad');
+  });
+  miss.forEach(function(el){
+    var f = el.closest ? el.closest('.field') : null;
+    if(f) f.classList.add('bad');
+  });
+  var first = miss[0], ff = first.closest ? first.closest('.field') : null;
+  try{ if(ff && ff.scrollIntoView) ff.scrollIntoView({block:'center'}); }catch(e){}
+  setTimeout(function(){ try{ first.focus(); }catch(e){} }, 50);
+  toast(miss.length>1 ? '성함(상호)·핸드폰번호·차대번호를 모두 적어 주세요'
+                      : (first===nm ? '성함 또는 상호를 먼저 적어 주세요'
+                      : (first===tl ? '핸드폰번호를 먼저 적어 주세요'
+                                    : '차대번호(VIN)를 입력해 주세요')));
+  return false;
+}
+function kvHtml(k, v){
+  return '<div class="orow"><span class="k">'+k+'</span><span class="v">'+v+'</span></div>';
+}
+function orderTableHtml(items){
+  return '<table class="otbl"><thead><tr><th>#</th><th>품번 / 부품명</th><th class="q">수량</th></tr></thead><tbody>'+
+    items.map(function(x, i){
+      return '<tr'+(x.custom?' class="cu"':'')+'>'+
+        '<td class="n">'+(i+1)+'</td>'+
+        '<td><span class="pn">'+esc(x.pn||'(품번 미기재)')+'</span>'+
+          (x.d?'<span class="d">'+esc(x.d)+'</span>':'')+
+          '<span class="bk">'+(x.custom?'직접 추가':esc(x.block)+' · '+esc(x.bko))+'</span></td>'+
+        '<td class="q">×'+x.q+'</td></tr>';
+    }).join('')+'</tbody></table>';
+}
+function orderCardHtml(){
+  var info = requester(), m = curModel(), y = curYear();
+  var sc = S.color!=='all' ? (COLBY[S.color]||null) : null;
+  var items = orderItems(), tt = orderTotals(items);
+  return '<div class="oslip">'+
+    '<div class="ohead">'+
+      '<svg viewBox="0 0 34 22" aria-hidden="true"><path d="M1 14c6-8 13-11 22-11 4 0 7 1 9 3-4-1-8 0-11 2 3 0 5 1 7 3-3-1-6-1-9 0 2 1 3 3 4 5-4-3-9-4-14-3-3 .6-5 2-8 4z" fill="#e10600"/><path d="M2 19h21" stroke="#fff" stroke-width="1.4" opacity=".9"/></svg>'+
+      '<b>혼다 모터사이클 울산중구점 · 부품팀</b>'+
+      '<span class="no">'+esc(stamp())+'</span>'+
+    '</div>'+
+    '<span class="stamp">SAMPLE</span>'+
+    '<div class="osec"><h5>주문자 정보</h5>'+
+      kvHtml('성함 / 상호', info.name ? esc(info.name) : '<span class="miss">미입력</span>')+
+      kvHtml('핸드폰번호', info.tel ? esc(info.tel) : '<span class="miss">미입력</span>')+
+    '</div>'+
+    '<div class="osec"><h5>차량 정보</h5>'+
+      kvHtml('차종', esc(m.name)+'<i class="code">'+esc(m.code)+'</i>')+
+      kvHtml('연식', esc(y.year)+'년식')+
+      kvHtml('색상', sc
+        ? esc(sc.ko)+'<i class="code">'+esc(sc.honda)+'</i>'+
+          (sc.full && sc.full!==sc.ko ? '<span class="sub">'+esc(sc.full)+' · '+esc(sc.en)+'</span>' : '')
+        : '전체 색상<span class="sub">색상별 품번 구분 없이 보기</span>')+
+      kvHtml('차대번호', info.vin ? '<span class="mono">'+esc(info.vin)+'</span>'
+                                 : '<span class="miss">미입력</span>')+
+    '</div>'+
+    '<div class="osec"><h5>주문 품목<span class="cnt">'+tt.kinds+'종 '+tt.pcs+'개</span></h5>'+
+      (items.length ? orderTableHtml(items) : '<p class="onone">담은 부품이 없습니다.</p>')+
+    '</div>'+
+    (info.memo ? '<div class="osec"><h5>비고 / 메모</h5><p class="omemo">'+esc(info.memo)+'</p></div>' : '')+
+    '<div class="otot"><span>합계</span><span><b>'+tt.kinds+'</b>종 · <b>'+tt.pcs+'</b>개</span></div>'+
+  '</div>';
+}
+function orderTextForSend(){
+  var txt = orderText();
+  var ta = $('#orderTa'); if(ta) ta.value = txt;
+  try{ LS.setItem('order.last', txt); }catch(e){}
+  return txt;
+}
+function selectOrderText(){
+  var fold = $('#orderTaFold'); if(fold) fold.open = true;
+  var ta = $('#orderTa'); if(!ta) return;
+  try{ ta.focus(); ta.setSelectionRange(0, ta.value.length); }catch(e){}
+}
+function legacyCopy(txt){
+  try{
+    var fold = $('#orderTaFold'); if(fold) fold.open = true;
+    var ta = $('#orderTa'); if(!ta) return false;
+    ta.value = txt;
+    if(ta.focus) ta.focus();
+    if(ta.select) ta.select();
+    if(ta.setSelectionRange) ta.setSelectionRange(0, ta.value.length);
+    return !!(document.execCommand && document.execCommand('copy'));
+  }catch(e){ return false; }
+}
+/* 클립보드 복사: 성공 여부를 cb(true/false) 로 돌려준다. */
+function copyOrderText(cb){
+  var txt = orderTextForSend(), done = false;
+  function finish(ok){ if(done) return; done = true; if(cb) cb(!!ok); }
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      var p = navigator.clipboard.writeText(txt);
+      if(p && typeof p.then === 'function'){
+        p.then(function(){ finish(true) }, function(){ finish(legacyCopy(txt)) });
+        return;
+      }
+      finish(true); return;
+    }
+  }catch(e){}
+  finish(legacyCopy(txt));
+}
+function openOrderSheet(opts){
+  opts = opts || {};
+  orderTextForSend();
+  $('#orderCard').innerHTML = orderCardHtml();
+  var fold = $('#orderTaFold'); if(fold) fold.open = !!opts.text;
+  var inf = requester();
+  if(!inf.name || !inf.tel || !inf.vin) setOrderStatus('주문자 정보(성함·핸드폰번호·차대번호)가 비어 있습니다. 보내기 전에 장바구니에서 채워 주세요.', 'warn');
+  else setOrderStatus(OSTATUS.idle, '');
+  var body = $('#orderBody'); if(body) body.scrollTop = 0;
+  $('#orderveil').classList.add('on');
+  document.body.style.overflow = 'hidden';
+  return true;
+}
+function closeOrderSheet(){
+  $('#orderveil').classList.remove('on');
+  var sheetOn = $('#sheet').classList.contains('on'), pkOn = $('#pk').classList.contains('on');
+  if(!sheetOn && !pkOn && !isWide()) document.body.style.overflow = '';
+}
+/* 카톡으로 보내기: 주문서를 클립보드에 복사하고, 공식 부품팀 카톡방 링크를 띄운다.
+   (미니앱 WebView처럼 클립보드가 막히면 복사용 텍스트를 펼쳐 전체 선택을 안내) */
+function sendToKakao(){
+  if(!requireRequester()) return false;
+  orderTextForSend();
+  showKakaoRoom(true);   /* 링크는 누르는 즉시 뜬다 (복사 성공 여부와 무관) */
+  copyOrderText(function(ok){
+    setOrderStatus(ok ? OSTATUS.copied : OSTATUS.manual, ok ? 'ok' : 'warn');
+    setPasteHint(ok ? 'copied' : 'manual');
+    if(!ok) selectOrderText();
+  });
+  return true;
+}
+
+/* ---------------- search ---------------- */
+function norm(s){ return String(s||'').toLowerCase().replace(/[\s\-\.]/g,'') }
+function searchHits(q){
+  var qs = q.trim();
+  if(!qs) return [];
+  var nq = norm(qs), up = qs.toUpperCase();
+  var res = [];
+  D.blocks.forEach(function(b){
+    var blockHit = norm(b.ko).indexOf(nq)>=0 || norm(b.t).indexOf(nq)>=0 || norm(b.id).indexOf(nq)>=0 || norm(b.tag).indexOf(nq)>=0;
+    b.parts.forEach(function(p){
+      var s1 = norm(p.p), s2 = p.d.toUpperCase(), s3 = (p.g||''), s4 = (p.cn||'').toUpperCase();
+      var score = 0;
+      if(s1.indexOf(nq)>=0) score += s1===nq?100:60;
+      if(s2.indexOf(up)>=0) score += 30;
+      if(s4.indexOf(up)>=0) score += 20;
+      if(s3 && s3.indexOf(qs)>=0) score += 25;
+      if(blockHit) score += 4;
+      if(score>0) res.push({b:b, p:p, score:score});
+    });
+  });
+  res.sort(function(a,b){ return b.score-a.score });
+  return res.slice(0,80);
+}
+function renderSearch(q){
+  var pane = $('#searchPane');
+  var on = !!q.trim();
+  $('#blockList').hidden = on; $('#chips').hidden = on; $('#howto').hidden = on;
+  document.querySelector('.sec-h').style.display = on?'none':'flex';
+  pane.hidden = !on;
+  if(!on) return;
+  var hits = searchHits(q);
+  if(!hits.length){
+    pane.innerHTML = '<div class="empty">‘'+esc(q)+'’ 에 맞는 부품이 없습니다.<br>품번 5자리(예: 95701)나 영문 부품명으로 다시 찾아보세요.</div>';
+    return;
+  }
+  var selC = S.color!=='all' ? (COLBY[S.color]||null) : null;
+  if(selC){
+    var on2 = [], off2 = [];
+    hits.forEach(function(h){ (h.p.ck && h.p.ck!==S.color ? off2 : on2).push(h) });
+    hits = on2.concat(off2);
+  }
+  var offN = selC ? hits.filter(function(h){ return h.p.ck && h.p.ck!==S.color }).length : 0;
+  pane.innerHTML = '<div class="sec-h" style="padding-left:8px"><h2>검색 결과</h2><span>'+hits.length+'건'+(hits.length>=80?' (상위 80)':'')+(offN?' · 다른 색상 '+offN+'건 흐리게':'')+'</span></div>'+
+    hits.map(function(h){
+      var c = colorOf(h.p);
+      var dim = !!(selC && h.p.ck && h.p.ck!==S.color);
+      return '<div class="hit'+(dim?' dim':'')+'" data-b="'+h.b.id+'" data-p="'+esc(h.p.p)+'" role="button" tabindex="0">'+
+        '<span class="b">'+h.b.id+'</span>'+
+        '<span><span class="pn">'+esc(h.p.p)+'</span><span class="d">'+esc(h.p.d)+'</span>'+
+        '<span class="k">'+esc(h.b.ko)+(h.p.g?' · '+esc(h.p.g):'')+(c?' · '+esc(c.ko):'')+
+          ' <span class="plq">'+esc(plQty(h.p))+'</span></span></span>'+
+        '<span class="ctrl">'+ctrlHtml(h.p.p)+'</span></div>';
+    }).join('');
+}
+
+/* ---------------- events ---------------- */
+document.addEventListener('click', function(e){
+  var t = e.target;
+  var pickBtn = t.closest('.fitbar .pick');
+  if(pickBtn){ openPicker(pickBtn.getAttribute('data-sheet')); return; }
+  var opt = t.closest('.opt');
+  if(opt){ applyPick(opt.getAttribute('data-pick'), opt.getAttribute('data-val')); return; }
+  if(t.closest('#pkveil') || t.closest('#pkX')){ closePicker(); return; }
+  var more = t.closest('[data-more]');
+  if(more){ var mid = more.getAttribute('data-more'); S.more[mid] = !S.more[mid]; refreshPlist(); return; }
+  var add = t.closest('[data-add]');
+  if(add){ e.stopPropagation(); addPart(add.getAttribute('data-add'), add); return; }
+  var inc = t.closest('[data-inc]');
+  if(inc){ e.stopPropagation(); stepQty(inc.getAttribute('data-inc'), 1); return; }
+  var dec = t.closest('[data-dec]');
+  if(dec){ e.stopPropagation(); stepQty(dec.getAttribute('data-dec'), -1); return; }
+  if(t.closest('.step')){ e.stopPropagation(); return; }  /* 스텝퍼 숫자 누름 → 행 클릭으로 새지 않게 */
+  var part = t.closest('.part');
+  if(part){ addPart(part.getAttribute('data-p'), part); return; }
+
+  var hit = t.closest('.hit');
+  if(hit){ openBlock(hit.getAttribute('data-b'), hit.getAttribute('data-p')); return; }
+
+  var blk = t.closest('.blk');
+  if(blk){ openBlock(blk.getAttribute('data-b')); return; }
+
+  var chip = t.closest('.chip');
+  if(chip){ $('#q').value = chip.getAttribute('data-q'); S.q = chip.getAttribute('data-q'); renderSearch(S.q); $('#qclr').classList.add('on'); return; }
+
+  var rm = t.closest('[data-rm]'); if(rm){ setQty(rm.getAttribute('data-rm'),0); return; }
+  var mi = t.closest('[data-m]'); if(mi){ var pn=mi.getAttribute('data-m'); setQty(pn,(S.cart[pn]||1)-1); return; }
+  var pl = t.closest('[data-pl]'); if(pl){ var pn2=pl.getAttribute('data-pl'); setQty(pn2,(S.cart[pn2]||0)+1); return; }
+  var cm = t.closest('[data-cm]'); if(cm){ var i=+cm.getAttribute('data-cm'); S.custom[i].q=Math.max(0,S.custom[i].q-1); if(!S.custom[i].q) S.custom.splice(i,1); saveCustom(); renderCart(); return; }
+  var cp = t.closest('[data-cp]'); if(cp){ var j=+cp.getAttribute('data-cp'); S.custom[j].q++; saveCustom(); renderCart(); return; }
+  var crm = t.closest('[data-crm]'); if(crm){ S.custom.splice(+crm.getAttribute('data-crm'),1); saveCustom(); renderCart(); return; }
+
+  if(t.closest('#backBtn')){ closeBlock(); return; }
+  if(t.closest('#koToggle')){
+    S.koOnly = !S.koOnly;
+    if(S.block){ $('#plist').innerHTML = plistHtml(B[S.block]); syncKoToggle(); syncAllBadges(); }
+    return;
+  }
+  if(t.closest('#dia')){ openZoom(); return; }
+  if(t.closest('#tabE')){ S.tab='ENGINE'; renderTabs(); renderBlocks(); return; }
+  if(t.closest('#tabF')){ S.tab='FRAME'; renderTabs(); renderBlocks(); return; }
+  if(t.closest('#qclr')){ $('#q').value=''; S.q=''; renderSearch(''); $('#qclr').classList.remove('on'); $('#q').focus(); return; }
+  if(t.closest('#openCart')){ openSheet(); return; }
+  if(t.closest('#sheetX') || t.closest('#veil')){ closeSheet(); return; }
+  if(t.closest('#addBtn')){
+    var pn3=$('#addPn').value.trim(), d3=$('#addDesc').value.trim(), q3=Math.max(1,parseInt($('#addQty').value,10)||1);
+    if(!pn3 && !d3){ toast('품번이나 부품명을 적어 주세요'); return; }
+    S.custom.push({p:pn3, d:d3, q:q3}); saveCustom(); renderCart();
+    $('#addPn').value=''; $('#addDesc').value=''; $('#addQty').value='1';
+    toast('직접 추가했습니다'); return;
+  }
+  if(t.closest('#btnCopy')){ openOrderSheet({text:true}); return; }
+  if(t.closest('#orderX') || (t.target && t.target.id==='orderveil')){ closeOrderSheet(); return; }
+  if(t.closest('#orderCopy')){
+    copyOrderText(function(ok){
+      setOrderStatus(ok ? OSTATUS.copied : OSTATUS.manual, ok ? 'ok' : 'warn');
+      if(!ok) selectOrderText(); else toast('주문서를 복사했습니다');
+    });
+    return;
+  }
+  if(t.closest('#orderKakao')){ sendToKakao(); return; }
+  if(t.closest('#btnClear')){
+    if(!confirmClear) { confirmClear = true; t.closest('#btnClear').textContent='한 번 더 누르면 비웁니다'; setTimeout(function(){ confirmClear=false; var b=$('#btnClear'); if(b) b.textContent='장바구니 비우기'; },2600); return; }
+    S.cart={}; S.custom=[];
+    try{
+      var keys=[]; for(var i=0;i<LS.length;i++){ keys.push(LS.key(i)); }
+      keys.forEach(function(k){ if(k && k.indexOf(PKEY)===0) LS.removeItem(k); });
+    }catch(e){}
+    saveCustom(); renderCart(); confirmClear=false; $('#btnClear').textContent='장바구니 비우기'; toast('장바구니를 비웠습니다'); return;
+  }
+});
+var confirmClear = false;
+
+/* 키보드 조작(Enter·Space): 행 전체 누르기와 같은 동작 */
+document.addEventListener('keydown', function(e){
+  if(e.key==='Escape'){
+    if($('#orderveil').classList.contains('on')){ closeOrderSheet(); return; }
+    if($('#pk').classList.contains('on')){ closePicker(); return; }
+    if($('#sheet').classList.contains('on')){ closeSheet(); return; }
+    return;
+  }
+  if(e.key!=='Enter' && e.key!==' ') return;
+  var t = e.target;
+  if(!t || !t.closest || t.closest('.ctrl')) return;
+  var part = t.closest('.part');
+  if(part){ e.preventDefault(); addPart(part.getAttribute('data-p'), part); return; }
+  var hit = t.closest('.hit');
+  if(hit){ e.preventDefault(); openBlock(hit.getAttribute('data-b'), hit.getAttribute('data-p')); }
+});
+
+var qTimer;
+$('#q').addEventListener('input', function(e){
+  S.q = e.target.value;
+  $('#qclr').classList.toggle('on', !!S.q);
+  clearTimeout(qTimer);
+  qTimer = setTimeout(function(){ renderSearch(S.q) }, 90);
+});
+$('#q').addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.target.blur(); } });
+
+['fName','fTel','fVin','fMemo'].forEach(function(id){
+  var el = $('#'+id);
+  el.addEventListener('change', saveInfo);
+  el.addEventListener('blur', saveInfo);
+});
+['fName','fTel','fVin'].forEach(function(id){
+  var el = $('#'+id);
+  el.addEventListener('input', function(){
+    if(!String(el.value||'').trim()) return;
+    var f = el.closest ? el.closest('.field') : null;
+    if(f) f.classList.remove('bad');
+  });
+});
+
+/* 주문 요청하기: 주문자 필수값(성함/상호·핸드폰번호·차대번호)을 먼저 확인한 뒤
+   바로 채팅으로 보내지 않고 최종 주문요청서 화면을 연다. */
+$('#btnSend').addEventListener('click', function(e){
+  if(e && e.preventDefault) e.preventDefault();
+  saveInfo();
+  if(cartCount().lines===0){ toast('담은 부품이 없습니다'); return; }
+  if(!requireRequester()) return;
+  openOrderSheet();
+});
+
+/* ---------------- sheet ---------------- */
+function openSheet(){
+  $('#sheet').classList.add('on');
+  if(!isWide()){ $('#veil').classList.add('on'); document.body.style.overflow='hidden'; }
+  renderCart();
+}
+function closeSheet(){
+  if(isWide()) return;
+  $('#sheet').classList.remove('on'); $('#veil').classList.remove('on');
+  document.body.style.overflow='';
+}
+function isWide(){ return window.matchMedia('(min-width:900px)').matches }
+function layout(){
+  var top = document.querySelector('.top');
+  if(top){ document.documentElement.style.setProperty('--toph', top.offsetHeight+'px'); }
+  if(isWide()){ $('#veil').classList.remove('on'); document.body.style.overflow=''; }
+}
+
+/* ---------------- zoom ---------------- */
+var Z = {s:1, x:0, y:0, img:null, base:null};
+function openZoom(){
+  var b = B[S.block]; if(!b) return;
+  $('#zoomId').textContent = b.id+' · '+b.t;
+  var im = $('#zoomImg');
+  im.onload = function(){ fitZoom(); };
+  im.src = b.img;
+  $('#zoom').classList.add('on');
+  document.body.style.overflow='hidden';
+  if(im.complete) fitZoom();
+}
+function closeZoom(){ $('#zoom').classList.remove('on'); document.body.style.overflow=''; }
+function fitZoom(){
+  var vp = $('#zoomVp').getBoundingClientRect(), im=$('#zoomImg');
+  var w = im.naturalWidth||1200, h = im.naturalHeight||600;
+  var s = Math.min(vp.width/w, vp.height/h);
+  Z.base = s; Z.s = s; Z.x = (vp.width - w*s)/2; Z.y = (vp.height - h*s)/2;
+  applyZoom();
+}
+function applyZoom(){
+  var im=$('#zoomImg');
+  im.style.width = (im.naturalWidth||1200)+'px';
+  im.style.transform = 'translate('+Z.x+'px,'+Z.y+'px) scale('+Z.s+')';
+}
+function zoomBy(f, cx, cy){
+  var vp=$('#zoomVp').getBoundingClientRect();
+  cx = (cx==null? vp.width/2 : cx); cy = (cy==null? vp.height/2 : cy);
+  var ns = Math.min(Math.max(Z.s*f, Z.base*0.8), Z.base*8);
+  var k = ns/Z.s;
+  Z.x = cx - (cx - Z.x)*k; Z.y = cy - (cy - Z.y)*k; Z.s = ns;
+  applyZoom();
+}
+$('#zIn').addEventListener('click', function(){ zoomBy(1.35) });
+$('#zOut').addEventListener('click', function(){ zoomBy(1/1.35) });
+$('#zReset').addEventListener('click', fitZoom);
+$('#zClose').addEventListener('click', closeZoom);
+
+(function(){
+  var vp = $('#zoomVp'), ptrs = {}, start=null, startDist=0, startS=1, startMid=null, moved=false;
+  function dist(a,b){ return Math.hypot(a.x-b.x, a.y-b.y) }
+  function mid(a,b){ return {x:(a.x+b.x)/2, y:(a.y+b.y)/2} }
+  vp.addEventListener('pointerdown', function(e){
+    vp.setPointerCapture(e.pointerId);
+    ptrs[e.pointerId] = {x:e.clientX, y:e.clientY};
+    var ids = Object.keys(ptrs);
+    if(ids.length===1){ start={x:e.clientX-Z.x, y:e.clientY-Z.y}; moved=false; }
+    else if(ids.length===2){
+      var a=ptrs[ids[0]], b=ptrs[ids[1]];
+      startDist=dist(a,b); startS=Z.s; startMid=mid(a,b);
+    }
+  });
+  vp.addEventListener('pointermove', function(e){
+    if(!ptrs[e.pointerId]) return;
+    ptrs[e.pointerId] = {x:e.clientX, y:e.clientY};
+    var ids = Object.keys(ptrs);
+    if(ids.length===1 && start){
+      var nx = e.clientX-start.x, ny = e.clientY-start.y;
+      if(Math.abs(nx-Z.x)+Math.abs(ny-Z.y) > 4) moved=true;
+      Z.x=nx; Z.y=ny; applyZoom();
+    } else if(ids.length===2 && startDist){
+      var a=ptrs[ids[0]], b=ptrs[ids[1]];
+      var d = dist(a,b), m = mid(a,b);
+      var ns = Math.min(Math.max(startS*(d/startDist), Z.base*0.8), Z.base*8);
+      var k = ns/Z.s;
+      var vpr = vp.getBoundingClientRect();
+      var cx = m.x - vpr.left, cy = m.y - vpr.top;
+      Z.x = cx - (cx - Z.x)*k; Z.y = cy - (cy - Z.y)*k; Z.s = ns;
+      applyZoom();
+    }
+  });
+  function up(e){ delete ptrs[e.pointerId]; if(Object.keys(ptrs).length===0){start=null;startDist=0;} }
+  vp.addEventListener('pointerup', up);
+  vp.addEventListener('pointercancel', up);
+  vp.addEventListener('wheel', function(e){ e.preventDefault(); var r=vp.getBoundingClientRect(); zoomBy(e.deltaY<0?1.12:1/1.12, e.clientX-r.left, e.clientY-r.top); }, {passive:false});
+  vp.addEventListener('dblclick', function(e){ var r=vp.getBoundingClientRect(); zoomBy(1.8, e.clientX-r.left, e.clientY-r.top); });
+})();
+
+/* ---------------- init ---------------- */
+function init(){
+  loadState();
+  renderFit();
+  renderTabs(); renderChips(); renderBlocks();
+  var m = curModel(), y = curYear();
+  $('#stats').innerHTML =
+    '<div class="stat"><b>'+D.counts.blocks+'</b><span>부품 블록</span></div>'+
+    '<div class="stat"><b>'+D.counts.parts+'</b><span>부품 항목</span></div>'+
+    '<div class="stat"><b>'+D.colors.length+'</b><span>차체 색상</span></div>';
+  $('#navFoot').innerHTML = 'Honda '+m.name+' '+m.code+' '+y.year+' 파츠리스트 ('+esc(D.catalog)+')<br>ENGINE '+D.counts.engine+'블록 · FRAME '+D.counts.frame+'블록 · 총 '+D.counts.parts+'개 항목<br><br>국내 사양 WW125S(사양코드 KO) · 차대번호 RLHJK05K*SY300001~<br>부품 문의 052-248-8011 (내선 1번 영업팀)';
+  // restore requester info (성함·핸드폰번호·차대번호는 비워 둔다: 손님이 직접 적도록)
+  $('#fName').value = S.info.name||'';
+  $('#fTel').value = S.info.tel||'';
+  $('#fVin').value = S.info.vin||'';
+  $('#fMemo').value = S.info.memo||'';
+  renderCart();
+  layout();
+  window.addEventListener('resize', layout);
+  if(isWide() && !S.block){
+    // preload first block on desktop so the middle column isn't empty
+    openBlock(D.blocks[0].id);
+  }
+}
+init();
+})();
+</script>
+</body>
+</html>
