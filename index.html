@@ -1859,6 +1859,7 @@ $('#btnSend').addEventListener('click', function(e){
 /* ---------------- sheet ---------------- */
 function openSheet(){
   $('#sheet').classList.add('on');
+  var b = $('#sheetBody'); if(b) b.scrollTop = 0;   /* 열면 항상 맨 위(주문자 정보)부터 보이게 */
   if(!isWide()){ $('#veil').classList.add('on'); document.body.style.overflow='hidden'; }
   renderCart();
 }
