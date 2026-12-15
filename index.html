@@ -575,14 +575,17 @@ body.detail #main{display:block}
 /* ---------- wide ---------- */
 @media (min-width:900px){
   html,body{height:100%;overflow:hidden}
-  body{font-size:15.5px}
-  .top{position:relative;z-index:30}
+  /* 머리글(.top)은 제 높이만, 3단 본문(.app)이 남은 화면 높이를 정확히 채운다.
+     --toph(JS 측정값)에 기대지 않아 리사이즈·확대에서도 잘리지 않는다. */
+  body{font-size:15.5px;display:flex;flex-direction:column}
+  .top{position:relative;z-index:30;flex:0 0 auto}
   .app{
-    max-width:1500px;margin:0 auto;height:calc(100vh - var(--toph,104px));overflow:hidden;
-    display:grid;grid-template-columns:330px minmax(0,1fr) 390px;align-items:stretch;
+    flex:1 1 auto;min-height:0;max-width:1560px;width:100%;margin:0 auto;overflow:hidden;
+    display:grid;grid-template-columns:300px minmax(0,1fr) 380px;
+    grid-template-rows:minmax(0,1fr);align-items:stretch;
   }
-  #nav{display:block !important;height:100%;overflow-y:auto;border-right:1px solid var(--line);min-width:0}
-  #main{display:block !important;height:100%;overflow-y:auto;border-right:1px solid var(--line);min-width:0}
+  #nav{display:block !important;height:100%;min-height:0;overflow-y:auto;border-right:1px solid var(--line);min-width:0;overscroll-behavior:contain}
+  #main{display:block !important;height:100%;min-height:0;overflow-y:auto;border-right:1px solid var(--line);min-width:0;overscroll-behavior:contain}
   body.detail #nav{display:block}
   .bhead{position:sticky;top:0}
   .bhead .back{display:none}
@@ -590,16 +593,16 @@ body.detail #main{display:block}
   .cartbar{display:none}
   .sheet-veil{display:none}
   .sheet{
-    position:static;left:auto;right:auto;bottom:auto;top:auto;width:auto;height:100%;
+    position:static;left:auto;right:auto;bottom:auto;top:auto;width:auto;height:100%;min-height:0;
     max-height:none;transform:none;border-radius:0;box-shadow:none;background:var(--bg);
   }
   .sheet .grab,.sheet .sh .x{display:none}
-  .sheet .body{flex:1;overflow-y:auto}
+  .sheet .body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
   .sheet .sh{padding-top:14px;border-bottom:1px solid var(--line-2);background:var(--panel)}
   .part{grid-template-columns:30px minmax(0,1fr) 76px}
   .blk{padding:10px 8px}
   .pfoot{padding-bottom:40px}
-  .zoom .vp{max-width:1500px;margin:0 auto;width:100%}
+  .zoom .vp{max-width:1560px;margin:0 auto;width:100%}
   .pk{
     left:50%;right:auto;bottom:auto;top:50%;width:430px;max-height:76vh;border-radius:14px;
     transform:translate(-50%,-46%) scale(.97);opacity:0;pointer-events:none;
@@ -608,8 +611,67 @@ body.detail #main{display:block}
   .pk.on{transform:translate(-50%,-50%) scale(1);opacity:1;pointer-events:auto}
   .pk .grab{display:none}
 }
-@media (min-width:900px) and (max-width:1240px){
-  .app{grid-template-columns:290px minmax(0,1fr) 340px}
+@media (min-width:900px) and (max-width:1239px){
+  .app{grid-template-columns:270px minmax(0,1fr) 330px}
+}
+
+/* ---------- PC(데스크톱) 한 화면 맞춤 ----------
+   모바일 비율(<=1023px)은 그대로 두고, PC에서만
+   ① 상단을 3줄(머리글 / 검색+차종·연식·색상 / 저작권)로 눌러 세로를 비우고
+   ② 3단 본문이 화면 높이를 꽉 채워 좌·중·우가 각자 스크롤되게 한다. */
+@media (min-width:1024px){
+  /* ① 상단 컴팩트 */
+  .top{display:flex;flex-wrap:wrap;align-items:stretch}
+  header.bar{flex:1 0 100%}
+  .bar-in{max-width:1560px;padding:5px 16px;gap:12px}
+  .wing svg{width:26px;height:17px}
+  .who b{font-size:13px}
+  .who span{font-size:9.5px;letter-spacing:1.2px}
+  .model{padding-left:9px}
+  .model b{font-size:15px}
+  .model small{font-size:8.5px;line-height:1.15}
+  .searchwrap{flex:1 1 34%;min-width:300px;display:flex;align-items:center;padding:5px 12px 5px 16px}
+  .search{width:100%}
+  .search svg{left:10px;width:15px;height:15px}
+  .search input{padding:6px 32px 6px 30px;font-size:13.5px}
+  .fitwrap{flex:1 1 62%;min-width:520px;border-left:1px solid var(--line-2)}
+  .fitbar{max-width:1560px;height:100%;grid-template-columns:1.05fr .72fr 1.05fr}
+  .fitbar .pick{flex-direction:row;align-items:center;gap:6px;padding:7px 12px}
+  .fitbar .pick .k{padding-top:0;font-size:8.5px;letter-spacing:1px}
+  .fitbar .pick .v{flex-direction:row;align-items:baseline;gap:5px;line-height:1.1}
+  .fitbar .pick b{font-size:13px}
+  .fitbar .pick i{font-size:9px}
+  .fitbar .pick .ch{margin-top:0;width:10px;height:10px}
+  .legal{max-width:1560px;align-items:center;gap:6px;padding:4px 16px 5px}
+  .legal .lg-ic{width:14px;height:14px;margin-top:0}
+  .legal .lg-ic svg{width:14px;height:14px}
+  .legal .lg-tx{font-size:9.5px;line-height:1.5}
+  .legal .lg-tx b{display:inline;font-size:9.5px;margin:0 6px 0 0;letter-spacing:0}
+
+  /* ② 가운데: 머리말·도면을 줄여 부품표가 함께 보이게 */
+  .bhead{padding:6px 12px}
+  .bhead .row1{gap:8px}
+  .bhead .bt b{font-size:14.5px}
+  .bhead .bt span{font-size:10px}
+  .bhead .bid{padding:4px 7px;font-size:11.5px}
+  .bhead .sub{padding-top:3px;font-size:10.5px}
+  .bhead .sub .kotog{padding:2px 8px;font-size:10px}
+  .dia{margin:8px auto 0;display:flex;justify-content:center;align-items:center;
+    max-width:calc(clamp(220px,30vh,340px) * 2)}
+  .dia img{width:auto;max-width:100%;aspect-ratio:auto;
+    max-height:clamp(220px,30vh,340px);margin:0 auto}
+  .plist .col-h{padding:6px 4px 4px}
+  .part{padding:7px 4px}
+
+  /* ③ 오른쪽: 주문서 머리·안내를 줄여 접수 버튼이 늘 화면 안에 */
+  .sheet .sh{padding:10px 14px 8px}
+  .sheet .sel{padding:0 14px 7px}
+  .form{padding:10px 14px 2px}
+  .form h4{margin-bottom:6px}
+  .actions{padding:9px 14px 10px}
+  .actions .note{margin-top:6px;font-size:10px;line-height:1.45}
+  .actions .clear{margin-top:6px;font-size:11px}
+  .citem{padding:8px 14px}
 }
 @media (min-width:900px){
   .orderveil{align-items:center;justify-content:center;padding:22px}
