@@ -413,6 +413,12 @@ body.detail #main{display:block}
 
 .form{padding:12px 16px 4px;border-top:6px solid var(--panel-2)}
 .form h4{margin:0 0 8px;font-family:var(--f-disp);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+/* 주문서 첫 칸(주문자 정보)은 머리말 바로 아래라 위쪽 구분 띠를 두지 않는다 */
+.form.first{border-top-color:transparent}
+/* 주문 목록: 제목은 여백으로, 목록 행은 폭 전체를 쓴다 */
+.ordsec{border-top:6px solid var(--panel-2);padding:12px 16px 2px}
+.ordsec h4{margin:0;display:flex;align-items:baseline;gap:7px;font-family:var(--f-disp);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+.ordsec h4 .cnt{font-family:var(--f-mono);font-size:10px;letter-spacing:0;text-transform:none;color:var(--muted);opacity:.9}
 .f2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 .field{display:block;margin-bottom:7px}
 .field input,.field textarea{
@@ -669,6 +675,7 @@ body.detail #main{display:block}
   .sheet .sel{padding:0 14px 7px}
   .form{padding:10px 14px 2px}
   .form h4{margin-bottom:6px}
+  .ordsec{padding:10px 14px 2px}
   .actions{padding:9px 14px 10px}
   .actions .note{margin-top:6px;font-size:10px;line-height:1.45}
   .actions .clear{margin-top:6px;font-size:11px}
@@ -770,9 +777,8 @@ body.detail #main{display:block}
     </div>
     <div class="sel" id="selLine">PCX125 2025년식 · 전체 색상</div>
     <div class="body" id="sheetBody">
-      <div id="cartList"></div>
-
-      <div class="form">
+      <!-- ① 주문자 정보 (필수 입력) -->
+      <div class="form first" id="reqForm">
         <h4>주문자 정보</h4>
         <p class="reqnote" id="reqNote"><i aria-hidden="true">*</i><span>이름 · 연락처 · 차대번호는 필수 입력입니다</span></p>
         <div class="f2">
@@ -783,7 +789,14 @@ body.detail #main{display:block}
         <label class="field"><span>요청 메모</span><textarea id="fMemo" placeholder="급한 부품, 대체 품번 문의 등"></textarea></label>
       </div>
 
-      <div class="form" style="border-top-color:transparent">
+      <!-- ② 주문 목록 (담은 부품) -->
+      <div class="ordsec" id="listSec">
+        <h4>주문 목록 <span class="cnt" id="listCnt">0종 0개</span></h4>
+      </div>
+      <div id="cartList"></div>
+
+      <!-- ③ 목록에 없는 부품 추가 -->
+      <div class="form">
         <h4>목록에 없는 부품 추가</h4>
         <div class="addrow">
           <label class="field"><span>품번</span><input id="addPn" placeholder="예: 17210-K1Y-DC0" autocomplete="off"></label>
@@ -1281,6 +1294,7 @@ function syncAllBadges(){
   var bb = $('#cartbarLbl'), bc=$('#cartbarPcs'), tag=$('#sheetTag');
   if(bb) bb.textContent = c.lines; if(bc) bc.textContent = c.pcs;
   if(tag) tag.textContent = c.lines+'종 '+c.pcs+'개';
+  var lc = $('#listCnt'); if(lc) lc.textContent = c.lines+'종 '+c.pcs+'개';
   var btn = $('#openCart'); if(btn) btn.classList.toggle('empty', c.lines===0);
   $('#btnCopy').disabled = c.lines===0;
   $('#btnSend').setAttribute('aria-disabled', c.lines===0?'true':'false');
