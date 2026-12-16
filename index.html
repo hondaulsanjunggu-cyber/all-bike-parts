@@ -794,7 +794,7 @@ body.detail #main{display:block}
   </div>
   <button class="pick" id="pickYear" data-sheet="year">
     <span class="k">연식</span>
-    <span class="v"><b id="fitYear">2025년식</b></span>
+    <span class="v"><b id="fitYear">2025~2026년식</b></span>
     <svg class="ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
   </button>
   <button class="pick" id="pickColor" data-sheet="color">
@@ -843,7 +843,7 @@ body.detail #main{display:block}
       <span class="tag" id="sheetTag">0종</span>
       <button class="x" id="sheetX" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
     </div>
-    <div class="sel" id="selLine">PCX125 2025년식 · 전체 색상</div>
+    <div class="sel" id="selLine">PCX125 2025~2026년식 · 전체 색상</div>
     <div class="body" id="sheetBody">
       <!-- ① 주문자 정보 (필수 입력) -->
       <div class="form first" id="reqForm">
@@ -983,6 +983,7 @@ body.detail #main{display:block}
 <script src="forza_parts.js"></script>
 <script src="c125_parts.js"></script>
 <script src="dio125_parts.js"></script>
+<script src="vision110_parts.js"></script>
 <script>
 (function(){
 "use strict";
@@ -998,7 +999,7 @@ var B = {};
    spec·vin 은 사이트 아래 안내에 쓰는 국내 사양 코드와 차대번호 앞자리.       */
 var CATALOG = [
   { id:'pcx125', name:'PCX125', code:'WW125/A/S', spec:'WW125S', vin:'RLHJK05K*SY300001~', years:[
-      { year:2025, label:'2025년식', data:D },
+      { year:2025, label:'2025~2026년식', data:D },
       { year:2024, label:'2024년식', data:window.PCX2024_PARTS, key:'pcx125-2024',
         code:'WW125R/AR', spec:'WW125R/AR', vin:'RLHJK05K' },
       { year:2023, label:'2023년식', data:window.PCX2023_PARTS, key:'pcx125-2023',
@@ -1021,6 +1022,12 @@ if(window.DIO_PARTS){
   CATALOG.push({ id:'dio125', name:'DIO 125', code:'SCV125/SS', spec:'SCV125SS',
     vin:'ME4JF99K*SW000001~', years:[
       { year:2025, label:'2025년식', data:window.DIO_PARTS }
+  ]});
+}
+if(window.VISION_PARTS){
+  CATALOG.push({ id:'vision110', name:'VISION 110', code:'NSC110T', spec:'NSC110T',
+    vin:'RLHJK39K*TZ100001~', years:[
+      { year:2026, label:'2026년식', data:window.VISION_PARTS }
   ]});
 }
 var COLBY = {};
@@ -1185,7 +1192,7 @@ function renderFit(){
   $('#hdrModel').textContent = m.name;
   $('#hdrYear').textContent = y.year;
   $('#hdrCode').textContent = curCode();
-  $('#selLine').textContent = m.name+' '+y.year+'년식'+(c?' · '+c.ko+' ('+c.honda+')':' · 전체 색상');
+  $('#selLine').textContent = m.name+' '+(y.label||(y.year+'년식'))+(c?' · '+c.ko+' ('+c.honda+')':' · 전체 색상');
 }
 
 var PK = { kind:null };
@@ -1263,7 +1270,7 @@ function applyPick(kind, val){
            $('#blockView').hidden = true; $('#emptyState').hidden = false; renderBlocks(); }
     renderCart();
     if(S.q) renderSearch(S.q);          /* 검색어가 남아 있으면 새 차종 데이터로 다시 찾는다 */
-    toast(curModel().name+' '+curYear().year+'년식 기준입니다');
+    toast(curModel().name+' '+(curYear().label||(curYear().year+'년식'))+' 기준입니다');
   } else {
     renderBlocks();
     refreshPlist();
@@ -1547,7 +1554,7 @@ function orderText(){
   var lines = [];
   lines.push('[혼다 모터사이클 울산중구점 · 부품 주문요청]');
   lines.push('차종 : '+m.name+' ('+curCode()+')');
-  lines.push('연식 : '+y.year+'년식');
+  lines.push('연식 : '+(y.label||(y.year+'년식')));
   lines.push('색상 : '+(sc ? sc.ko+' · '+sc.en+' ('+sc.honda+')' : '전체 색상 (미지정)'));
   /* 차대번호는 입력 여부와 상관없이 항상 한 줄 — 비면 '미입력'으로 알린다 */
   lines.push('차대번호 : '+(info.vin||'미입력'));
@@ -1757,7 +1764,7 @@ function orderCardHtml(){
     '</div>'+
     '<div class="osec"><h5>차량 정보</h5>'+
       kvHtml('차종', esc(m.name)+'<i class="code">'+esc(curCode())+'</i>')+
-      kvHtml('연식', esc(y.year)+'년식')+
+      kvHtml('연식', esc(y.label||(y.year+'년식')))+
       kvHtml('색상', sc
         ? esc(sc.ko)+'<i class="code">'+esc(sc.honda)+'</i>'+
           (sc.full && sc.full!==sc.ko ? '<span class="sub">'+esc(sc.full)+' · '+esc(sc.en)+'</span>' : '')
