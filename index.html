@@ -978,6 +978,8 @@ body.detail #main{display:block}
 </div>
 
 <script src="parts.js"></script>
+<script src="pcx2023_parts.js"></script>
+<script src="pcx2024_parts.js"></script>
 <script src="forza_parts.js"></script>
 <script src="c125_parts.js"></script>
 <script src="dio125_parts.js"></script>
@@ -996,7 +998,11 @@ var B = {};
    spec·vin 은 사이트 아래 안내에 쓰는 국내 사양 코드와 차대번호 앞자리.       */
 var CATALOG = [
   { id:'pcx125', name:'PCX125', code:'WW125/A/S', spec:'WW125S', vin:'RLHJK05K*SY300001~', years:[
-      { year:2025, label:'2025년식', data:D }
+      { year:2025, label:'2025년식', data:D },
+      { year:2024, label:'2024년식', data:window.PCX2024_PARTS, key:'pcx125-2024',
+        code:'WW125R/AR', spec:'WW125R/AR', vin:'RLHJK05K' },
+      { year:2023, label:'2023년식', data:window.PCX2023_PARTS, key:'pcx125-2023',
+        code:'WW125P/AP', spec:'WW125P/AP', vin:'RLHJK05K*PY100001~' }
   ]}
 ];
 if(window.FORZA_PARTS){
@@ -1030,6 +1036,12 @@ function curYear(){
   for(var i=0;i<m.years.length;i++){ if(m.years[i].year===S.year) return m.years[i] }
   return m.years[0];
 }
+/* 연식별로 다를 수 있는 사양 코드·차대번호 예시 (없으면 차종 공통값) */
+function curCode(){ var y = curYear(); return y.code || curModel().code }
+function curSpec(){ var y = curYear(); return y.spec || curModel().spec }
+function curVin(){ var y = curYear(); return y.vin || curModel().vin }
+/* 장바구니 저장 칸: 연식에 key 가 있으면 그 칸(예: pcx125-2023), 없으면 차종id(pcx125) 그대로 */
+function curKey(){ var y = curYear(); return y.key || S.model }
 useData(D);
 
 /* ---------------- state ---------------- */
@@ -1042,11 +1054,13 @@ var LS = window.localStorage, SS = window.sessionStorage;
 /* 예전 버전은 cart.<품번> / custom 한 갯짝만 썠다 → PCX125 것으로 옮긴다 */
 function migrateLegacy(){
   try{
+    var nss = [];
+    CATALOG.forEach(function(m){ nss.push(m.id); (m.years||[]).forEach(function(y){ if(y.key) nss.push(y.key); }); });
     var keys = []; for(var i=0;i<LS.length;i++) keys.push(LS.key(i));
     keys.forEach(function(k){
       if(!k || k.indexOf(PKEY)!==0) return;
       var rest = k.slice(PKEY.length);
-      if(rest.indexOf('pcx125.')===0 || rest.indexOf('forza350.')===0 || rest.indexOf('c125.')===0 || rest.indexOf('dio125.')===0) return;
+      for(var j=0;j<nss.length;j++){ if(rest.indexOf(nss[j]+'.')===0) return; }
       LS.setItem(PKEY+'pcx125.'+rest, LS.getItem(k)); LS.removeItem(k);
     });
     var c = LS.getItem('custom');
@@ -1056,7 +1070,7 @@ function migrateLegacy(){
 function loadCart(){
   S.cart = {}; S.custom = [];
   try{
-    var pre = PKEY + S.model + '.';
+    var pre = PKEY + curKey() + '.';
     var keys = []; for(var i=0;i<LS.length;i++) keys.push(LS.key(i));
     keys.forEach(function(k){
       if(!k || k.indexOf(pre)!==0) return;
@@ -1064,7 +1078,7 @@ function loadCart(){
       var v = parseInt(LS.getItem(k),10);
       if(pn && v>0) S.cart[pn]=v;
     });
-    var c = LS.getItem(CKEY + S.model); if(c) S.custom = JSON.parse(c)||[];
+    var c = LS.getItem(CKEY + curKey()); if(c) S.custom = JSON.parse(c)||[];
   }catch(e){}
 }
 
@@ -1088,9 +1102,9 @@ function saveSel(){
   try{ LS.setItem('sel.model',S.model); LS.setItem('sel.year',String(S.year)); LS.setItem('sel.color',S.color); }catch(e){}
 }
 function saveCart(pn,v){
-  try{ var k=PKEY+S.model+'.'+pn; if(v>0) LS.setItem(k, String(v)); else LS.removeItem(k); }catch(e){}
+  try{ var k=PKEY+curKey()+'.'+pn; if(v>0) LS.setItem(k, String(v)); else LS.removeItem(k); }catch(e){}
 }
-function saveCustom(){ try{ LS.setItem(CKEY+S.model, JSON.stringify(S.custom)); }catch(e){} }
+function saveCustom(){ try{ LS.setItem(CKEY+curKey(), JSON.stringify(S.custom)); }catch(e){} }
 function saveInfo(){
   S.info = { name:$('#fName').value, tel:$('#fTel').value, vin:$('#fVin').value, memo:$('#fMemo').value };
   try{ LS.setItem('info', JSON.stringify(S.info)); }catch(e){}
@@ -1158,9 +1172,9 @@ function renderModelSeg(){
 function renderFit(){
   var m = curModel(), y = curYear();
   var fm = $('#fitModel'); if(fm) fm.textContent = m.name;
-  $('#fitModelCode').textContent = m.code;
+  $('#fitModelCode').textContent = curCode();
   $$('#modelSeg .sg').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-model')===S.model); });
-  var vf = $('#fVin'); if(vf) vf.placeholder = '예: '+m.vin;
+  var vf = $('#fVin'); if(vf) vf.placeholder = '예: '+curVin();
   $('#fitYear').textContent = y.label || (y.year+'년식');
   var c = S.color!=='all' ? COLBY[S.color] : null;
   $('#fitColor').textContent = c ? c.ko : '전체 색상';
@@ -1170,7 +1184,7 @@ function renderFit(){
   $('#pickColor').classList.toggle('on', !!c);
   $('#hdrModel').textContent = m.name;
   $('#hdrYear').textContent = y.year;
-  $('#hdrCode').textContent = m.code;
+  $('#hdrCode').textContent = curCode();
   $('#selLine').textContent = m.name+' '+y.year+'년식'+(c?' · '+c.ko+' ('+c.honda+')':' · 전체 색상');
 }
 
@@ -1373,9 +1387,9 @@ function openBlock(id, focusPn){
     '<div class="dia" id="dia"><img src="'+b.img+'" alt="'+esc(b.id+' '+b.t)+' 도면" loading="eager" style="object-position:50% '+diaPos(b)+'%">'+
       '<span class="tag">'+b.id+' · '+esc(b.t)+'</span><span class="zoomhint">탭하면 확대</span></div>'+
     '<div class="plist" id="plist">'+plistHtml(b)+'</div>'+
-    '<div class="pfoot">부품명 밑 <b>1대분 5</b> 는 파츠리스트상 1대당 장착 수량(국내 사양 '+esc(m.spec||'KO')+' 기준)입니다. 다른 사양만의 수량은 사양 이름과 함께 적힙니다.<br>'+
+    '<div class="pfoot">부품명 밑 <b>1대분 5</b> 는 파츠리스트상 1대당 장착 수량(국내 사양 '+esc(curSpec()||'KO')+' 기준)입니다. 다른 사양만의 수량은 사양 이름과 함께 적힙니다.<br>'+
       '오른쪽 <b>+</b> 를 누르면 1개부터 담기고, 담은 뒤에는 <b>− n +</b> 로 주문 수량을 바로 조절할 수 있습니다.<br>'+
-      '도면과 품번은 Honda '+esc(m.code)+' '+curYear().year+' 파츠리스트('+esc(D.catalog)+') 국내 정식 사양에서 추출했습니다. 실제 형상·재고는 다를 수 있습니다.</div>';
+      '도면과 품번은 Honda '+esc(curCode())+' '+curYear().year+' 파츠리스트('+esc(D.catalog)+') 국내 정식 사양에서 추출했습니다. 실제 형상·재고는 다를 수 있습니다.</div>';
   var bv = $('#blockView'); bv.innerHTML = html; bv.hidden = false;
   $('#emptyState').hidden = true;
   renderBlocks();
@@ -1532,7 +1546,7 @@ function orderText(){
   var items = orderItems(), tt = orderTotals(items);
   var lines = [];
   lines.push('[혼다 모터사이클 울산중구점 · 부품 주문요청]');
-  lines.push('차종 : '+m.name+' ('+m.code+')');
+  lines.push('차종 : '+m.name+' ('+curCode()+')');
   lines.push('연식 : '+y.year+'년식');
   lines.push('색상 : '+(sc ? sc.ko+' · '+sc.en+' ('+sc.honda+')' : '전체 색상 (미지정)'));
   /* 차대번호는 입력 여부와 상관없이 항상 한 줄 — 비면 '미입력'으로 알린다 */
@@ -1595,7 +1609,7 @@ function orderPayload(){
   var items = orderItems(), tt = orderTotals(items);
   return {
     name:info.name, tel:info.tel, vin:info.vin, memo:info.memo,
-    model:m.name, modelCode:m.code, year:y.year,
+    model:m.name, modelCode:curCode(), year:y.year,
     color: sc ? sc.ko+' · '+sc.honda : '전체 색상 (미지정)',
     items: items.map(function(x){ return { pn:x.pn, d:x.d, q:x.q, block:x.block }; }),
     kinds:tt.kinds, pcs:tt.pcs, text:orderText()
@@ -1742,7 +1756,7 @@ function orderCardHtml(){
       kvHtml('핸드폰번호', info.tel ? esc(info.tel) : '<span class="miss">미입력</span>')+
     '</div>'+
     '<div class="osec"><h5>차량 정보</h5>'+
-      kvHtml('차종', esc(m.name)+'<i class="code">'+esc(m.code)+'</i>')+
+      kvHtml('차종', esc(m.name)+'<i class="code">'+esc(curCode())+'</i>')+
       kvHtml('연식', esc(y.year)+'년식')+
       kvHtml('색상', sc
         ? esc(sc.ko)+'<i class="code">'+esc(sc.honda)+'</i>'+
@@ -2132,7 +2146,7 @@ function renderFoot(){
     '<div class="stat"><b>'+D.counts.blocks+'</b><span>부품 블록</span></div>'+
     '<div class="stat"><b>'+D.counts.parts+'</b><span>부품 항목</span></div>'+
     '<div class="stat"><b>'+D.colors.length+'</b><span>차체 색상</span></div>';
-  $('#navFoot').innerHTML = 'Honda '+esc(m.name)+' '+esc(m.code)+' '+y.year+' 파츠리스트 ('+esc(D.catalog)+')<br>ENGINE '+D.counts.engine+'블록 · FRAME '+D.counts.frame+'블록 · 총 '+D.counts.parts+'개 항목<br><br>국내 사양 '+esc(m.spec||'KO')+' (사양코드 KO) · 차대번호 '+esc(m.vin||'')+'<br>부품 문의 052-248-8011 (내선 1번 영업팀)';
+  $('#navFoot').innerHTML = 'Honda '+esc(m.name)+' '+esc(curCode())+' '+y.year+' 파츠리스트 ('+esc(D.catalog)+')<br>ENGINE '+D.counts.engine+'블록 · FRAME '+D.counts.frame+'블록 · 총 '+D.counts.parts+'개 항목<br><br>국내 사양 '+esc(curSpec()||'KO')+' (사양코드 KO) · 차대번호 '+esc(curVin()||'')+'<br>부품 문의 052-248-8011 (내선 1번 영업팀)';
 }
 
 function init(){
