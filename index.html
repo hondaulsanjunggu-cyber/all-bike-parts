@@ -558,6 +558,9 @@ body.detail #main{display:block}
 .otot{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:7px 12px;background:var(--panel-2);border-top:1px solid var(--line);font-size:11.5px;color:var(--ink-2)}
 .otot b{font-family:var(--f-mono);font-size:13px;color:var(--ink)}
 .omemo{white-space:pre-wrap;font-size:12px;line-height:1.45;color:var(--ink-2);margin:0}
+/* 주문서 맨 아래 발주용 품번·수량 블록 (하이픈 뺀 품번 + 공백 3칸 + 수량) */
+.osec.oreq{padding:9px 12px;border-top:1px dashed var(--line-2);border-bottom:0;background:var(--panel-2)}
+.oblock{margin:0;font-family:var(--f-mono);font-size:11.5px;font-weight:600;line-height:1.6;letter-spacing:-.3px;color:var(--ink);white-space:pre;overflow-x:auto}
 .onone{font-size:11.5px;color:var(--muted);margin:2px 0 0}
 
 .tafold{margin:10px 12px 6px;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
@@ -1505,6 +1508,16 @@ function orderTotals(items){
   items.forEach(function(x){ pcs += x.q });
   return { kinds:items.length, pcs:pcs };
 }
+/* 발주용 품번·수량 블록: 하이픈(-)을 뺀 품번 + 공백 3칸 + 수량, 한 줄에 하나 (발주 프로그램에 바로 붙여넣기용).
+   직접 추가 품목도 포함하고, 품번이 비어 있는 직접 추가 품목은 품번이 없으니 뺀다. */
+function orderCodes(items){
+  var out = [];
+  (items || orderItems()).forEach(function(x){
+    var code = String(x.pn||'').replace(/-/g,'').trim();
+    if(code) out.push(code+'   '+x.q);
+  });
+  return out;
+}
 function orderText(){
   var info = requester();
   var m = curModel(), y = curYear();
@@ -1536,6 +1549,13 @@ function orderText(){
   lines.push('합계 : '+tt.kinds+'종 / '+tt.pcs+'개');
   lines.push('');
   lines.push('※ 품번 확인 후 재고·납기 회신 부탁드립니다.');
+  /* 맨 아래 발주용 품번·수량 블록 — 위 본문은 그대로 두고 여기에만 덧붙인다 */
+  var codes = orderCodes(items);
+  if(codes.length){
+    lines.push('');
+    lines.push('──────────');
+    lines = lines.concat(codes);
+  }
   return lines.join('\n');
 }
 
@@ -1702,7 +1722,7 @@ function orderTableHtml(items){
 function orderCardHtml(){
   var info = requester(), m = curModel(), y = curYear();
   var sc = S.color!=='all' ? (COLBY[S.color]||null) : null;
-  var items = orderItems(), tt = orderTotals(items);
+  var items = orderItems(), tt = orderTotals(items), codes = orderCodes(items);
   return '<div class="oslip">'+
     '<div class="ohead">'+
       '<svg viewBox="0 0 34 22" aria-hidden="true"><path d="M1 14c6-8 13-11 22-11 4 0 7 1 9 3-4-1-8 0-11 2 3 0 5 1 7 3-3-1-6-1-9 0 2 1 3 3 4 5-4-3-9-4-14-3-3 .6-5 2-8 4z" fill="#e10600"/><path d="M2 19h21" stroke="#fff" stroke-width="1.4" opacity=".9"/></svg>'+
@@ -1729,6 +1749,7 @@ function orderCardHtml(){
     '</div>'+
     (info.memo ? '<div class="osec"><h5>비고 / 메모</h5><p class="omemo">'+esc(info.memo)+'</p></div>' : '')+
     '<div class="otot"><span>합계</span><span><b>'+tt.kinds+'</b>종 · <b>'+tt.pcs+'</b>개</span></div>'+
+    (codes.length ? '<div class="osec oreq"><h5>발주용 품번 · 수량</h5><div class="oblock">'+esc(codes.join('\n'))+'</div></div>' : '')+
   '</div>';
 }
 function orderTextForSend(){
