@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>폭별 미리보기 (검수용)</title>
+<style>html,body{margin:0;background:#777}iframe{display:block;border:0;background:#fff;margin-bottom:4px}</style></head>
+<body>
+<iframe class="wv" data-w="1024" style="width:1024px;height:945px"></iframe>
+<iframe class="wv" data-w="1280" style="width:1280px;height:945px"></iframe>
+<iframe class="wv" data-w="1366" style="width:1366px;height:945px"></iframe>
+<iframe class="wv" data-w="1440" style="width:1440px;height:945px"></iframe>
+<iframe class="wv" data-w="1920" style="width:1920px;height:945px"></iframe>
+<script>var q=new URLSearchParams(location.search);var ts=q.get('ts')||Date.now();document.querySelectorAll('.wv').forEach(function(f){f.src='index.html?t='+ts+'-'+f.getAttribute('data-w');});</script>
+</body></html>
