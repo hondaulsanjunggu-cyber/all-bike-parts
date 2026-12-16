@@ -152,6 +152,39 @@ header.bar{
 }
 .dot.all{background:conic-gradient(#e9e7e2 0 25%,#a9aaa4 0 50%,#2b2e32 0 75%,#1a1c20 0 100%)}
 
+/* ---------- 첫 화면(차종·연식·색상 미선택): 부품팀 대표 이미지 ---------- */
+.hero-pane{display:none}
+body.unselected .hero-pane{
+  display:flex;align-items:center;justify-content:center;
+  padding:12px 12px 24px;min-width:0;
+}
+.hero-in{width:100%;max-width:960px}
+.hero-in img{
+  display:block;width:100%;height:auto;border-radius:12px;background:#fff;
+  border:1px solid var(--line);box-shadow:var(--shadow);
+}
+body.unselected #nav,
+body.unselected #main{display:none !important}
+body.unselected .cartbar{display:none}
+body.unselected .model{visibility:hidden}
+/* 다음에 골라야 할 셀렉터 강조 */
+.fitbar .pick.todo b{color:var(--muted);font-weight:600}
+.fitbar .pick.next{background:var(--red-soft);box-shadow:inset 0 -2px 0 var(--red)}
+.fitbar .pick.next .k{color:var(--red-dk)}
+.fitbar .pick.next b{color:var(--red-dk);font-weight:700}
+.fitbar .pick.next .ch{color:var(--red)}
+/* 미선택 상태에서 검색창을 누르면 나오는 안내 */
+.qnotice{
+  display:flex;align-items:center;gap:6px;width:100%;margin:7px 0 0;padding:7px 10px;
+  border-radius:8px;border:1px solid var(--red);background:var(--red-soft);color:var(--red-dk);
+  font-size:12px;font-weight:700;letter-spacing:-.2px;line-height:1.4;
+}
+.qnotice[hidden]{display:none}
+.qnotice::before{
+  content:'!';flex:0 0 auto;display:inline-grid;place-items:center;width:16px;height:16px;
+  border-radius:50%;background:var(--red);color:#fff;font-size:11px;font-weight:800;font-family:var(--f-mono);
+}
+
 /* ---------- colour picker sheet ---------- */
 .pkveil{position:fixed;inset:0;background:rgba(10,9,8,.42);z-index:55;display:none}
 .pkveil.on{display:block}
@@ -648,6 +681,14 @@ body.detail #main{display:block}
   #nav{display:block !important;height:100%;min-height:0;overflow-y:auto;border-right:1px solid var(--line);min-width:0;overscroll-behavior:contain}
   #main{display:block !important;height:100%;min-height:0;overflow-y:auto;border-right:1px solid var(--line);min-width:0;overscroll-behavior:contain}
   body.detail #nav{display:block}
+  /* 미선택 첫 화면: 좌측+가운데 자리에 대표 이미지, 우측 주문서 패널은 그대로 */
+  body.unselected .hero-pane{
+    grid-column:1 / 3;grid-row:1;padding:16px 22px;overflow:auto;min-height:0;
+    border-right:1px solid var(--line);
+  }
+  body.unselected .sheet{grid-column:3 / 4;grid-row:1}
+  body.unselected .hero-in{max-width:1020px}
+  body.unselected .hero-in img{border-radius:14px}
   .bhead{position:sticky;top:0}
   .bhead .back{display:none}
   .bhead .sub{padding-left:0}
@@ -695,8 +736,9 @@ body.detail #main{display:block}
   .model{padding-left:9px}
   .model b{font-size:15px}
   .model small{font-size:8.5px;line-height:1.15}
-  .searchwrap{flex:1 1 34%;min-width:300px;display:flex;align-items:center;padding:5px 12px 5px 16px}
-  .search{width:100%}
+  .searchwrap{flex:1 1 34%;min-width:300px;display:flex;align-items:center;flex-wrap:wrap;align-content:center;row-gap:0;padding:5px 12px 5px 16px}
+  .search{width:100%;flex:1 1 100%}
+  .searchwrap .qnotice{margin-top:4px;padding:5px 9px;font-size:11px}
   .search svg{left:10px;width:15px;height:15px}
   .search input{padding:6px 32px 6px 30px;font-size:13.5px}
   .fitwrap{flex:1 1 62%;min-width:520px;border-left:1px solid var(--line-2)}
@@ -759,7 +801,7 @@ body.detail #main{display:block}
 }
 </style>
 </head>
-<body>
+<body class="unselected">
 <div class="top">
 <header class="bar">
   <div class="bar-in">
@@ -786,6 +828,7 @@ body.detail #main{display:block}
     <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="품번 · 부품명 검색  (예: 95701, 볼트, 에어필터)">
     <button class="clr" id="qclr" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
   </div>
+  <p class="qnotice" id="qnotice" role="status" hidden>먼저 위에서 차종 · 연식 · 색상을 선택해 주세요</p>
 </div>
 
 <div class="fitwrap">
@@ -794,17 +837,17 @@ body.detail #main{display:block}
     <span class="k">차종</span>
     <span class="v">
       <span class="seg" id="modelSeg" role="group" aria-label="차종 선택"></span>
-      <i id="fitModelCode">WW125/A/S</i>
+      <i id="fitModelCode"></i>
     </span>
   </div>
   <button class="pick" id="pickYear" data-sheet="year">
     <span class="k">연식</span>
-    <span class="v"><b id="fitYear">2025~2026년식</b></span>
+    <span class="v"><b id="fitYear">선택해 주세요</b></span>
     <svg class="ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
   </button>
   <button class="pick" id="pickColor" data-sheet="color">
     <span class="k">색상</span>
-    <span class="v row"><span class="dot all" id="fitDot"></span><b id="fitColor">전체 색상</b></span>
+    <span class="v row"><span class="dot" id="fitDot" style="background:var(--line-2)"></span><b id="fitColor">선택해 주세요</b></span>
     <svg class="ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
   </button>
 </div>
@@ -841,6 +884,13 @@ body.detail #main{display:block}
     <div id="blockView" hidden></div>
   </main>
 
+  <section class="hero-pane" id="heroPane" aria-label="혼다 모터사이클 울산중구점 부품팀 안내">
+    <div class="hero-in">
+      <img src="hero-parts-team.jpg" width="1600" height="900" loading="eager"
+        alt="혼다 모터사이클 울산중구점 부품팀 — 상단에서 차종 · 연식 · 색상을 선택하시면 부품 목록이 열립니다. 문의 052-248-8011 (내선 3번 부품팀)">
+    </div>
+  </section>
+
   <section class="sheet" id="sheet" aria-label="장바구니">
     <div class="grab"></div>
     <div class="sh">
@@ -848,7 +898,7 @@ body.detail #main{display:block}
       <span class="tag" id="sheetTag">0종</span>
       <button class="x" id="sheetX" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
     </div>
-    <div class="sel" id="selLine">PCX125 2025~2026년식 · 전체 색상</div>
+    <div class="sel" id="selLine">차종 · 연식 · 색상을 선택해 주세요</div>
     <div class="body" id="sheetBody">
       <!-- ① 주문자 정보 (필수 입력) -->
       <div class="form first" id="reqForm">
@@ -1056,9 +1106,14 @@ function curVin(){ var y = curYear(); return y.vin || curModel().vin }
 function curKey(){ var y = curYear(); return y.key || S.model }
 useData(D);
 
-/* ---------------- state ---------------- */
+/* ---------------- state ----------------
+   첫 접속은 model·year·color 모두 null(미선택) → 대표 이미지.
+   차종 → 연식 → 색상까지 고르면 picked() 가 참이 되고 부품 목록·도면이 열린다. */
 var S = { tab:'ENGINE', block:null, q:'', cart:{}, custom:[], info:{}, koOnly:false,
-          model:CATALOG[0].id, year:CATALOG[0].years[0].year, color:'all', more:{} };
+          model:null, year:null, color:null, more:{} };
+function picked(){ return !!(S.model && S.year!=null && S.color) }
+function nextNeed(){ if(!S.model) return 'model'; if(S.year==null) return 'year'; if(!S.color) return 'color'; return null }
+function yearOf(m, y){ for(var i=0;i<m.years.length;i++){ if(m.years[i].year===y) return m.years[i] } return null }
 var PKEY = 'cart.';          /* 장바구니: cart.<차종id>.<품번> — 차종을 바꿔도 서로 섮이지 않는다 */
 var CKEY = 'custom.';        /* 직접 추가 품목도 차종별로 */
 var LS = window.localStorage, SS = window.sessionStorage;
@@ -1098,20 +1153,8 @@ function loadState(){
   migrateLegacy();
   try{
     var inf = LS.getItem('info'); if(inf) S.info = JSON.parse(inf)||{};
-    var sm = LS.getItem('sel.model'); if(sm && findModel(sm)) S.model = sm;
-    var m = curModel();
-    var sy = parseInt(LS.getItem('sel.year'),10);
-    if(sy && m.years.some(function(y){ return y.year===sy })) S.year = sy;
-    useData(curYear().data);
-    /* 저장된 색상이 지금 목록에 없으면(예: 예전에 고른 수출 사양 색상) 전체 색상으로 되돌린다 */
-    var sc = LS.getItem('sel.color');
-    if(sc && sc!=='all' && !COLBY[sc]){ try{ LS.setItem('sel.color','all'); }catch(e2){} sc = 'all'; }
-    if(sc) S.color = sc;
-    loadCart();
+    /* 처음 열면 언제나 미선택(대표 이미지)으로 시작한다. 장바구니만 차종·연식별로 남는다. */
   }catch(e){}
-}
-function saveSel(){
-  try{ LS.setItem('sel.model',S.model); LS.setItem('sel.year',String(S.year)); LS.setItem('sel.color',S.color); }catch(e){}
 }
 function saveCart(pn,v){
   try{ var k=PKEY+curKey()+'.'+pn; if(v>0) LS.setItem(k, String(v)); else LS.removeItem(k); }catch(e){}
@@ -1130,7 +1173,7 @@ function partKey(p){ return p.p }
 /* 색상은 키 하나이거나, 한 품번을 여러 색이 함께 쓰는 경우 쉼표로 여러 개(FORZA의 MARK, ABS 등) */
 function ckList(p){ return p.ck ? String(p.ck).split(',') : [] }
 function colorOf(p){ var l = ckList(p); return l.length===1 ? (COLBY[l[0]]||null) : null }
-function colorMatch(p){ return !p.ck || ckList(p).indexOf(S.color)>=0 }
+function colorMatch(p){ return !p.ck || !S.color || S.color==='all' || ckList(p).indexOf(S.color)>=0 }
 function colorChipFor(p){
   var l = ckList(p); if(!l.length) return '';
   if(l.length===1){ var c = COLBY[l[0]]; return c ? '<span class="cchip"><span class="dot" style="background:'+c.hex+'"></span>'+esc(c.ko)+'</span>' : ''; }
@@ -1182,21 +1225,51 @@ function renderModelSeg(){
   }).join('');
 }
 function renderFit(){
+  renderModelSeg();
   var m = curModel(), y = curYear();
-  var fm = $('#fitModel'); if(fm) fm.textContent = m.name;
+  var fm = $('#fitModel'); if(fm) fm.textContent = S.model ? m.name : '';
+  var need = nextNeed();
+  var py = $('#pickYear'), pc = $('#pickColor');
+  if(py){ py.classList.toggle('next', need==='year'); py.classList.toggle('todo', S.year==null); }
+  if(pc){ pc.classList.toggle('next', need==='color'); pc.classList.toggle('todo', !S.color); }
+  var vf = $('#fVin'); if(vf) vf.placeholder = S.model ? ('예: '+curVin()) : '예: 차대번호 17자리';
+  if(!S.model){
+    $('#fitModelCode').textContent = '';
+    $('#fitYear').textContent = '선택해 주세요';
+    $('#fitColor').textContent = '선택해 주세요';
+    var d0 = $('#fitDot'); d0.className = 'dot'; d0.setAttribute('style','background:var(--line-2)');
+    pc.classList.remove('on');
+    $('#hdrModel').textContent = ''; $('#hdrYear').textContent = ''; $('#hdrCode').textContent = '';
+    $('#selLine').textContent = '차종 · 연식 · 색상을 선택해 주세요';
+    return;
+  }
   $('#fitModelCode').textContent = curCode();
-  $$('#modelSeg .sg').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-model')===S.model); });
-  var vf = $('#fVin'); if(vf) vf.placeholder = '예: '+curVin();
+  $('#hdrModel').textContent = m.name;
+  $('#hdrCode').textContent = curCode();
+  $('#hdrYear').textContent = '';
+  if(S.year==null){
+    $('#fitYear').textContent = '선택해 주세요';
+    $('#fitColor').textContent = '선택해 주세요';
+    var d1 = $('#fitDot'); d1.className = 'dot'; d1.setAttribute('style','background:var(--line-2)');
+    pc.classList.remove('on');
+    $('#selLine').textContent = m.name+' · 연식을 선택해 주세요';
+    return;
+  }
   $('#fitYear').textContent = y.label || (y.year+'년식');
+  $('#hdrYear').textContent = y.year;
+  if(!S.color){
+    $('#fitColor').textContent = '선택해 주세요';
+    var d2 = $('#fitDot'); d2.className = 'dot'; d2.setAttribute('style','background:var(--line-2)');
+    pc.classList.remove('on');
+    $('#selLine').textContent = m.name+' '+(y.label||(y.year+'년식'))+' · 색상을 선택해 주세요';
+    return;
+  }
   var c = S.color!=='all' ? COLBY[S.color] : null;
   $('#fitColor').textContent = c ? c.ko : '전체 색상';
   var dot = $('#fitDot');
   dot.className = 'dot'+(c?'':' all');
   dot.setAttribute('style', c ? 'background:'+c.hex : '');
-  $('#pickColor').classList.toggle('on', !!c);
-  $('#hdrModel').textContent = m.name;
-  $('#hdrYear').textContent = y.year;
-  $('#hdrCode').textContent = curCode();
+  pc.classList.toggle('on', !!c);
   $('#selLine').textContent = m.name+' '+(y.label||(y.year+'년식'))+(c?' · '+c.ko+' ('+c.honda+')':' · 전체 색상');
 }
 
@@ -1209,6 +1282,11 @@ function colorOpt(k, name, sub, isAll){
     '<span class="ck">✓</span></button>';
 }
 function openPicker(kind){
+  if(kind==='year' && !S.model){ toast('먼저 차종을 선택해 주세요'); return; }
+  if(kind==='color'){
+    if(!S.model){ toast('먼저 차종을 선택해 주세요'); return; }
+    if(S.year==null){ toast('먼저 연식을 선택해 주세요'); openPicker('year'); return; }
+  }
   PK.kind = kind;
   var list = $('#pkList'), title = $('#pkTitle'), hint = $('#pkHint'), html = '';
   if(kind==='model'){
@@ -1248,39 +1326,109 @@ function closePicker(){
   if(!$('#sheet').classList.contains('on') && !$('#orderveil').classList.contains('on'))
     document.body.style.overflow = '';
 }
-function applyPick(kind, val){
-  var changed = false;
-  if(kind==='model'){
-    if(val!==S.model){ S.model = val; S.year = curModel().years[0].year; changed = true; }
-  } else if(kind==='year'){
-    var yy = parseInt(val,10);
-    if(yy!==S.year){ S.year = yy; changed = true; }
-  } else if(kind==='color'){
-    if(val!==S.color){ S.color = val; changed = true; }
+/* ---------------- 미선택 게이트(대표 이미지 ↔ 부품 목록) ---------------- */
+function qGate(){
+  if(picked()) return;
+  var n = $('#qnotice'); if(n){ n.textContent = '먼저 위에서 차종 · 연식 · 색상을 선택해 주세요'; n.hidden = false; }
+  toast('먼저 위에서 차종 · 연식 · 색상을 선택해 주세요');
+}
+function syncGate(){
+  var up = !picked();
+  document.body.classList.toggle('unselected', up);
+  var q = $('#q');
+  if(q){
+    if(up) q.setAttribute('readonly','readonly'); else q.removeAttribute('readonly');
+    q.placeholder = up ? '차종 · 연식 · 색상을 선택한 뒤 검색할 수 있습니다'
+                       : '품번 · 부품명 검색  (예: 95701, 볼트, 에어필터)';
   }
-  closePicker();
-  if(!changed) return;
-  if(kind==='model' || kind==='year'){
-    useData(curYear().data);
-    if(S.color!=='all' && !COLBY[S.color]) S.color = 'all';
-    S.more = {};
-    loadCart();                     /* 차종·연식이 바뀌면 그 차의 장바구니로 바꿔 단다 */
-  }
-  saveSel();
+  var n = $('#qnotice'); if(n && !up) n.hidden = true;
+  var h = $('#heroPane'); if(h) h.setAttribute('aria-hidden', up?'false':'true');
+}
+/* 차종·연식 전환(이미 부품을 보던 중) 재렌더 */
+function rerenderBrowse(){
+  S.more = {};
+  loadCart();
   renderFit();
-  if(kind==='model' || kind==='year'){
-    renderTabs(); renderBlocks(); renderFoot();
-    if(S.block && B[S.block]) openBlock(S.block);
-    else { S.block = null; document.body.classList.remove('detail');
-           $('#blockView').hidden = true; $('#emptyState').hidden = false; renderBlocks(); }
-    renderCart();
-    if(S.q) renderSearch(S.q);          /* 검색어가 남아 있으면 새 차종 데이터로 다시 찾는다 */
-    toast(curModel().name+' '+(curYear().label||(curYear().year+'년식'))+' 기준입니다');
+  renderTabs(); renderBlocks(); renderFoot(); renderCart();
+  if(S.block && B[S.block]){
+    openBlock(S.block);
   } else {
-    renderBlocks();
-    refreshPlist();
-    if(S.q) renderSearch(S.q);
-    toast(S.color==='all' ? '전체 색상으로 표시합니다' : '색상 · '+COLBY[S.color].ko+' 기준');
+    S.block = null; document.body.classList.remove('detail');
+    $('#blockView').hidden = true; $('#emptyState').hidden = false;
+    if(isWide() && D.blocks.length) openBlock(D.blocks[0].id);
+  }
+  if(S.q) renderSearch(S.q);
+}
+function applyPick(kind, val){
+  var was = picked();
+  if(kind==='model'){
+    if(val===S.model){
+      /* 같은 차종을 다시 누름: 상태 그대로 두고, 아직 덜 골랐으면 다음 단계로 */
+      closePicker();
+      if(S.model){ if(S.year==null) openPicker('year'); else if(!S.color) openPicker('color'); }
+      return;
+    }
+    S.model = val;
+    if(was){
+      /* 이미 부품을 보던 중: 기존처럼 바로 그 차종으로 전환(첫 연식, 색상은 유지·보정) */
+      S.year = curModel().years[0].year;
+      useData(curYear().data);
+      if(S.color!=='all' && !COLBY[S.color]) S.color = 'all';
+      closePicker();
+      rerenderBrowse();
+      toast(curModel().name+' '+(curYear().label||(curYear().year+'년식'))+' 기준입니다');
+      return;
+    }
+    /* 첫 선택: 연식이 1개(FORZA 350 · C125 · DIO 125 · VISION 110)면 자동 선택,
+       PCX125처럼 연식이 여러 개면 연식 선택 창을 바로 연다 */
+    var m = curModel();
+    S.year = (m.years.length===1) ? m.years[0].year : null;
+    S.color = null;
+    useData(curYear().data);
+    closePicker(); syncGate(); renderFit(); renderCart();
+    if(S.year==null) openPicker('year'); else openPicker('color');
+    return;
+  }
+  if(kind==='year'){
+    if(!S.model){ closePicker(); toast('먼저 차종을 선택해 주세요'); return; }
+    var yy = parseInt(val,10);
+    if(!yearOf(curModel(), yy)){ closePicker(); return; }
+    if(was){
+      if(yy===S.year){ closePicker(); return; }
+      S.year = yy; useData(curYear().data);
+      if(S.color!=='all' && !COLBY[S.color]) S.color = 'all';
+      closePicker();
+      rerenderBrowse();
+      toast(curModel().name+' '+(curYear().label||(curYear().year+'년식'))+' 기준입니다');
+      return;
+    }
+    S.year = yy; useData(curYear().data); S.color = null;
+    closePicker(); syncGate(); renderFit();
+    openPicker('color');
+    return;
+  }
+  if(kind==='color'){
+    if(!S.model){ closePicker(); toast('먼저 차종을 선택해 주세요'); return; }
+    if(S.year==null){ closePicker(); openPicker('year'); return; }
+    if(val!=='all' && !COLBY[val]){ closePicker(); return; }
+    if(was){
+      if(val===S.color){ closePicker(); return; }
+      S.color = val;
+      closePicker(); renderFit(); renderBlocks(); refreshPlist(); renderCart();
+      if(S.q) renderSearch(S.q);
+      toast(S.color==='all' ? '전체 색상으로 표시합니다' : '색상 · '+COLBY[S.color].ko+' 기준');
+      return;
+    }
+    /* 색상까지 골라 첫 선택 완료: 대표 이미지가 내려가고 부품 목록·도면이 열린다 */
+    S.color = val;
+    closePicker(); syncGate(); renderFit();
+    S.block = null; S.more = {};
+    loadCart();
+    renderTabs(); renderBlocks(); renderFoot(); renderCart();
+    if(isWide()) openBlock(D.blocks[0].id);
+    toast(curModel().name+' '+(curYear().label||(curYear().year+'년식'))+' · '+
+          (val==='all' ? '전체 색상' : COLBY[val].ko)+' 부품을 열었습니다');
+    return;
   }
 }
 
@@ -1470,6 +1618,11 @@ function syncAllBadges(){
 }
 
 function renderCart(){
+  if(!picked()){
+    $('#cartList').innerHTML = '<div class="cart-empty">차종 · 연식 · 색상을 선택하면<br>담은 부품과 주문서가 여기에 표시됩니다.</div>';
+    syncAllBadges();
+    return;
+  }
   var rows = [];
   Object.keys(S.cart).forEach(function(pn){
     var p = findPart(pn), b = blockOfPart(pn);
@@ -1880,6 +2033,11 @@ function searchHits(q){
   return res.slice(0,80);
 }
 function renderSearch(q){
+  if(!picked()){
+    $('#q').value = ''; S.q = '';
+    qGate();
+    return;
+  }
   var pane = $('#searchPane');
   var on = !!q.trim();
   $('#blockList').hidden = on; $('#chips').hidden = on; $('#howto').hidden = on;
@@ -1958,10 +2116,11 @@ document.addEventListener('click', function(e){
   if(t.closest('#dia')){ openZoom(); return; }
   if(t.closest('#tabE')){ S.tab='ENGINE'; renderTabs(); renderBlocks(); return; }
   if(t.closest('#tabF')){ S.tab='FRAME'; renderTabs(); renderBlocks(); return; }
-  if(t.closest('#qclr')){ $('#q').value=''; S.q=''; renderSearch(''); $('#qclr').classList.remove('on'); $('#q').focus(); return; }
-  if(t.closest('#openCart')){ openSheet(); return; }
+  if(t.closest('#qclr')){ $('#q').value=''; S.q=''; if(picked()) renderSearch(''); $('#qclr').classList.remove('on'); if(picked()) $('#q').focus(); return; }
+  if(t.closest('#openCart')){ if(!picked()){ qGate(); return; } openSheet(); return; }
   if(t.closest('#sheetX') || t.closest('#veil')){ closeSheet(); return; }
   if(t.closest('#addBtn')){
+    if(!picked()){ qGate(); return; }
     var pn3=$('#addPn').value.trim(), d3=$('#addDesc').value.trim(), q3=Math.max(1,parseInt($('#addQty').value,10)||1);
     if(!pn3 && !d3){ toast('품번이나 부품명을 적어 주세요'); return; }
     S.custom.push({p:pn3, d:d3, q:q3}); saveCustom(); renderCart();
@@ -1981,6 +2140,7 @@ document.addEventListener('click', function(e){
   }
   if(t.closest('#orderKakao')){ sendToKakao(); return; }
   if(t.closest('#orderAccept')){
+    if(!picked()){ qGate(); return; }
     if(cartCount().lines===0){ toast('담은 부품이 없습니다'); return; }
     if(!requireRequester()) return;
     openOrderSheet();          /* 카드·주문서를 지금 상태로 다시 그린다 */
@@ -2017,7 +2177,10 @@ document.addEventListener('keydown', function(e){
 });
 
 var qTimer;
+$('#q').addEventListener('focus', function(){ if(!picked()) qGate(); });
+$('#q').addEventListener('click', function(){ if(!picked()) qGate(); });
 $('#q').addEventListener('input', function(e){
+  if(!picked()){ e.target.value = ''; S.q = ''; $('#qclr').classList.remove('on'); qGate(); return; }
   S.q = e.target.value;
   $('#qclr').classList.toggle('on', !!S.q);
   clearTimeout(qTimer);
@@ -2044,6 +2207,7 @@ $('#q').addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.target.b
 $('#btnSend').addEventListener('click', function(e){
   if(e && e.preventDefault) e.preventDefault();
   saveInfo();
+  if(!picked()){ qGate(); return; }
   if(cartCount().lines===0){ toast('담은 부품이 없습니다'); return; }
   if(!requireRequester()) return;
   openOrderSheet();
@@ -2163,21 +2327,17 @@ function renderFoot(){
 
 function init(){
   loadState();
-  renderModelSeg();
+  renderChips();
   renderFit();
-  renderTabs(); renderChips(); renderBlocks();
-  renderFoot();
+  syncGate();
+  renderCart();
   $('#fName').value = S.info.name||'';
   $('#fTel').value = S.info.tel||'';
   $('#fVin').value = S.info.vin||'';
   $('#fMemo').value = S.info.memo||'';
-  renderCart();
   layout();
   window.addEventListener('resize', layout);
-  if(isWide() && !S.block){
-    // preload first block on desktop so the middle column isn't empty
-    openBlock(D.blocks[0].id);
-  }
+  /* 첫 화면은 미선택(대표 이미지). 차종·연식·색상을 고르면 applyPick 이 부품 목록을 연다. */
 }
 init();
 })();
