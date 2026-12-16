@@ -1328,7 +1328,7 @@ function colorChipHtml(){
    그 블록의 칸만 보이도록 object-position 을 잡는다. */
 function diaPos(b){
   var n = b.pack || 1, p = b.pos || 0;
-  return n>1 ? Math.round(50 * p / (n - 1)) : 0;
+  return n>1 ? Math.round(100 * p / (n - 1)) : 0;
 }
 function openBlock(id, focusPn){
   S.block = id;
