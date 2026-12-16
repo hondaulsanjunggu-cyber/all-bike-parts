@@ -980,6 +980,7 @@ body.detail #main{display:block}
 <script src="parts.js"></script>
 <script src="forza_parts.js"></script>
 <script src="c125_parts.js"></script>
+<script src="dio125_parts.js"></script>
 <script>
 (function(){
 "use strict";
@@ -1008,6 +1009,12 @@ if(window.C125_PARTS){
   CATALOG.push({ id:'c125', name:'C125', code:'C125AL', spec:'C125AL',
     vin:'MLHJA48K*L5000001~', years:[
       { year:2020, label:'2020년식', data:window.C125_PARTS }
+  ]});
+}
+if(window.DIO_PARTS){
+  CATALOG.push({ id:'dio125', name:'DIO 125', code:'SCV125/SS', spec:'SCV125SS',
+    vin:'ME4JF99K*SW000001~', years:[
+      { year:2025, label:'2025년식', data:window.DIO_PARTS }
   ]});
 }
 var COLBY = {};
@@ -1039,7 +1046,7 @@ function migrateLegacy(){
     keys.forEach(function(k){
       if(!k || k.indexOf(PKEY)!==0) return;
       var rest = k.slice(PKEY.length);
-      if(rest.indexOf('pcx125.')===0 || rest.indexOf('forza350.')===0 || rest.indexOf('c125.')===0) return;
+      if(rest.indexOf('pcx125.')===0 || rest.indexOf('forza350.')===0 || rest.indexOf('c125.')===0 || rest.indexOf('dio125.')===0) return;
       LS.setItem(PKEY+'pcx125.'+rest, LS.getItem(k)); LS.removeItem(k);
     });
     var c = LS.getItem('custom');
@@ -1343,7 +1350,7 @@ function colorChipHtml(){
    그 블록의 칸만 보이도록 object-position 을 잡는다. */
 function diaPos(b){
   var n = b.pack || 1, p = b.pos || 0;
-  return n>1 ? Math.round(100 * p / (n - 1)) : 0;
+  return n>1 ? Math.round(10000 * p / (n - 1)) / 100 : 0;   /* 4장 묶음에서도 칸이 밀리지 않게 소수 둘째 자리까지 */
 }
 function openBlock(id, focusPn){
   S.block = id;
