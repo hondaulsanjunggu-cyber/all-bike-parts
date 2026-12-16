@@ -95,8 +95,28 @@ header.bar{
 
 .fitwrap{background:var(--panel);border-bottom:1px solid var(--line-2)}
 .fitbar{
-  display:grid;grid-template-columns:1.12fr .78fr 1.1fr;max-width:1400px;margin:0 auto;
+  display:grid;grid-template-columns:1.32fr .7fr 1.08fr;max-width:1400px;margin:0 auto;
 }
+/* 차종 세그먼트(2개 차종을 바로 전환) */
+.fitbar .pickseg{
+  display:flex;align-items:flex-start;gap:7px;padding:7px 9px 8px;min-width:0;text-align:left;
+  border-right:1px solid var(--line);
+}
+.fitbar .pickseg .k{
+  font-family:var(--f-disp);font-size:9px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);
+  padding-top:4px;flex:0 0 auto;
+}
+.fitbar .pickseg .v{min-width:0;display:flex;flex-direction:column;line-height:1.15;flex:1;gap:3px}
+.fitbar .pickseg i{
+  font-family:var(--f-mono);font-size:9.5px;color:var(--muted);font-style:normal;letter-spacing:-.2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.seg{display:flex;gap:2px;background:var(--panel-2);border:1px solid var(--line-2);border-radius:7px;padding:2px;min-width:0}
+.seg .sg{
+  font-size:11px;font-weight:700;letter-spacing:-.3px;padding:3px 5px;border-radius:5px;color:var(--muted);
+  white-space:nowrap;flex:1 1 auto;text-align:center;min-width:0;overflow:hidden;text-overflow:ellipsis;line-height:1.3;
+}
+.seg .sg.on{background:var(--red);color:#fff;box-shadow:0 1px 3px rgba(225,6,0,.28)}
 .fitbar .pick{
   display:flex;align-items:flex-start;gap:7px;padding:7px 11px 8px;min-width:0;text-align:left;
   border-right:1px solid var(--line);position:relative;
@@ -668,6 +688,11 @@ body.detail #main{display:block}
   .fitwrap{flex:1 1 62%;min-width:520px;border-left:1px solid var(--line-2)}
   .legalwrap{flex:1 0 100%;min-width:0}
   .fitbar{max-width:1560px;height:100%;grid-template-columns:1.05fr .72fr 1.05fr}
+  .fitbar .pickseg{flex-direction:row;align-items:center;gap:6px;padding:7px 12px}
+  .fitbar .pickseg .k{padding-top:0;font-size:8.5px;letter-spacing:1px}
+  .fitbar .pickseg .v{flex-direction:row;align-items:center;gap:6px}
+  .fitbar .pickseg i{font-size:9px}
+  .seg .sg{font-size:11.5px;padding:2px 8px;flex:0 0 auto}
   .fitbar .pick{flex-direction:row;align-items:center;gap:6px;padding:7px 12px}
   .fitbar .pick .k{padding-top:0;font-size:8.5px;letter-spacing:1px}
   .fitbar .pick .v{flex-direction:row;align-items:baseline;gap:5px;line-height:1.1}
@@ -744,11 +769,13 @@ body.detail #main{display:block}
 
 <div class="fitwrap">
 <div class="fitbar" role="group" aria-label="차종·연식·색상 선택">
-  <button class="pick" id="pickModel" data-sheet="model">
+  <div class="pickseg" id="pickModel">
     <span class="k">차종</span>
-    <span class="v"><b id="fitModel">PCX125</b><i id="fitModelCode">WW125/A/S</i></span>
-    <svg class="ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-  </button>
+    <span class="v">
+      <span class="seg" id="modelSeg" role="group" aria-label="차종 선택"></span>
+      <i id="fitModelCode">WW125/A/S</i>
+    </span>
+  </div>
   <button class="pick" id="pickYear" data-sheet="year">
     <span class="k">연식</span>
     <span class="v"><b id="fitYear">2025년식</b></span>
@@ -935,6 +962,7 @@ body.detail #main{display:block}
 </div>
 
 <script src="parts.js"></script>
+<script src="forza_parts.js"></script>
 <script>
 (function(){
 "use strict";
@@ -946,12 +974,19 @@ var B = {};
 /* ---------------- 카탈로그 (차종 · 연식) --------------
    차종이나 연식이 늘면 CATALOG 에 항목을 더한다.
    years[].data 는 parts.js 와 같은 형식(blocks · colors · counts)의 페이로드이고,
-   색상 버튼도 그 연식 데이터의 colors 를 그대로 쓴다.            */
+   색상 버튼도 그 연식 데이터의 colors 를 그대로 쓴다.
+   spec·vin 은 사이트 아래 안내에 쓰는 국내 사양 코드와 차대번호 앞자리.       */
 var CATALOG = [
-  { id:'pcx125', name:'PCX125', code:'WW125/A/S', years:[
+  { id:'pcx125', name:'PCX125', code:'WW125/A/S', spec:'WW125S', vin:'RLHJK05K*SY300001~', years:[
       { year:2025, label:'2025년식', data:D }
   ]}
 ];
+if(window.FORZA_PARTS){
+  CATALOG.push({ id:'forza350', name:'FORZA 350', code:'NSS350/A', spec:'NSS350AS',
+    vin:'MLHNF09K*P5200001~', years:[
+      { year:2025, label:'2025년식', data:window.FORZA_PARTS }
+  ]});
+}
 var COLBY = {};
 function useData(d){
   D = d; B = {}; COLBY = {};
@@ -970,20 +1005,42 @@ useData(D);
 /* ---------------- state ---------------- */
 var S = { tab:'ENGINE', block:null, q:'', cart:{}, custom:[], info:{}, koOnly:false,
           model:CATALOG[0].id, year:CATALOG[0].years[0].year, color:'all', more:{} };
-var PKEY = 'cart.';
+var PKEY = 'cart.';          /* 장바구니: cart.<차종id>.<품번> — 차종을 바꿔도 서로 섮이지 않는다 */
+var CKEY = 'custom.';        /* 직접 추가 품목도 차종별로 */
 var LS = window.localStorage, SS = window.sessionStorage;
 
-function loadState(){
+/* 예전 버전은 cart.<품번> / custom 한 갯짝만 썠다 → PCX125 것으로 옮긴다 */
+function migrateLegacy(){
   try{
-    for(var i=0;i<LS.length;i++){
-      var k = LS.key(i);
-      if(k && k.indexOf(PKEY)===0){
-        var pn = k.slice(PKEY.length);
-        var v = parseInt(LS.getItem(k),10);
-        if(pn && v>0) S.cart[pn]=v;
-      }
-    }
-    var c = LS.getItem('custom'); if(c) S.custom = JSON.parse(c)||[];
+    var keys = []; for(var i=0;i<LS.length;i++) keys.push(LS.key(i));
+    keys.forEach(function(k){
+      if(!k || k.indexOf(PKEY)!==0) return;
+      var rest = k.slice(PKEY.length);
+      if(rest.indexOf('pcx125.')===0 || rest.indexOf('forza350.')===0) return;
+      LS.setItem(PKEY+'pcx125.'+rest, LS.getItem(k)); LS.removeItem(k);
+    });
+    var c = LS.getItem('custom');
+    if(c!==null){ if(!LS.getItem(CKEY+'pcx125')) LS.setItem(CKEY+'pcx125', c); LS.removeItem('custom'); }
+  }catch(e){}
+}
+function loadCart(){
+  S.cart = {}; S.custom = [];
+  try{
+    var pre = PKEY + S.model + '.';
+    var keys = []; for(var i=0;i<LS.length;i++) keys.push(LS.key(i));
+    keys.forEach(function(k){
+      if(!k || k.indexOf(pre)!==0) return;
+      var pn = k.slice(pre.length);
+      var v = parseInt(LS.getItem(k),10);
+      if(pn && v>0) S.cart[pn]=v;
+    });
+    var c = LS.getItem(CKEY + S.model); if(c) S.custom = JSON.parse(c)||[];
+  }catch(e){}
+}
+
+function loadState(){
+  migrateLegacy();
+  try{
     var inf = LS.getItem('info'); if(inf) S.info = JSON.parse(inf)||{};
     var sm = LS.getItem('sel.model'); if(sm && findModel(sm)) S.model = sm;
     var m = curModel();
@@ -994,15 +1051,16 @@ function loadState(){
     var sc = LS.getItem('sel.color');
     if(sc && sc!=='all' && !COLBY[sc]){ try{ LS.setItem('sel.color','all'); }catch(e2){} sc = 'all'; }
     if(sc) S.color = sc;
+    loadCart();
   }catch(e){}
 }
 function saveSel(){
   try{ LS.setItem('sel.model',S.model); LS.setItem('sel.year',String(S.year)); LS.setItem('sel.color',S.color); }catch(e){}
 }
 function saveCart(pn,v){
-  try{ if(v>0) LS.setItem(PKEY+pn, String(v)); else LS.removeItem(PKEY+pn); }catch(e){}
+  try{ var k=PKEY+S.model+'.'+pn; if(v>0) LS.setItem(k, String(v)); else LS.removeItem(k); }catch(e){}
 }
-function saveCustom(){ try{ LS.setItem('custom', JSON.stringify(S.custom)); }catch(e){} }
+function saveCustom(){ try{ LS.setItem(CKEY+S.model, JSON.stringify(S.custom)); }catch(e){} }
 function saveInfo(){
   S.info = { name:$('#fName').value, tel:$('#fTel').value, vin:$('#fVin').value, memo:$('#fMemo').value };
   try{ LS.setItem('info', JSON.stringify(S.info)); }catch(e){}
@@ -1013,11 +1071,21 @@ function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){retur
 function cartCount(){ var n=0,c=0; for(var k in S.cart){ n++; c+=S.cart[k]; } c += S.custom.reduce(function(a,x){return a+(x.q||1)},0); n+=S.custom.length; return {lines:n, pcs:c}; }
 function toast(msg){ var t=$('#toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(t._h); t._h=setTimeout(function(){t.classList.remove('on')},1700); }
 function partKey(p){ return p.p }
-function colorOf(p){ return p.ck ? (COLBY[p.ck]||null) : null }
+/* 색상은 키 하나이거나, 한 품번을 여러 색이 함께 쓰는 경우 쉼표로 여러 개(FORZA의 MARK, ABS 등) */
+function ckList(p){ return p.ck ? String(p.ck).split(',') : [] }
+function colorOf(p){ var l = ckList(p); return l.length===1 ? (COLBY[l[0]]||null) : null }
+function colorMatch(p){ return !p.ck || ckList(p).indexOf(S.color)>=0 }
+function colorChipFor(p){
+  var l = ckList(p); if(!l.length) return '';
+  if(l.length===1){ var c = COLBY[l[0]]; return c ? '<span class="cchip"><span class="dot" style="background:'+c.hex+'"></span>'+esc(c.ko)+'</span>' : ''; }
+  var dots = l.map(function(k){ var c=COLBY[k]; return c?'<span class="dot" style="background:'+c.hex+'"></span>':'' }).join('');
+  var c0 = COLBY[l[0]];
+  return '<span class="cchip">'+dots+esc(c0?c0.ko:'')+' 외 '+(l.length-1)+'색</span>';
+}
 function pnHtml(p){
   var pn = p.p;
   if(p.cc && pn.slice(-p.cc.length)===p.cc){
-    var hit = (S.color!=='all' && p.ck===S.color) ? ' hit' : '';
+    var hit = (S.color!=='all' && colorMatch(p)) ? ' hit' : '';
     return esc(pn.slice(0,-p.cc.length))+'<span class="cc'+hit+'">'+esc(p.cc)+'</span>';
   }
   return esc(pn);
@@ -1025,9 +1093,10 @@ function pnHtml(p){
 function koNotApplicable(p){ return !!p.c && p.c.split(',').indexOf('KO')<0 }
 function qtyText(p){
   if(p.q[0]!=='-' && p.q[0]!=='') return p.q[0];
+  var AL = D.altLabels || ['AS','SS'];
   var alt=[];
-  if(p.q[1]&&p.q[1]!=='-') alt.push('AS '+p.q[1]);
-  if(p.q[2]&&p.q[2]!=='-') alt.push('SS '+p.q[2]);
+  if(p.q[1]&&p.q[1]!=='-') alt.push(AL[0]+' '+p.q[1]);
+  if(p.q[2]&&p.q[2]!=='-') alt.push((AL[1]||AL[0])+' '+p.q[2]);
   return alt.length? alt.join(' / ') : '-';
 }
 /* 파츠리스트상 1대당 장착 수량(참고용 표기). 주문 수량과는 별개. */
@@ -1050,10 +1119,18 @@ function ctrlHtml(pn){
 }
 
 /* ---------------- vehicle selector ---------------- */
+function renderModelSeg(){
+  var el = $('#modelSeg'); if(!el) return;
+  el.innerHTML = CATALOG.map(function(m){
+    return '<button type="button" class="sg'+(m.id===S.model?' on':'')+'" data-model="'+esc(m.id)+'">'+esc(m.name)+'</button>';
+  }).join('');
+}
 function renderFit(){
   var m = curModel(), y = curYear();
-  $('#fitModel').textContent = m.name;
+  var fm = $('#fitModel'); if(fm) fm.textContent = m.name;
   $('#fitModelCode').textContent = m.code;
+  $$('#modelSeg .sg').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-model')===S.model); });
+  var vf = $('#fVin'); if(vf) vf.placeholder = '예: '+m.vin;
   $('#fitYear').textContent = y.label || (y.year+'년식');
   var c = S.color!=='all' ? COLBY[S.color] : null;
   $('#fitColor').textContent = c ? c.ko : '전체 색상';
@@ -1131,11 +1208,12 @@ function applyPick(kind, val){
     useData(curYear().data);
     if(S.color!=='all' && !COLBY[S.color]) S.color = 'all';
     S.more = {};
+    loadCart();                     /* 차종·연식이 바뀌면 그 차의 장바구니로 바꿔 단다 */
   }
   saveSel();
   renderFit();
   if(kind==='model' || kind==='year'){
-    renderTabs(); renderBlocks();
+    renderTabs(); renderBlocks(); renderFoot();
     if(S.block && B[S.block]) openBlock(S.block);
     else { S.block = null; document.body.classList.remove('detail');
            $('#blockView').hidden = true; $('#emptyState').hidden = false; renderBlocks(); }
@@ -1186,8 +1264,8 @@ function partRow(p, dim){
   if(koNotApplicable(p)) badges += '<span class="bg warn">국내(KO) 미적용</span>';
   if(p.a) badges += '<span class="bg">사양별 품번</span>';
   var chip = '';
-  if(c && (S.color==='all' || dim))
-    chip = '<span class="cchip"><span class="dot" style="background:'+c.hex+'"></span>'+esc(c.ko)+'</span>';
+  if(p.ck && (S.color==='all' || dim))
+    chip = colorChipFor(p);
   return '<div class="part'+(dim?' dim':'')+'" data-p="'+esc(p.p)+'" data-c="'+esc(p.ck||'')+'" role="button" tabindex="0">'+
     '<span class="r'+(p.r?'':' none')+'">'+(esc(p.r)||'·')+'</span>'+
     '<span class="bd"><span class="pn">'+pnHtml(p)+'</span>'+
@@ -1204,10 +1282,10 @@ function plistHtml(b){
   var selC = S.color!=='all' ? (COLBY[S.color]||null) : null;
   var same = [], other = [];
   list.forEach(function(p){
-    if(!selC || !p.ck || p.ck===S.color) same.push(p); else other.push(p);
+    if(!selC || colorMatch(p)) same.push(p); else other.push(p);
   });
   var head = '<div class="col-h"><span>Ref</span><span>품번 / 부품명</span><span style="text-align:right">주문 수량</span></div>';
-  if(!list.length) return head+'<div class="pnone">이 블록에는 국내 사양(WW125S)에 쓰는 부품이 없습니다.<br>‘전체 사양’으로 바꾸면 볼 수 있습니다.</div>';
+  if(!list.length) return head+'<div class="pnone">이 블록에는 국내 사양('+esc(curModel().spec||'KO')+')에 쓰는 부품이 없습니다.<br>‘전체 사양’으로 바꾸면 볼 수 있습니다.</div>';
   var html = head + same.map(function(p){ return partRow(p,false) }).join('');
   if(other.length){
     if(S.more[b.id]){
@@ -1241,8 +1319,9 @@ function openBlock(id, focusPn){
   S.block = id;
   document.body.classList.add('detail');
   var fp = focusPn ? findPart(focusPn) : null;
-  if(fp && fp.ck && S.color!=='all' && fp.ck!==S.color) S.more[id] = 1;
+  if(fp && fp.ck && S.color!=='all' && !colorMatch(fp)) S.more[id] = 1;
   var b = B[id];
+  var m = curModel();
   var html = ''+
     '<div class="bhead">'+
       '<div class="row1">'+
@@ -1257,9 +1336,9 @@ function openBlock(id, focusPn){
     '<div class="dia" id="dia"><img src="'+b.img+'" alt="'+esc(b.id+' '+b.t)+' 도면" loading="eager">'+
       '<span class="tag">'+b.id+' · '+esc(b.t)+'</span><span class="zoomhint">탭하면 확대</span></div>'+
     '<div class="plist" id="plist">'+plistHtml(b)+'</div>'+
-    '<div class="pfoot">부품명 밑 <b>1대분 5</b> 는 파츠리스트상 1대당 장착 수량(국내 사양 WW125S 기준)입니다. AS·SS 표기는 그 사양에만 쓰는 수량입니다.<br>'+
+    '<div class="pfoot">부품명 밑 <b>1대분 5</b> 는 파츠리스트상 1대당 장착 수량(국내 사양 '+esc(m.spec||'KO')+' 기준)입니다. 다른 사양만의 수량은 사양 이름과 함께 적힙니다.<br>'+
       '오른쪽 <b>+</b> 를 누르면 1개부터 담기고, 담은 뒤에는 <b>− n +</b> 로 주문 수량을 바로 조절할 수 있습니다.<br>'+
-      '도면과 품번은 Honda WW125/A/S 2025 파츠리스트(2024.12.01 기준)에서 추출했습니다. 실제 형상·재고는 다를 수 있습니다.</div>';
+      '도면과 품번은 Honda '+esc(m.code)+' '+curYear().year+' 파츠리스트('+esc(D.catalog)+') 국내 정식 사양에서 추출했습니다. 실제 형상·재고는 다를 수 있습니다.</div>';
   var bv = $('#blockView'); bv.innerHTML = html; bv.hidden = false;
   $('#emptyState').hidden = true;
   renderBlocks();
@@ -1340,7 +1419,7 @@ function renderCart(){
   } else {
     html = rows.map(function(r){
       var c = colorOf(r.p);
-      var off = c && S.color!=='all' && r.p.ck!==S.color;
+      var off = c && S.color!=='all' && !colorMatch(r.p);
       return '<div class="citem">'+
         '<div class="l"><span class="bk">'+r.b.id+' · '+esc(r.b.ko)+'</span>'+
         '<span class="pn">'+esc(r.pn)+'</span><span class="d">'+esc(r.p.d)+'</span>'+
@@ -1386,7 +1465,7 @@ function orderItems(){
     arr.forEach(function(pn){
       var p = findPart(pn) || {};
       out.push({ pn:pn, d:p.d||'', q:S.cart[pn]||1, block:b.id, bko:b.ko, bt:b.t,
-                 col:(p.ck&&COLBY[p.ck])?COLBY[p.ck].ko:'' });
+                 col:colorOf(p)?colorOf(p).ko:'' });
     });
   });
   S.custom.forEach(function(c){
@@ -1734,14 +1813,14 @@ function renderSearch(q){
   var selC = S.color!=='all' ? (COLBY[S.color]||null) : null;
   if(selC){
     var on2 = [], off2 = [];
-    hits.forEach(function(h){ (h.p.ck && h.p.ck!==S.color ? off2 : on2).push(h) });
+    hits.forEach(function(h){ (h.p.ck && !colorMatch(h.p) ? off2 : on2).push(h) });
     hits = on2.concat(off2);
   }
-  var offN = selC ? hits.filter(function(h){ return h.p.ck && h.p.ck!==S.color }).length : 0;
+  var offN = selC ? hits.filter(function(h){ return h.p.ck && !colorMatch(h.p) }).length : 0;
   pane.innerHTML = '<div class="sec-h" style="padding-left:8px"><h2>검색 결과</h2><span>'+hits.length+'건'+(hits.length>=80?' (상위 80)':'')+(offN?' · 다른 색상 '+offN+'건 흐리게':'')+'</span></div>'+
     hits.map(function(h){
       var c = colorOf(h.p);
-      var dim = !!(selC && h.p.ck && h.p.ck!==S.color);
+      var dim = !!(selC && h.p.ck && !colorMatch(h.p));
       return '<div class="hit'+(dim?' dim':'')+'" data-b="'+h.b.id+'" data-p="'+esc(h.p.p)+'" role="button" tabindex="0">'+
         '<span class="b">'+h.b.id+'</span>'+
         '<span><span class="pn">'+esc(h.p.p)+'</span><span class="d">'+esc(h.p.d)+'</span>'+
@@ -1754,6 +1833,8 @@ function renderSearch(q){
 /* ---------------- events ---------------- */
 document.addEventListener('click', function(e){
   var t = e.target;
+  var sg = t.closest('.seg .sg');
+  if(sg){ applyPick('model', sg.getAttribute('data-model')); return; }
   var pickBtn = t.closest('.fitbar .pick');
   if(pickBtn){ openPicker(pickBtn.getAttribute('data-sheet')); return; }
   var opt = t.closest('.opt');
@@ -1985,17 +2066,22 @@ $('#zClose').addEventListener('click', closeZoom);
 })();
 
 /* ---------------- init ---------------- */
-function init(){
-  loadState();
-  renderFit();
-  renderTabs(); renderChips(); renderBlocks();
+/* ---------------- footer / stats (차종을 바꾸면 함께 바뀐다) ---------------- */
+function renderFoot(){
   var m = curModel(), y = curYear();
   $('#stats').innerHTML =
     '<div class="stat"><b>'+D.counts.blocks+'</b><span>부품 블록</span></div>'+
     '<div class="stat"><b>'+D.counts.parts+'</b><span>부품 항목</span></div>'+
     '<div class="stat"><b>'+D.colors.length+'</b><span>차체 색상</span></div>';
-  $('#navFoot').innerHTML = 'Honda '+m.name+' '+m.code+' '+y.year+' 파츠리스트 ('+esc(D.catalog)+')<br>ENGINE '+D.counts.engine+'블록 · FRAME '+D.counts.frame+'블록 · 총 '+D.counts.parts+'개 항목<br><br>국내 사양 WW125S(사양코드 KO) · 차대번호 RLHJK05K*SY300001~<br>부품 문의 052-248-8011 (내선 1번 영업팀)';
-  // restore requester info (성함·핸드폰번호·차대번호는 비워 둔다: 손님이 직접 적도록)
+  $('#navFoot').innerHTML = 'Honda '+esc(m.name)+' '+esc(m.code)+' '+y.year+' 파츠리스트 ('+esc(D.catalog)+')<br>ENGINE '+D.counts.engine+'블록 · FRAME '+D.counts.frame+'블록 · 총 '+D.counts.parts+'개 항목<br><br>국내 사양 '+esc(m.spec||'KO')+' (사양코드 KO) · 차대번호 '+esc(m.vin||'')+'<br>부품 문의 052-248-8011 (내선 1번 영업팀)';
+}
+
+function init(){
+  loadState();
+  renderModelSeg();
+  renderFit();
+  renderTabs(); renderChips(); renderBlocks();
+  renderFoot();
   $('#fName').value = S.info.name||'';
   $('#fTel').value = S.info.tel||'';
   $('#fVin').value = S.info.vin||'';
