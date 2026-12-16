@@ -976,6 +976,7 @@ body.detail #main{display:block}
 
 <script src="parts.js"></script>
 <script src="forza_parts.js"></script>
+<script src="c125_parts.js"></script>
 <script>
 (function(){
 "use strict";
@@ -998,6 +999,12 @@ if(window.FORZA_PARTS){
   CATALOG.push({ id:'forza350', name:'FORZA 350', code:'NSS350/A', spec:'NSS350AS',
     vin:'MLHNF09K*P5200001~', years:[
       { year:2025, label:'2025년식', data:window.FORZA_PARTS }
+  ]});
+}
+if(window.C125_PARTS){
+  CATALOG.push({ id:'c125', name:'C125', code:'C125AL', spec:'C125AL',
+    vin:'MLHJA48K*L5000001~', years:[
+      { year:2020, label:'2020년식', data:window.C125_PARTS }
   ]});
 }
 var COLBY = {};
@@ -1029,7 +1036,7 @@ function migrateLegacy(){
     keys.forEach(function(k){
       if(!k || k.indexOf(PKEY)!==0) return;
       var rest = k.slice(PKEY.length);
-      if(rest.indexOf('pcx125.')===0 || rest.indexOf('forza350.')===0) return;
+      if(rest.indexOf('pcx125.')===0 || rest.indexOf('forza350.')===0 || rest.indexOf('c125.')===0) return;
       LS.setItem(PKEY+'pcx125.'+rest, LS.getItem(k)); LS.removeItem(k);
     });
     var c = LS.getItem('custom');
