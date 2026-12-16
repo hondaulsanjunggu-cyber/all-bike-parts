@@ -672,6 +672,10 @@ body.detail #main{display:block}
 @media (min-width:900px) and (max-width:1239px){
   .app{grid-template-columns:270px minmax(0,1fr) 330px}
 }
+/* 1024~1239 좁은 PC: 차종 칸이 좁아 사양 코드가 잘리므로 셀렉터에서는 숨긴다(머리글에 그대로 보임) */
+@media (min-width:1024px) and (max-width:1239px){
+  .fitbar .pickseg i{display:none}
+}
 
 /* ---------- PC(데스크톱) 한 화면 맞춤 ----------
    모바일 비율(<=1023px)은 그대로 두고, PC에서만
