@@ -1227,6 +1227,7 @@ function applyPick(kind, val){
     else { S.block = null; document.body.classList.remove('detail');
            $('#blockView').hidden = true; $('#emptyState').hidden = false; renderBlocks(); }
     renderCart();
+    if(S.q) renderSearch(S.q);          /* 검색어가 남아 있으면 새 차종 데이터로 다시 찾는다 */
     toast(curModel().name+' '+curYear().year+'년식 기준입니다');
   } else {
     renderBlocks();
