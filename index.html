@@ -159,9 +159,26 @@ body.unselected .hero-pane{
   padding:12px 12px 24px;min-width:0;
 }
 .hero-in{width:100%;max-width:960px}
+.hero-in picture{display:block}
 .hero-in img{
   display:block;width:100%;height:auto;border-radius:12px;background:#fff;
   border:1px solid var(--line);box-shadow:var(--shadow);
+}
+/* 휴대폰 폭: 세로형 대표 이미지(3:4)가 상단 안내 아래 남는 화면을 여백 없이 채운다.
+   이미지는 위쪽 기준으로 잘라(object-position:50% 0%) 글자·로고가 절대 잘리지 않게 한다. */
+@media (max-width:899px){
+  body.unselected{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+  body.unselected .top{flex:0 0 auto}
+  body.unselected .app{
+    flex:1 1 auto;min-height:0;width:100%;max-width:none;margin:0;
+    display:flex;flex-direction:column;
+  }
+  body.unselected .hero-pane{flex:1 1 auto;min-height:0;align-items:stretch;padding:8px 10px 10px}
+  body.unselected .hero-in{height:100%;max-width:none}
+  body.unselected .hero-in picture{height:100%}
+  body.unselected .hero-in img{
+    height:100%;object-fit:cover;object-position:50% 0%;border-radius:10px;
+  }
 }
 body.unselected #nav,
 body.unselected #main{display:none !important}
@@ -886,8 +903,11 @@ body.detail #main{display:block}
 
   <section class="hero-pane" id="heroPane" aria-label="혼다 모터사이클 울산중구점 부품팀 안내">
     <div class="hero-in">
-      <img src="hero-parts-team.jpg" width="1600" height="900" loading="eager"
-        alt="혼다 모터사이클 울산중구점 부품팀 — 상단에서 차종 · 연식 · 색상을 선택하시면 부품 목록이 열립니다. 문의 052-248-8011 (내선 3번 부품팀)">
+      <picture>
+        <source media="(max-width: 899px)" srcset="hero-parts-team-mobile.jpg" width="900" height="1200">
+        <img src="hero-parts-team.jpg" width="1600" height="900" loading="eager"
+          alt="혼다 모터사이클 울산중구점 부품팀 — 상단에서 차종 · 연식 · 색상을 선택하시면 부품 목록이 열립니다. 문의 052-248-8011 (내선 3번 부품팀)">
+      </picture>
     </div>
   </section>
 
