@@ -111,10 +111,10 @@ header.bar{
   font-family:var(--f-mono);font-size:9.5px;color:var(--muted);font-style:normal;letter-spacing:-.2px;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
-.seg{display:flex;gap:2px;background:var(--panel-2);border:1px solid var(--line-2);border-radius:7px;padding:2px;min-width:0;flex:0 0 auto;max-width:100%}
+.seg{display:flex;gap:2px;flex-wrap:wrap;row-gap:2px;background:var(--panel-2);border:1px solid var(--line-2);border-radius:7px;padding:2px;min-width:0;flex:0 0 auto;max-width:100%}
 .seg .sg{
   font-size:11px;font-weight:700;letter-spacing:-.3px;padding:3px 5px;border-radius:5px;color:var(--muted);
-  white-space:nowrap;flex:1 1 auto;text-align:center;min-width:0;overflow:hidden;text-overflow:ellipsis;line-height:1.3;
+  white-space:nowrap;flex:0 0 auto;text-align:center;min-width:0;overflow:hidden;text-overflow:ellipsis;line-height:1.3;
 }
 .seg .sg.on{background:var(--red);color:#fff;box-shadow:0 1px 3px rgba(225,6,0,.28)}
 /* 휴대폰 폭(412px 등): 차종을 첫 줄에 두고 연식·색상은 둘째 줄에 — 글자가 잘리지 않게 */
@@ -701,7 +701,7 @@ body.detail #main{display:block}
   .search input{padding:6px 32px 6px 30px;font-size:13.5px}
   .fitwrap{flex:1 1 62%;min-width:520px;border-left:1px solid var(--line-2)}
   .legalwrap{flex:1 0 100%;min-width:0}
-  .fitbar{max-width:1560px;height:100%;grid-template-columns:1.05fr .72fr 1.05fr}
+  .fitbar{max-width:1560px;height:100%;grid-template-columns:1.55fr .62fr .9fr}
   .fitbar .pickseg{flex-direction:row;align-items:center;gap:6px;padding:7px 12px}
   .fitbar .pickseg .k{padding-top:0;font-size:8.5px;letter-spacing:1px}
   .fitbar .pickseg .v{flex-direction:row;align-items:center;gap:6px}
@@ -751,6 +751,11 @@ body.detail #main{display:block}
   .orderveil{align-items:center;justify-content:center;padding:22px}
   .orderbox{max-width:560px;max-height:86vh;border-radius:16px;box-shadow:0 24px 60px -18px rgba(0,0,0,.55)}
   .ostatus{font-size:11px}
+}
+
+/* 차종 5개(VISION 110 추가) — 좁은 PC·태블릿 폭에서도 차종 버튼이 잘리지 않게 글자를 줄이고, 모자라면 줄바꿈 */
+@media (min-width:900px) and (max-width:1439px){
+  .seg .sg{font-size:10.5px;padding:2px 6px}
 }
 </style>
 </head>
