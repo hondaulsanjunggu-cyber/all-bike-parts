@@ -296,7 +296,7 @@ body.detail #main{display:block}
   margin:10px 12px 0;background:#fff;border:1px solid var(--line-2);border-radius:11px;overflow:hidden;
   position:relative;box-shadow:var(--shadow);
 }
-.dia img{display:block;width:100%;height:auto;aspect-ratio:442/221;background:#fff}
+.dia img{display:block;width:100%;height:auto;aspect-ratio:442/221;background:#fff;object-fit:cover;object-position:50% 0%}
 .dia .tag{
   position:absolute;top:8px;left:8px;font-family:var(--f-mono);font-size:9.5px;letter-spacing:.4px;
   background:rgba(17,17,18,.82);color:#fff;padding:3px 6px;border-radius:4px;
@@ -506,7 +506,7 @@ body.detail #main{display:block}
 .zoom .zh button{width:32px;height:32px;border-radius:8px;background:#26262a;color:#fff;display:grid;place-items:center;font-size:15px}
 .zoom .zh button svg{width:14px;height:14px}
 .zoom .vp{flex:1;overflow:hidden;position:relative;touch-action:none;background:#fff}
-.zoom .vp img{position:absolute;top:0;left:0;transform-origin:0 0;will-change:transform;max-width:none}
+.zoom .vp img{position:absolute;top:0;left:0;transform-origin:0 0;will-change:transform;max-width:none;object-fit:cover;object-position:50% 0%}
 
 /* ---------- final order sheet (최종 주문요청서) ---------- */
 .orderveil{position:fixed;inset:0;z-index:80;background:rgba(10,9,8,.55);display:none;align-items:flex-end}
@@ -724,8 +724,8 @@ body.detail #main{display:block}
   .bhead .sub .kotog{padding:2px 8px;font-size:10px}
   .dia{margin:8px auto 0;display:flex;justify-content:center;align-items:center;
     max-width:calc(clamp(220px,30vh,340px) * 2)}
-  .dia img{width:auto;max-width:100%;aspect-ratio:auto;
-    max-height:clamp(220px,30vh,340px);margin:0 auto}
+  .dia img{width:auto;max-width:100%;aspect-ratio:442/221;
+    height:clamp(220px,30vh,340px);max-height:none;margin:0 auto;object-fit:cover;object-position:50% 0%}
   .plist .col-h{padding:6px 4px 4px}
   .part{padding:7px 4px}
 
@@ -1324,6 +1324,12 @@ function colorChipHtml(){
   var c = S.color!=='all' ? (COLBY[S.color]||null) : null;
   return c ? '<span class="cchip"><span class="dot" style="background:'+c.hex+'"></span>'+esc(c.ko)+' 기준</span>' : '';
 }
+/* 도면 파일 하나에 여러 블록이 위아래로 묶여 있을 때(피클 미니앱 파일 수 제한),
+   그 블록의 칸만 보이도록 object-position 을 잡는다. */
+function diaPos(b){
+  var n = b.pack || 1, p = b.pos || 0;
+  return n>1 ? Math.round(50 * p / (n - 1)) : 0;
+}
 function openBlock(id, focusPn){
   S.block = id;
   document.body.classList.add('detail');
@@ -1342,7 +1348,7 @@ function openBlock(id, focusPn){
         '<span id="bColorChip">'+colorChipHtml()+'</span>'+
         '<button class="kotog" id="koToggle">전체 사양 보기</button></div>'+
     '</div>'+
-    '<div class="dia" id="dia"><img src="'+b.img+'" alt="'+esc(b.id+' '+b.t)+' 도면" loading="eager">'+
+    '<div class="dia" id="dia"><img src="'+b.img+'" alt="'+esc(b.id+' '+b.t)+' 도면" loading="eager" style="object-position:50% '+diaPos(b)+'%">'+
       '<span class="tag">'+b.id+' · '+esc(b.t)+'</span><span class="zoomhint">탭하면 확대</span></div>'+
     '<div class="plist" id="plist">'+plistHtml(b)+'</div>'+
     '<div class="pfoot">부품명 밑 <b>1대분 5</b> 는 파츠리스트상 1대당 장착 수량(국내 사양 '+esc(m.spec||'KO')+' 기준)입니다. 다른 사양만의 수량은 사양 이름과 함께 적힙니다.<br>'+
@@ -2002,6 +2008,7 @@ function openZoom(){
   var b = B[S.block]; if(!b) return;
   $('#zoomId').textContent = b.id+' · '+b.t;
   var im = $('#zoomImg');
+  im.style.objectPosition = '50% '+diaPos(b)+'%';
   im.onload = function(){ fitZoom(); };
   im.src = b.img;
   $('#zoom').classList.add('on');
@@ -2010,15 +2017,18 @@ function openZoom(){
 }
 function closeZoom(){ $('#zoom').classList.remove('on'); document.body.style.overflow=''; }
 function fitZoom(){
+  var b = B[S.block]||{}, n = b.pack||1;
   var vp = $('#zoomVp').getBoundingClientRect(), im=$('#zoomImg');
-  var w = im.naturalWidth||1200, h = im.naturalHeight||600;
+  var w = im.naturalWidth||1200, h = (im.naturalHeight||600)/n;   /* 묶인 도면은 한 칸만 */
+  Z.w = w; Z.h = h;
+  im.style.width = w+'px'; im.style.height = h+'px';
   var s = Math.min(vp.width/w, vp.height/h);
   Z.base = s; Z.s = s; Z.x = (vp.width - w*s)/2; Z.y = (vp.height - h*s)/2;
   applyZoom();
 }
 function applyZoom(){
   var im=$('#zoomImg');
-  im.style.width = (im.naturalWidth||1200)+'px';
+  im.style.width = (Z.w||1200)+'px'; im.style.height = (Z.h||600)+'px';
   im.style.transform = 'translate('+Z.x+'px,'+Z.y+'px) scale('+Z.s+')';
 }
 function zoomBy(f, cx, cy){
