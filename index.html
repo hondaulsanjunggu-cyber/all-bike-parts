@@ -97,6 +97,13 @@ header.bar{
 .fitbar{
   display:grid;grid-template-columns:1.32fr .7fr 1.08fr;max-width:1400px;margin:0 auto;
 }
+/* 좀은 휴대폰(412px 등): 차종을 첫 줄에 두고 연식·색상은 둘째 줄에 — 글자가 잘리지 않게 */
+@media (max-width:560px){
+  .fitbar{grid-template-columns:1fr 1fr}
+  .fitbar .pickseg{grid-column:1 / -1;border-right:0;border-bottom:1px solid var(--line);padding-bottom:7px}
+  .fitbar .pickseg .v{flex-direction:row;align-items:center;gap:8px}
+  .fitbar .pick{border-top:0}
+}
 /* 차종 세그먼트(2개 차종을 바로 전환) */
 .fitbar .pickseg{
   display:flex;align-items:flex-start;gap:7px;padding:7px 9px 8px;min-width:0;text-align:left;
