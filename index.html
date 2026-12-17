@@ -865,6 +865,36 @@ body.detail #main{display:block}
   .seg .sg{font-size:10px;padding:2px 5px}
 }
 </style>
+<style>
+/* 차종 12개(BENLY 110 추가) — 앞선 격자 규칙(11개용 :last-child span 2 포함)을 덮어쓴다.
+   12개는 4·6 칸으로 나누어떨어져 빈칸이 없다: 휴대폰 4×3 · 1024~1239 4×3 ·
+   1240~1679 6×2 · 1680px 이상 한 줄 12개. */
+@media (max-width:560px){
+  #modelSeg{display:grid;width:100%;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
+  #modelSeg .sg{grid-column:auto;padding:4px 1px;font-size:9.5px;letter-spacing:-.4px}
+  #modelSeg .sg:last-child{grid-column:auto}
+}
+@media (min-width:561px) and (max-width:1023px){
+  #modelSeg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px;width:100%}
+  #modelSeg .sg{font-size:9.5px;padding:3px 2px;letter-spacing:-.4px;text-align:center}
+  #modelSeg .sg:last-child{grid-column:auto}
+}
+@media (min-width:1024px) and (max-width:1239px){
+  #modelSeg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;width:100%;padding:1px}
+  #modelSeg .sg{font-size:9.5px;padding:2px 1px;letter-spacing:-.5px;text-align:center}
+  #modelSeg .sg:last-child{grid-column:auto}
+}
+@media (min-width:1240px) and (max-width:1679px){
+  #modelSeg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px;width:100%;padding:1px}
+  #modelSeg .sg{font-size:9.5px;padding:2px 1px;letter-spacing:-.5px;text-align:center}
+  #modelSeg .sg:last-child{grid-column:auto}
+}
+@media (min-width:1680px){
+  #modelSeg{display:flex;flex-wrap:nowrap;gap:1px;width:100%;padding:1px}
+  #modelSeg .sg{flex:1 1 0;min-width:0;font-size:8px;padding:2px 2px;letter-spacing:-.6px;text-align:center}
+  #modelSeg .sg:last-child{grid-column:auto}
+}
+</style>
 </head>
 <body class="unselected">
 <div class="top">
@@ -1129,6 +1159,7 @@ body.detail #main{display:block}
 <script src="msx125_2023_parts.js"></script>
 <script src="ct125_2023_parts.js"></script>
 <script src="cb300r_2018_parts.js"></script>
+<script src="benly110_parts.js"></script>
 <script>
 (function(){
 "use strict";
@@ -1287,6 +1318,17 @@ if(window.CB300R_2018_PARTS){
   ]});
 }
 
+if(window.BENLY110_PARTS){
+  /* BENLY 110 — 2018년식 MW1101WHJ. 국내 정식 2색(로스 화이트 NH-196 · 오닉스 블루 메탈릭 PB-327M).
+     한 카탈로그에 국내 두 사양(2KO · KO)이 함께 실려 있어 두 사양 부품을 모두 넣고,
+     한쪽에만 쓰는 품번은 부품명 끝에 (KO)·(2KO) 로 적어 두었다.
+     2014~2017년식(WHD/E/F) 전용 블록 9개와 호주(U)·국내특별주문(YB) 전용 부품은 뺐다. */
+  CATALOG.push({ id:'benly110', name:'BENLY 110', code:'MW1101WHJ', spec:'MW1101WHJ',
+    vin:'LWBJA09K*J1500014~', years:[
+      { year:2018, label:'2018년식', data:window.BENLY110_PARTS, key:'benly110-2018',
+        code:'MW1101WHJ', spec:'MW1101WHJ', vin:'LWBJA09K*J1500014~' }
+  ]});
+}
 var COLBY = {};
 function useData(d){
   D = d; B = {}; COLBY = {};
