@@ -1043,9 +1043,10 @@ body.detail #main{display:block}
   #modelSeg .sg{flex:1 1 calc(16.666% - 1px);min-width:0;padding:2px 1px;font-size:9px;letter-spacing:-.5px;text-align:center}
 }
 @media (min-width:1680px){
-  #modelSeg{display:flex;flex-wrap:nowrap;gap:1px;width:100%;padding:1px}
-  /* 18차종이 한 줄 — 'MONKEY 125'(10자)까지 잘리지 않게 */
-  #modelSeg .sg{flex:1 1 0;min-width:0;font-size:7px;padding:2px 0;letter-spacing:-.9px;text-align:center}
+  #modelSeg{display:flex;flex-wrap:wrap;gap:1px;width:100%;padding:1px}
+  /* 18차종 — 1680px 이상에서도 차종 칸이 630px 남짓이라 한 줄에 18개를 넣으면 'MONKEY 125'가 잘린다.
+     9칸으로 두 줄(9+9)로 두어 글자 크기를 지킨다. */
+  #modelSeg .sg{flex:1 1 calc(11.111% - 1px);min-width:0;font-size:7.6px;padding:2px 0;letter-spacing:-.7px;text-align:center}
 }
 </style>
 </head>
