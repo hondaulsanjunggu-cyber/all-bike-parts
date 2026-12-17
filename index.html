@@ -1093,7 +1093,8 @@ body.detail #main{display:block}
 <script src="vision110_parts.js"></script>
 <script src="adv350_parts.js"></script>
 <script src="adv350_2026_parts.js"></script>
-<script src="nbc110_2026_parts.js"></script>
+<script src="nbc110_2026-cast_parts.js"></script>
+<script src="nbc110_2026-spoke_parts.js"></script>
 <script src="nbc110_2024_parts.js"></script>
 <script src="nbc110_2021_parts.js"></script>
 <script src="nbc110_2018-2020_parts.js"></script>
@@ -1157,14 +1158,20 @@ if(window.ADV350_PARTS){
         code:'ADV350AS', spec:'ADV350AS', vin:'MLHNF14K*T5400001~' }
   ]});
 }
-if(window.NBC110_2026_PARTS){
+if(window.NBC110_2026_CAST_PARTS || window.NBC110_2026_SPOKE_PARTS){
   /* SUPER CUB 110 (NBC110 · KO) — 2026 · 2024 · 2021 · 2018~2020. 연식마다 부품·색상이 다르다. */
   CATALOG.push({ id:'supercub', name:'SUPER CUB 110', short:'SUPER CUB', code:'NBC110MCF',
     spec:'NBC110MCFM', vin:'MLHJA56K*T5500001~', years:(function(){
       /* 데이터 파일이 없는 연식은 목록에 넣지 않는다(빈 연식으로 열리는 일 방지) */
       var ys = [];
-      if(window.NBC110_2026_PARTS) ys.push({ year:2026, label:'2026년식', data:window.NBC110_2026_PARTS,
-        key:'supercub-2026', code:'NBC110MCF', spec:'NBC110MCFM', vin:'MLHJA56K*T5500001~' });
+      /* 2026년식은 휠 트림이 둘이다 — 캐스트 휠(NBC110MCBT) / 스포크 휠(NBC110MSBT).
+         같은 해라서 year 만으로는 구분되지 않으니 vid(연식 칸 id)로 따로 잡는다. */
+      if(window.NBC110_2026_CAST_PARTS) ys.push({ year:2026, vid:'2026-cast', label:'2026년식 · 캐스트 휠',
+        data:window.NBC110_2026_CAST_PARTS, trim:'캐스트 휠',
+        key:'supercub-2026-cast', code:'NBC110MCBT', spec:'NBC110MCBT', vin:'MLHJA56K*T5500001~' });
+      if(window.NBC110_2026_SPOKE_PARTS) ys.push({ year:2026, vid:'2026-spoke', label:'2026년식 · 스포크 휠',
+        data:window.NBC110_2026_SPOKE_PARTS, trim:'스포크 휠',
+        key:'supercub-2026-spoke', code:'NBC110MSBT', spec:'NBC110MSBT', vin:'MLHJA56K*T5500001~' });
       if(window.NBC110_2024_PARTS) ys.push({ year:2024, label:'2024년식', data:window.NBC110_2024_PARTS,
         key:'supercub-2024', code:'NBC110MCF', spec:'NBC110MCFM', vin:'MLHJA56K*R5300001~' });
       if(window.NBC110_2021_PARTS) ys.push({ year:2021, label:'2021년식', data:window.NBC110_2021_PARTS,
@@ -1182,9 +1189,12 @@ function useData(d){
 }
 function findModel(id){ for(var i=0;i<CATALOG.length;i++){ if(CATALOG[i].id===id) return CATALOG[i] } return null }
 function curModel(){ return findModel(S.model) || CATALOG[0] }
+/* 연식 칸 id — 같은 해라도 트림이 둘이면(2026 캐스트·스포크) vid 로 구분한다 */
+function yid(y){ return (y && y.vid) ? y.vid : y.year }
+function normYid(v){ return (typeof v==='string' && /^\d+$/.test(v)) ? parseInt(v,10) : v }
 function curYear(){
   var m = curModel();
-  for(var i=0;i<m.years.length;i++){ if(m.years[i].year===S.year) return m.years[i] }
+  for(var i=0;i<m.years.length;i++){ if(yid(m.years[i])===S.year) return m.years[i] }
   return m.years[0];
 }
 /* 연식별로 다를 수 있는 사양 코드·차대번호 예시 (없으면 차종 공통값) */
@@ -1206,7 +1216,7 @@ var S = { tab:'ENGINE', block:null, q:'', cart:{}, custom:[], info:{}, koOnly:fa
           model:null, year:null, color:null, more:{} };
 function picked(){ return !!(S.model && S.year!=null && S.color) }
 function nextNeed(){ if(!S.model) return 'model'; if(S.year==null) return 'year'; if(!S.color) return 'color'; return null }
-function yearOf(m, y){ for(var i=0;i<m.years.length;i++){ if(m.years[i].year===y) return m.years[i] } return null }
+function yearOf(m, y){ for(var i=0;i<m.years.length;i++){ if(yid(m.years[i])===y) return m.years[i] } return null }
 var PKEY = 'cart.';          /* 장바구니: cart.<차종id>.<품번> — 차종을 바꿔도 서로 섮이지 않는다 */
 var CKEY = 'custom.';        /* 직접 추가 품목도 차종별로 */
 var LS = window.localStorage, SS = window.sessionStorage;
@@ -1214,6 +1224,23 @@ var LS = window.localStorage, SS = window.sessionStorage;
 /* 예전 버전은 cart.<품번> / custom 한 갯짝만 썠다 → PCX125 것으로 옮긴다 */
 function migrateLegacy(){
   try{
+    /* 2026년식 슈퍼커브가 캐스트/스포크 두 칸으로 나뉘기 전에 담긴 장바구니는
+       그 품번이 실제로 있는 트림 칸으로 옮긴다(양쪽에 다 있으면 캐스트). */
+    var sky = 'cart.supercub-2026.';
+    var pnsOf = function(J){
+      var s = {};
+      if(J && J.blocks) J.blocks.forEach(function(b){ (b.parts||[]).forEach(function(p){ s[p.p]=1 }) });
+      return s;
+    };
+    var scP = pnsOf(window.NBC110_2026_CAST_PARTS), spP = pnsOf(window.NBC110_2026_SPOKE_PARTS);
+    var old = []; for(var i=0;i<LS.length;i++) old.push(LS.key(i));
+    old.forEach(function(k){
+      if(!k || k.indexOf(sky)!==0) return;
+      var pn = k.slice(sky.length), v = LS.getItem(k);
+      var dst = scP[pn] ? 'supercub-2026-cast' : (spP[pn] ? 'supercub-2026-spoke' : null);
+      if(dst && !LS.getItem(PKEY+dst+'.'+pn)) LS.setItem(PKEY+dst+'.'+pn, v);
+      LS.removeItem(k);
+    });
     var nss = [];
     CATALOG.forEach(function(m){ nss.push(m.id); (m.years||[]).forEach(function(y){ if(y.key) nss.push(y.key); }); });
     var keys = []; for(var i=0;i<LS.length;i++) keys.push(LS.key(i));
@@ -1394,7 +1421,7 @@ function openPicker(kind){
     var m2 = curModel();
     title.textContent = '연식 선택';
     html = m2.years.map(function(y){
-      return '<button class="opt'+(y.year===S.year?' on':'')+'" data-pick="year" data-val="'+y.year+'">'+
+      return '<button class="opt'+(yid(y)===S.year?' on':'')+'" data-pick="year" data-val="'+yid(y)+'">'+
         '<span class="t"><b>'+esc(y.label||y.year+'년식')+'</b><i>'+esc((y.data&&y.data.catalog)||'')+'</i></span>'+
         '<span class="ck">✓</span></button>';
     }).join('');
@@ -1464,7 +1491,7 @@ function applyPick(kind, val){
     S.model = val;
     if(was){
       /* 이미 부품을 보던 중: 기존처럼 바로 그 차종으로 전환(첫 연식, 색상은 유지·보정) */
-      S.year = curModel().years[0].year;
+      S.year = yid(curModel().years[0]);
       useData(curYear().data);
       if(S.color!=='all' && !COLBY[S.color]) S.color = 'all';
       closePicker();
@@ -1475,7 +1502,7 @@ function applyPick(kind, val){
     /* 첫 선택: 연식이 1개(FORZA 350 · C125 · DIO 125 · VISION 110)면 자동 선택,
        PCX125처럼 연식이 여러 개면 연식 선택 창을 바로 연다 */
     var m = curModel();
-    S.year = (m.years.length===1) ? m.years[0].year : null;
+    S.year = (m.years.length===1) ? yid(m.years[0]) : null;
     S.color = null;
     useData(curYear().data);
     closePicker(); syncGate(); renderFit(); renderCart();
@@ -1484,7 +1511,7 @@ function applyPick(kind, val){
   }
   if(kind==='year'){
     if(!S.model){ closePicker(); toast('먼저 차종을 선택해 주세요'); return; }
-    var yy = parseInt(val,10);
+    var yy = normYid(val);
     if(!yearOf(curModel(), yy)){ closePicker(); return; }
     if(was){
       if(yy===S.year){ closePicker(); return; }
@@ -1805,7 +1832,7 @@ function orderText(){
   var items = orderItems(), tt = orderTotals(items);
   var lines = [];
   lines.push('[혼다 모터사이클 울산중구점 · 부품 주문요청]');
-  lines.push('차종 : '+m.name+' ('+curCode()+')');
+  lines.push('차종 : '+m.name+(y.trim?' · '+y.trim:'')+' ('+curCode()+')');
   lines.push('연식 : '+(y.label||(y.year+'년식')));
   lines.push('색상 : '+(sc ? sc.ko+' · '+sc.en+' ('+sc.honda+')' : '전체 색상 (미지정)'));
   /* 차대번호는 입력 여부와 상관없이 항상 한 줄 — 비면 '미입력'으로 알린다 */
@@ -1868,7 +1895,7 @@ function orderPayload(){
   var items = orderItems(), tt = orderTotals(items);
   return {
     name:info.name, tel:info.tel, vin:info.vin, memo:info.memo,
-    model:m.name, modelCode:curCode(), year:y.year,
+    model:m.name+(y.trim?' · '+y.trim:''), modelCode:curCode(), year:y.year, trim:(y.trim||''),
     color: sc ? sc.ko+' · '+sc.honda : '전체 색상 (미지정)',
     items: items.map(function(x){ return { pn:x.pn, d:x.d, q:x.q, block:x.block }; }),
     kinds:tt.kinds, pcs:tt.pcs, text:orderText()
