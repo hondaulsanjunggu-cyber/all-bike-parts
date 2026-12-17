@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>뷰포트 검수</title>
+<style>html,body{margin:0;padding:0;background:#fff}iframe{border:0;display:block}</style>
+</head><body>
+<script>
+var P = new URLSearchParams(location.search);
+var w = +(P.get('w')||412), h = +(P.get('h')||900), u = P.get('u')||'./index.html', s = P.get('s')||'first';
+var f = document.createElement('iframe');
+f.width = w; f.height = h; f.src = u + '?v=' + Date.now();
+document.body.appendChild(f);
+f.addEventListener('load', function(){
+  var d = f.contentDocument, win = f.contentWindow;
+  function q(x){ return d.querySelector(x) }
+  function click(x){ var e = q(x); if(e) e.click(); }
+  function wait(ms){ return new Promise(function(r){ setTimeout(r, ms) }) }
+  (async function(){
+    await wait(500);
+    if(s === 'first') return;
+    click('#modelSeg [data-model="benly110"]'); await wait(500);
+    if(s === 'model') return;
+    click('#pkList [data-pick="color"][data-val="' + (s === 'blue' ? 'onyx-blue' : 'ross-white') + '"]');
+    await wait(600);
+    if(s === 'white' || s === 'blue') return;
+    var els = [].slice.call(d.querySelectorAll('#blockList .blk'));
+    var b = els.filter(function(e){ return e.innerText.indexOf('프론트 커버') >= 0 })[0] || els[0];
+    if(b) b.click(); await wait(700);
+    if(s === 'block') return;
+    if(s === 'diagram'){
+      var im = q('#blockView img'); if(im) im.click(); await wait(600);
+      return;
+    }
+    if(s === 'order'){
+      q('#fName').value = '혼다 울산중구점'; q('#fTel').value = '010-4756-2069'; q('#fVin').value = 'LWBJA09K5J1500014';
+      var add = d.querySelector('#blockView .part'); if(add) add.click(); await wait(400);
+      var btn = [].slice.call(d.querySelectorAll('button,a')).filter(function(x){ return x.innerText.replace(/\s/g,'').indexOf('주문요청하기') >= 0 })[0];
+      if(btn) btn.click(); await wait(800);
+      var oc = q('#orderCard'); if(oc) oc.scrollIntoView();
+      await wait(400);
+      return;
+    }
+  })();
+});
+</script>
+</body></html>
