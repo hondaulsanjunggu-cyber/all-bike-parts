@@ -124,10 +124,10 @@ header.bar{
   .fitbar .pickseg .v{flex-direction:row;align-items:center;gap:8px;flex-wrap:nowrap}
   .fitbar .pickseg i{display:none}   /* 차종 버튼이 한 줄을 채워 사양 코드는 머리글에만 (찌그러진 조각 방지) */
   .fitbar .pick{border-top:0}
-  /* 차종이 8개 — 휴대폰에서는 4 + 4 두 줄로 폭을 꽉 채운다(외톨이 버튼 없이) */
+  /* 차종이 9개 — 휴대폰에서는 3×3 세 줄로 폭을 꽉 채운다(외톨이 버튼 없이) */
   .fitbar .pickseg .v{flex:1 1 auto;min-width:0}
-  #modelSeg{display:grid;width:100%;grid-template-columns:repeat(8,minmax(0,1fr));gap:2px}
-  #modelSeg .sg{grid-column:span 2;padding:4px 2px;font-size:10.5px}
+  #modelSeg{display:grid;width:100%;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
+  #modelSeg .sg{grid-column:auto;padding:4px 2px;font-size:10.5px}
 }
 .fitbar .pick{
   display:flex;align-items:flex-start;gap:7px;padding:7px 11px 8px;min-width:0;text-align:left;
@@ -840,15 +840,15 @@ body.detail #main{display:block}
   .ostatus{font-size:11px}
 }
 
-/* 차종 8개(MONKEY 125 추가) — 1024~1439px 좁은 PC 는 한 줄에 안 들어가므로 4+4 두 줄 격자로 꽉 채운다 */
-@media (min-width:1024px) and (max-width:1439px){
+/* 차종 9개(MSX GROM 추가) — 1024~1679px 은 한 줄에 들어가지 않으므로 3×3 격자로 칸을 꽉 채운다 */
+@media (min-width:1024px) and (max-width:1679px){
   .fitbar .pickseg{gap:4px;padding-left:9px;padding-right:9px}
-  #modelSeg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;width:100%;padding:1px}
+  #modelSeg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;width:100%;padding:1px}
   #modelSeg .sg{font-size:9.5px;padding:2px 2px;letter-spacing:-.5px;text-align:center}
 }
-/* 1440~1679px: 한 줄에 8차종이 남김없이 들어가게 글자를 조금 더 줄인다 */
-@media (min-width:1440px) and (max-width:1679px){
-  #modelSeg .sg{font-size:9px;padding:2px 4px;letter-spacing:-.5px}
+/* 1680px 이상: 9차종이 한 줄에 들어가게 글자를 조금 줄인다 */
+@media (min-width:1680px){
+  #modelSeg .sg{font-size:9px;padding:2px 3px;letter-spacing:-.5px}
 }
 /* 1680px 이상: 사양 코드까지 보이게 (8차종이 한 줄에 넉넉히 들어간다) */
 @media (min-width:1680px){
@@ -1117,6 +1117,7 @@ body.detail #main{display:block}
 <script src="nbc110_2019_parts.js"></script>
 <script src="nbc110_2018_parts.js"></script>
 <script src="monkey125_parts.js"></script>
+<script src="msx125_2023_parts.js"></script>
 <script>
 (function(){
 "use strict";
@@ -1232,6 +1233,16 @@ if(window.MONKEY125_PARTS){
         code:'Z125MAN', spec:'Z125MAN', vin:'MLHJB03K*N5000001~' }
   ]});
 }
+if(window.MSX125_2023_PARTS){
+  /* MSX125 GROM (MSX GROM AP · KO·2KO) — 2023년식 한 칸. 국내 정식 3색(애스터로이드 블랙 메탈릭·맷 딤 그레이 메탈릭·
+     스플렌디드 블루)만 담았다. 게이어티 레드(R-310)·수출 전용은 뺐다. 차대번호 MLHJC92K*P5200001~. */
+  CATALOG.push({ id:'msx125', name:'MSX GROM', code:'MSX GROM AP', spec:'MSX GROM AP',
+    vin:'MLHJC92K*P5200001~', years:[
+      { year:2023, label:'2023년식', data:window.MSX125_2023_PARTS, key:'msx125-2023',
+        code:'MSX GROM AP', spec:'MSX GROM AP', vin:'MLHJC92K*P5200001~' }
+  ]});
+}
+
 var COLBY = {};
 function useData(d){
   D = d; B = {}; COLBY = {};
