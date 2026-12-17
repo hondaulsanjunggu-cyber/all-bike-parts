@@ -840,15 +840,12 @@ body.detail #main{display:block}
   .ostatus{font-size:11px}
 }
 
-/* 차종 9개(MSX GROM 추가) — 1024~1679px 은 한 줄에 들어가지 않으므로 3×3 격자로 칸을 꽉 채운다 */
-@media (min-width:1024px) and (max-width:1679px){
+/* 차종 9개(MSX GROM 추가) — PC 에서는 폭과 상관없이 3×3 격자로 칸을 꽉 채운다
+   (한 줄에 9개를 넣으면 버튼이 36px 까지 줄어 글자가 뭉개진다 — 1024px 에서도 한 화면에 들어간다) */
+@media (min-width:1024px){
   .fitbar .pickseg{gap:4px;padding-left:9px;padding-right:9px}
   #modelSeg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;width:100%;padding:1px}
   #modelSeg .sg{font-size:9.5px;padding:2px 2px;letter-spacing:-.5px;text-align:center}
-}
-/* 1680px 이상: 9차종이 한 줄에 들어가게 글자를 조금 줄인다 */
-@media (min-width:1680px){
-  #modelSeg .sg{font-size:9px;padding:2px 3px;letter-spacing:-.5px}
 }
 /* 1680px 이상: 사양 코드까지 보이게 (8차종이 한 줄에 넉넉히 들어간다) */
 @media (min-width:1680px){
