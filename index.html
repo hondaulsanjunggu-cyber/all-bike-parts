@@ -1302,7 +1302,7 @@ function ctrlHtml(pn){
 function renderModelSeg(){
   var el = $('#modelSeg'); if(!el) return;
   el.innerHTML = CATALOG.map(function(m){
-    return '<button type="button" class="sg'+(m.id===S.model?' on':'')+'" data-model="'+esc(m.id)+'">'+esc(m.name)+'</button>';
+    return '<button type="button" class="sg'+(m.id===S.model?' on':'')+'" data-model="'+esc(m.id)+'" title="'+esc(m.name)+'">'+esc(m.short||m.name)+'</button>';
   }).join('');
 }
 function renderFit(){

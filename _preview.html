@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>부품앱 검수 프리뷰</title>
+<style>
+  html,body{margin:0;padding:0;background:#2b2b2b}
+  #wrap{position:absolute;left:0;top:0;transform-origin:0 0}
+  iframe{border:0;display:block;background:#fff}
+  #lbl{position:fixed;right:8px;bottom:6px;color:#bbb;font:11px/1.4 system-ui,sans-serif}
+</style></head>
+<body>
+<div id="wrap"><iframe id="f" src="index.html"></iframe></div>
+<div id="lbl"></div>
+<script>
+  var q = new URLSearchParams(location.search);
+  var w = +(q.get('w') || 412), h = +(q.get('h') || 900);
+  var f = document.getElementById('f');
+  f.width = w; f.height = h;
+  document.getElementById('lbl').textContent = w + '×' + h + ' 뷰포트';
+  // 브라우저 창보다 크면 비율만 줄여 화면에 담는다(레이아웃은 w×h 그대로)
+  var s = Math.min(1, (window.innerWidth - 4) / w, (window.innerHeight - 4) / h);
+  document.getElementById('wrap').style.transform = 'scale(' + s + ')';
+  document.title = 'preview ' + w + 'x' + h + ' scale ' + s.toFixed(3);
+</script>
+</body></html>
