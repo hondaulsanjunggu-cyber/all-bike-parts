@@ -124,11 +124,11 @@ header.bar{
   .fitbar .pickseg .v{flex-direction:row;align-items:center;gap:8px;flex-wrap:nowrap}
   .fitbar .pickseg i{display:none}   /* 차종 버튼이 한 줄을 채워 사양 코드는 머리글에만 (찌그러진 조각 방지) */
   .fitbar .pick{border-top:0}
-  /* 차종이 9개 — 휴대폰에서는 3×3 세 줄로 폭을 꽉 채운다(외톨이 버튼 없이) */
+  /* 차종이 11개 — 휴대폰에서는 4 + 4 + 3 세 줄로 폭을 꽉 채운다(외톨이 버튼 없이) */
   .fitbar .pickseg .v{flex:1 1 auto;min-width:0}
-  /* 차종이 10개 — 휴대폰에서는 5 + 5 두 줄로 폭을 꽉 채운다(외톨이 버튼 없이) */
-  #modelSeg{display:grid;width:100%;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
-  #modelSeg .sg{grid-column:auto;padding:4px 1px;font-size:9.5px;letter-spacing:-.4px}
+  #modelSeg{display:grid;width:100%;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
+  #modelSeg .sg{grid-column:auto;padding:4px 2px;font-size:9.5px;letter-spacing:-.4px}
+  #modelSeg .sg:last-child{grid-column:span 2}   /* 4+4+3 에서 마지막 빈 칸을 마지막 차종이 채운다 */
 }
 .fitbar .pick{
   display:flex;align-items:flex-start;gap:7px;padding:7px 11px 8px;min-width:0;text-align:left;
@@ -841,13 +841,14 @@ body.detail #main{display:block}
   .ostatus{font-size:11px}
 }
 
-/* 차종 10개(CT125 추가) — 1024~1679px 은 한 줄에 들어가지 않으므로 5×2 격자로 칸을 꽉 채운다 */
+/* 차종 11개(CB300R 추가) — 1024~1679px 은 한 줄에 들어가지 않으므로 6 + 5 두 줄 격자로 칸을 꽉 채운다 */
 @media (min-width:1024px) and (max-width:1679px){
   .fitbar .pickseg{gap:4px;padding-left:9px;padding-right:9px}
-  #modelSeg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;width:100%;padding:1px}
+  #modelSeg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px;width:100%;padding:1px}
   #modelSeg .sg{font-size:9.5px;padding:2px 1px;letter-spacing:-.5px;text-align:center}
+  #modelSeg .sg:last-child{grid-column:span 2}   /* 6+5 에서 마지막 빈 칸을 CB300R 이 채운다 */
 }
-/* 1680px 이상: 10차종이 한 줄에 들어가게 글자를 조금 줄인다 */
+/* 1680px 이상: 11차종이 한 줄에 들어가게 글자를 조금 줄인다 */
 @media (min-width:1680px){
   #modelSeg{display:flex;flex-wrap:nowrap;gap:1px;width:100%;padding:1px}
   #modelSeg .sg{flex:1 1 0;min-width:0;font-size:9px;padding:2px 3px;letter-spacing:-.5px;text-align:center}
@@ -1120,6 +1121,7 @@ body.detail #main{display:block}
 <script src="monkey125_parts.js"></script>
 <script src="msx125_2023_parts.js"></script>
 <script src="ct125_2023_parts.js"></script>
+<script src="cb300r_2018_parts.js"></script>
 <script>
 (function(){
 "use strict";
@@ -1264,6 +1266,17 @@ if(window.CT125_2023_PARTS){
     vin:'MLHJA65K*P5000001~', years:[
       { year:2023, label:'2023년식', data:window.CT125_2023_PARTS, key:'ct125-2023',
         code:'CT125AP', spec:'CT125AP', vin:'MLHJA65K*P5000001~' }
+  ]});
+}
+
+if(window.CB300R_2018_PARTS){
+  /* CB300R — 2018년식 CBF300NAJ (13K0AJ01 · KO). 국내 출시 3색(캔디 크로모스피어 레드 R-381C ·
+     맷 액시스 그레이 메탈릭 NH-303M · 맷 크립톤 실버 메탈릭 NH-A40M)만 담았다. 블랙(NH-1)과
+     수출 전용(TU·ED·U)은 뺐다. 차대번호 MLHNC55K*J5000001~. */
+  CATALOG.push({ id:'cb300r', name:'CB300R', code:'CBF300NAJ', spec:'CBF300NAJ',
+    vin:'MLHNC55K*J5000001~', years:[
+      { year:2018, label:'2018년식', data:window.CB300R_2018_PARTS, key:'cb300r-2018',
+        code:'CBF300NAJ', spec:'CBF300NAJ', vin:'MLHNC55K*J5000001~' }
   ]});
 }
 
