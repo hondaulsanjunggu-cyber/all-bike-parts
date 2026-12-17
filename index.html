@@ -126,8 +126,9 @@ header.bar{
   .fitbar .pick{border-top:0}
   /* 차종이 9개 — 휴대폰에서는 3×3 세 줄로 폭을 꽉 채운다(외톨이 버튼 없이) */
   .fitbar .pickseg .v{flex:1 1 auto;min-width:0}
-  #modelSeg{display:grid;width:100%;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
-  #modelSeg .sg{grid-column:auto;padding:4px 2px;font-size:10.5px}
+  /* 차종이 10개 — 휴대폰에서는 5 + 5 두 줄로 폭을 꽉 채운다(외톨이 버튼 없이) */
+  #modelSeg{display:grid;width:100%;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
+  #modelSeg .sg{grid-column:auto;padding:4px 1px;font-size:9.5px;letter-spacing:-.4px}
 }
 .fitbar .pick{
   display:flex;align-items:flex-start;gap:7px;padding:7px 11px 8px;min-width:0;text-align:left;
@@ -840,16 +841,16 @@ body.detail #main{display:block}
   .ostatus{font-size:11px}
 }
 
-/* 차종 9개(MSX GROM 추가) — PC 에서는 폭과 상관없이 3×3 격자로 칸을 꽉 채운다
-   (한 줄에 9개를 넣으면 버튼이 36px 까지 줄어 글자가 뭉개진다 — 1024px 에서도 한 화면에 들어간다) */
-@media (min-width:1024px){
+/* 차종 10개(CT125 추가) — 1024~1679px 은 한 줄에 들어가지 않으므로 5×2 격자로 칸을 꽉 채운다 */
+@media (min-width:1024px) and (max-width:1679px){
   .fitbar .pickseg{gap:4px;padding-left:9px;padding-right:9px}
-  #modelSeg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;width:100%;padding:1px}
-  #modelSeg .sg{font-size:9.5px;padding:2px 2px;letter-spacing:-.5px;text-align:center}
+  #modelSeg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;width:100%;padding:1px}
+  #modelSeg .sg{font-size:9.5px;padding:2px 1px;letter-spacing:-.5px;text-align:center}
 }
-/* 1680px 이상: 사양 코드까지 보이게 (8차종이 한 줄에 넉넉히 들어간다) */
+/* 1680px 이상: 10차종이 한 줄에 들어가게 글자를 조금 줄인다 */
 @media (min-width:1680px){
-  .fitbar .pickseg i{display:inline}
+  #modelSeg{display:flex;flex-wrap:nowrap;gap:1px;width:100%;padding:1px}
+  #modelSeg .sg{flex:1 1 0;min-width:0;font-size:9px;padding:2px 3px;letter-spacing:-.5px;text-align:center}
 }
 /* 차종 5개(VISION 110 추가) — 좁은 PC·태블릿 폭에서도 차종 버튼이 잘리지 않게 글자를 줄이고, 모자라면 줄바꿈 */
 @media (min-width:900px) and (max-width:1439px){
@@ -1117,6 +1118,7 @@ body.detail #main{display:block}
 <script src="nbc110_2018_parts.js"></script>
 <script src="monkey125_parts.js"></script>
 <script src="msx125_2023_parts.js"></script>
+<script src="ct125_2023_parts.js"></script>
 <script>
 (function(){
 "use strict";
@@ -1247,6 +1249,17 @@ if(window.MSX125_2023_PARTS){
     vin:'MLHJC92K*P5200001~', years:[
       { year:2023, label:'2023년식', data:window.MSX125_2023_PARTS, key:'msx125-2023',
         code:'MSX GROM AP', spec:'MSX GROM AP', vin:'MLHJC92K*P5200001~' }
+  ]});
+}
+
+if(window.CT125_2023_PARTS){
+  /* CT125 (헌터 커브) — 2023년식 CT125AP. 국내 출시 2색(글로잉 레드 R-354 · 펄 오가닉 그린 GY-157P)만.
+     같은 카탈로그에 인도네시아(IN) 사양이 함께 실려 있어 그 전용 부품은 뺐고,
+     터메릭 옐로(YR-344)는 국내 미출시색이라 색상·부품 모두 뺐다. 차대번호 MLHJA65K*P5000001~. */
+  CATALOG.push({ id:'ct125', name:'CT125', code:'CT125AP', spec:'CT125AP',
+    vin:'MLHJA65K*P5000001~', years:[
+      { year:2023, label:'2023년식', data:window.CT125_2023_PARTS, key:'ct125-2023',
+        code:'CT125AP', spec:'CT125AP', vin:'MLHJA65K*P5000001~' }
   ]});
 }
 
