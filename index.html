@@ -840,11 +840,11 @@ body.detail #main{display:block}
   .ostatus{font-size:11px}
 }
 
-/* 차종 8개(MONKEY 125 추가) — 1024~1439px 좁은 PC 에서도 한 줄에 들어가게 글자·여백을 줄인다 */
+/* 차종 8개(MONKEY 125 추가) — 1024~1439px 좁은 PC 는 한 줄에 안 들어가므로 4+4 두 줄 격자로 꽉 채운다 */
 @media (min-width:1024px) and (max-width:1439px){
   .fitbar .pickseg{gap:4px;padding-left:9px;padding-right:9px}
-  #modelSeg{gap:1px;padding:1px}
-  #modelSeg .sg{font-size:9.5px;padding:2px 3px;letter-spacing:-.5px}
+  #modelSeg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;width:100%;padding:1px}
+  #modelSeg .sg{font-size:9.5px;padding:2px 2px;letter-spacing:-.5px;text-align:center}
 }
 /* 1680px 이상: 사양 코드까지 보이게 (8차종이 한 줄에 넉넉히 들어간다) */
 @media (min-width:1680px){
