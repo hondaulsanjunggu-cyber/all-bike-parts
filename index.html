@@ -1099,6 +1099,7 @@ body.detail #main{display:block}
 <script src="pcx2023_parts.js"></script>
 <script src="pcx2024_parts.js"></script>
 <script src="forza_parts.js"></script>
+<script src="forza350_2022_parts.js"></script>
 <script src="c125_parts.js"></script>
 <script src="dio125_parts.js"></script>
 <script src="vision110_parts.js"></script>
@@ -1140,11 +1141,17 @@ var CATALOG = [
         code:'WW125P/AP', spec:'WW125P/AP', vin:'RLHJK05K*PY100001~' }
   ]}
 ];
-if(window.FORZA_PARTS){
+if(window.FORZA_PARTS || window.FORZA_2022_PARTS){
+  /* FORZA 350 — 2025년식(NSS350AS · 13K1BP02 · 국내 4색) · 2022년식(NSS350AN · 13K1BM02 · 국내 3색).
+     연식마다 부품·색상이 달라 연식 선택 창으로 고른다. 2022년식은 장바구니 칸을 따로 쓴다. */
   CATALOG.push({ id:'forza350', name:'FORZA 350', code:'NSS350/A', spec:'NSS350AS',
-    vin:'MLHNF09K*P5200001~', years:[
-      { year:2025, label:'2025년식', data:window.FORZA_PARTS }
-  ]});
+    vin:'MLHNF09K*P5200001~', years:(function(){
+      var ys = [];
+      if(window.FORZA_PARTS) ys.push({ year:2025, label:'2025년식', data:window.FORZA_PARTS });
+      if(window.FORZA_2022_PARTS) ys.push({ year:2022, label:'2022년식', data:window.FORZA_2022_PARTS,
+        key:'forza350-2022', code:'NSS350AN', spec:'NSS350AN', vin:'MLHNF09K*N5100001~' });
+      return ys;
+    })()});
 }
 if(window.C125_PARTS){
   CATALOG.push({ id:'c125', name:'C125', code:'C125AL', spec:'C125AL',
