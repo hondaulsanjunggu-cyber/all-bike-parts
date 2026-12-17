@@ -841,8 +841,15 @@ body.detail #main{display:block}
   .ostatus{font-size:11px}
 }
 
-/* 차종 11개(CB300R 추가) — 1024~1679px 은 한 줄에 들어가지 않으므로 6 + 5 두 줄 격자로 칸을 꽉 채운다 */
-@media (min-width:1024px) and (max-width:1679px){
+/* 차종 11개(CB300R 추가) — 1024~1239px 은 차종 칸이 좁아(약 320px) 4 + 4 + 3 세 줄로,
+   1240~1679px 은 6 + 5 두 줄로 칸을 꽉 채운다(MONKEY 125 같은 이름이 잘리지 않게) */
+@media (min-width:1024px) and (max-width:1239px){
+  .fitbar .pickseg{gap:4px;padding-left:9px;padding-right:9px}
+  #modelSeg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;width:100%;padding:1px}
+  #modelSeg .sg{font-size:9.5px;padding:2px 1px;letter-spacing:-.5px;text-align:center}
+  #modelSeg .sg:last-child{grid-column:span 2}   /* 4+4+3 에서 마지막 빈 칸을 CB300R 이 채운다 */
+}
+@media (min-width:1240px) and (max-width:1679px){
   .fitbar .pickseg{gap:4px;padding-left:9px;padding-right:9px}
   #modelSeg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px;width:100%;padding:1px}
   #modelSeg .sg{font-size:9.5px;padding:2px 1px;letter-spacing:-.5px;text-align:center}
