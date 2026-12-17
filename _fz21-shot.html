@@ -22,9 +22,12 @@ f.addEventListener('load', function(){
     if(s === 'colors') return;                      // 2021년식 색상 4색 창
     click('#pkList [data-pick="color"][data-val="' + (P.get('c')||'indy-gray') + '"]'); await wait(800);
     if(s === 'list') return;
+    var t = P.get('t');
+    if(t){ click(t === 'frame' ? '#tabF' : '#tabE'); await wait(600); }
+    var want = P.get('b') || '바디 커버';
     var els = [].slice.call(d.querySelectorAll('#blockList .blk'));
-    var b = els.filter(function(e){ return e.innerText.indexOf('바디 커버') >= 0 })[0] || els[0];
-    if(b) b.click(); await wait(700);
+    var b = els.filter(function(e){ return e.innerText.indexOf(want) >= 0 })[0] || els[0];
+    if(b) b.click(); await wait(800);
     if(s === 'block') return;
     if(s === 'diagram'){
       var im = q('#blockView img'); if(im) im.click(); await wait(700);
