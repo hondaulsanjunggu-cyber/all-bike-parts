@@ -1084,6 +1084,7 @@ body.detail #main{display:block}
 <script src="vision110_parts.js"></script>
 <script src="adv350_parts.js"></script>
 <script src="adv350_2026_parts.js"></script>
+<script src="adv350_2022_parts.js"></script>
 <script>
 (function(){
 "use strict";
@@ -1135,12 +1136,15 @@ if(window.VISION_PARTS){
 }
 if(window.ADV350_PARTS){
   /* ADV350: 2026년식 ADV350AT-KO(베이스 ADV350AS-KO + NEWS 003 변경분) · 2025년식 ADV350AS-KO (도면 공유) */
-  CATALOG.push({ id:'adv350', name:'ADV350', code:'ADV350AS/AT', spec:'ADV350AS',
+  CATALOG.push({ id:'adv350', name:'ADV350', code:'ADV350AN/AS/AT', spec:'ADV350AS',
     vin:'MLHNF14K*T5400001~', years:[
       { year:2026, label:'2026년식', data:window.ADV350_2026_PARTS, key:'adv350-2026',
         code:'ADV350AT', spec:'ADV350AT', vin:'MLHNF14K*T5400001~' },
       { year:2025, label:'2025년식', data:window.ADV350_PARTS,
-        code:'ADV350AS', spec:'ADV350AS', vin:'MLHNF14K*T5400001~' }
+        code:'ADV350AS', spec:'ADV350AS', vin:'MLHNF14K*T5400001~' },
+      /* 2022년식 ADV350AN — 17K2LNI1(2021.12.01)에는 국내(KO) 코드가 없어 ED(유럽 직접판매) 사양 + 공용 부품으로 만든 목록 */
+      { year:2022, label:'2022년식', data:window.ADV350_2022_PARTS, key:'adv350-2022',
+        code:'ADV350AN', spec:'ADV350AN', vin:'ZDCNF13A*NF000001~' }
   ]});
 }
 var COLBY = {};
@@ -1162,6 +1166,10 @@ function curSpec(){ var y = curYear(); return y.spec || curModel().spec }
 function curVin(){ var y = curYear(); return y.vin || curModel().vin }
 /* 장바구니 저장 칸: 연식에 key 가 있으면 그 칸(예: pcx125-2023), 없으면 차종id(pcx125) 그대로 */
 function curKey(){ var y = curYear(); return y.key || S.model }
+/* 사양(지역) 표기 — 국내 카탈로그는 KO, ADV350 2022년식처럼 KO 코드가 없는 카탈로그는 페이로드가 알려 준다 */
+function areaCode(){ return D.areaCode || 'KO' }
+function areaLabel(){ return D.areaLabel || '국내' }
+function specLabel(){ return D.specLabel || '국내 사양' }
 useData(D);
 
 /* ---------------- state ----------------
@@ -1247,7 +1255,7 @@ function pnHtml(p){
   }
   return esc(pn);
 }
-function koNotApplicable(p){ return !!p.c && p.c.split(',').indexOf('KO')<0 }
+function koNotApplicable(p){ return !!p.c && p.c.split(',').indexOf(areaCode())<0 }
 function qtyText(p){
   if(p.q[0]!=='-' && p.q[0]!=='') return p.q[0];
   var AL = D.altLabels || ['AS','SS'];
@@ -1370,10 +1378,10 @@ function openPicker(kind){
     title.textContent = '색상 선택';
     /* 국내 정식 판매 색상만 올린다. 수출 사양 색상(dom:0)은 목록에서 뺀다. */
     var cols = (D.colors||[]).filter(function(c){ return c.dom!==0 });
-    html = colorOpt('all','전체 색상','국내 색상 부품을 함께 보기',1);
-    if(cols.length) html += '<div class="grp">국내 정식 색상 · KO</div>'+
+    html = colorOpt('all','전체 색상',areaLabel()+' 색상 부품을 함께 보기',1);
+    if(cols.length) html += '<div class="grp">'+areaLabel()+' 정식 색상 · '+areaCode()+'</div>'+
       cols.map(function(c){ return colorOpt(c.k,c.ko,c.en+' · '+c.honda) }).join('');
-    hint.textContent = '국내 정식 색상 '+cols.length+'색입니다. 색상을 고르면 카울·커버처럼 색상별로 나뉘는 부품은 그 색상 품번만 보이고, 엔진·볼트 같은 공용 부품은 그대로 보입니다.';
+    hint.textContent = areaLabel()+' 정식 색상 '+cols.length+'색입니다. 색상을 고르면 카울·커버처럼 색상별로 나뉘는 부품은 그 색상 품번만 보이고, 엔진·볼트 같은 공용 부품은 그대로 보입니다.';
   }
   list.innerHTML = html;
   $('#pk').classList.add('on'); $('#pkveil').classList.add('on');
@@ -1573,7 +1581,7 @@ function refreshPlist(){
 function syncKoToggle(){
   var el = $('#koToggle'); if(!el) return;
   el.classList.toggle('on', S.koOnly);
-  el.textContent = S.koOnly ? '국내 사양만 보는 중' : '전체 사양 보기';
+  el.textContent = S.koOnly ? ((D.koLabel||'국내 사양')+'만 보는 중') : '전체 사양 보기';
 }
 function colorChipHtml(){
   var c = S.color!=='all' ? (COLBY[S.color]||null) : null;
@@ -1606,9 +1614,9 @@ function openBlock(id, focusPn){
     '<div class="dia" id="dia"><img src="'+b.img+'" alt="'+esc(b.id+' '+b.t)+' 도면" loading="eager" style="object-position:50% '+diaPos(b)+'%">'+
       '<span class="tag">'+b.id+' · '+esc(b.t)+'</span><span class="zoomhint">탭하면 확대</span></div>'+
     '<div class="plist" id="plist">'+plistHtml(b)+'</div>'+
-    '<div class="pfoot">부품명 밑 <b>1대분 5</b> 는 파츠리스트상 1대당 장착 수량(국내 사양 '+esc(curSpec()||'KO')+' 기준)입니다. 다른 사양만의 수량은 사양 이름과 함께 적힙니다.<br>'+
+    '<div class="pfoot">부품명 밑 <b>1대분 5</b> 는 파츠리스트상 1대당 장착 수량('+esc(specLabel())+' '+esc(curSpec()||areaCode())+' 기준)입니다. 다른 사양만의 수량은 사양 이름과 함께 적힙니다.<br>'+
       '오른쪽 <b>+</b> 를 누르면 1개부터 담기고, 담은 뒤에는 <b>− n +</b> 로 주문 수량을 바로 조절할 수 있습니다.<br>'+
-      '도면과 품번은 Honda '+esc(curCode())+' '+curYear().year+' 파츠리스트('+esc(D.catalog)+') 국내 정식 사양에서 추출했습니다. 실제 형상·재고는 다를 수 있습니다.</div>';
+      '도면과 품번은 Honda '+esc(curCode())+' '+curYear().year+' 파츠리스트('+esc(D.catalog)+') '+esc(D.srcLabel||'국내 정식 사양')+'에서 추출했습니다. 실제 형상·재고는 다를 수 있습니다.</div>';
   var bv = $('#blockView'); bv.innerHTML = html; bv.hidden = false;
   $('#emptyState').hidden = true;
   renderBlocks();
@@ -2396,7 +2404,7 @@ function renderFoot(){
     '<div class="stat"><b>'+D.counts.blocks+'</b><span>부품 블록</span></div>'+
     '<div class="stat"><b>'+D.counts.parts+'</b><span>부품 항목</span></div>'+
     '<div class="stat"><b>'+D.colors.length+'</b><span>차체 색상</span></div>';
-  $('#navFoot').innerHTML = 'Honda '+esc(m.name)+' '+esc(curCode())+' '+y.year+' 파츠리스트 ('+esc(D.catalog)+')<br>ENGINE '+D.counts.engine+'블록 · FRAME '+D.counts.frame+'블록 · 총 '+D.counts.parts+'개 항목<br><br>국내 사양 '+esc(curSpec()||'KO')+' (사양코드 KO) · 차대번호 '+esc(curVin()||'')+'<br>부품 문의 052-248-8011 (내선 1번 영업팀)';
+  $('#navFoot').innerHTML = 'Honda '+esc(m.name)+' '+esc(curCode())+' '+y.year+' 파츠리스트 ('+esc(D.catalog)+')<br>ENGINE '+D.counts.engine+'블록 · FRAME '+D.counts.frame+'블록 · 총 '+D.counts.parts+'개 항목<br><br>'+esc(specLabel())+' '+esc(curSpec()||areaCode())+' (사양코드 '+esc(areaCode())+') · 차대번호 '+esc(curVin()||'')+'<br>부품 문의 052-248-8011 (내선 1번 영업팀)';
 }
 
 function init(){
