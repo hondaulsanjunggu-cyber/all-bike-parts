@@ -386,6 +386,7 @@ body.detail #main{display:block}
   background:var(--panel-2);border:1px solid var(--line);color:var(--muted);
 }
 .part .bg.warn{color:var(--red-dk);border-color:rgba(225,6,0,.28);background:var(--red-soft)}
+.part .bg.sn{color:var(--ink-2);border-color:var(--line-2);font-family:var(--f-mono);letter-spacing:-.2px}
 /* 파츠리스트 기준 수량 (참고용) */
 .plq{
   font-family:var(--f-mono);font-size:10px;letter-spacing:-.2px;color:var(--muted);
@@ -1074,6 +1075,7 @@ body.detail #main{display:block}
 </div>
 
 <script src="parts.js"></script>
+<script src="pcx2026_parts.js"></script>
 <script src="pcx2023_parts.js"></script>
 <script src="pcx2024_parts.js"></script>
 <script src="forza_parts.js"></script>
@@ -1097,7 +1099,10 @@ var B = {};
    spec·vin 은 사이트 아래 안내에 쓰는 국내 사양 코드와 차대번호 앞자리.       */
 var CATALOG = [
   { id:'pcx125', name:'PCX125', code:'WW125/A/S', spec:'WW125S', vin:'RLHJK05K*SY300001~', years:[
-      { year:2025, label:'2025~2026년식', data:D },
+      { year:2026, label:'2026년식', data:window.PCX2026_PARTS, key:'pcx125-2026',
+        code:'WW125AT', spec:'WW125AT', vin:'RLHJK05K*TY400001~' },
+      { year:2025, label:'2025년식', data:D,
+        code:'WW125AS', spec:'WW125AS', vin:'RLHJK05K*SY300001~' },
       { year:2024, label:'2024년식', data:window.PCX2024_PARTS, key:'pcx125-2024',
         code:'WW125R/AR', spec:'WW125R/AR', vin:'RLHJK05K' },
       { year:2023, label:'2023년식', data:window.PCX2023_PARTS, key:'pcx125-2023',
@@ -1521,6 +1526,7 @@ function partRow(p, dim){
   var badges = '';
   if(koNotApplicable(p)) badges += '<span class="bg warn">국내(KO) 미적용</span>';
   if(p.a) badges += '<span class="bg">사양별 품번</span>';
+  if(p.s) badges += '<span class="bg sn">차대 '+esc(p.s)+'</span>';
   var chip = '';
   if(p.ck && (S.color==='all' || dim))
     chip = colorChipFor(p);
