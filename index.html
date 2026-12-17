@@ -926,6 +926,36 @@ body.detail #main{display:block}
   #modelSeg .sg:last-child{grid-column:auto}
 }
 </style>
+<style>
+/* 차종 14개(ST125 (Dax125) 추가) — 13차종용 격자 규칙을 덮어쓴다.
+   14 = 5+5+4 / 7+7 이라 모바일·좁은 PC는 5칸(마지막 차종이 남는 한 칸을 메움), 561~1023·1240~1679 는 7칸(두 줄 꽉 참). */
+@media (max-width:560px){
+  #modelSeg{display:grid;width:100%;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
+  #modelSeg .sg{grid-column:auto;padding:4px 1px;font-size:9px;letter-spacing:-.5px}
+  #modelSeg .sg:last-child{grid-column:span 2}
+}
+@media (min-width:561px) and (max-width:1023px){
+  #modelSeg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;width:100%}
+  #modelSeg .sg{font-size:9px;padding:3px 1px;letter-spacing:-.4px;text-align:center}
+  #modelSeg .sg:last-child{grid-column:auto}
+}
+@media (min-width:1024px) and (max-width:1239px){
+  #modelSeg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;width:100%;padding:1px}
+  #modelSeg .sg{font-size:9px;padding:2px 1px;letter-spacing:-.5px;text-align:center}
+  #modelSeg .sg:last-child{grid-column:span 2}
+}
+@media (min-width:1240px) and (max-width:1679px){
+  #modelSeg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;width:100%;padding:1px}
+  #modelSeg .sg{font-size:9px;padding:2px 1px;letter-spacing:-.5px;text-align:center}
+  #modelSeg .sg:last-child{grid-column:auto}
+}
+@media (min-width:1680px){
+  #modelSeg{display:flex;flex-wrap:nowrap;gap:1px;width:100%;padding:1px}
+  /* 14차종이 한 줄 — 'ST125 DAX' · 'MONKEY 125' 까지 잘리지 않게 */
+  #modelSeg .sg{flex:1 1 0;min-width:0;font-size:7.2px;padding:2px 0;letter-spacing:-.9px;text-align:center}
+  #modelSeg .sg:last-child{grid-column:auto}
+}
+</style>
 </head>
 <body class="unselected">
 <div class="top">
@@ -1192,6 +1222,8 @@ body.detail #main{display:block}
 <script src="cb300r_2018_parts.js"></script>
 <script src="benly110_parts.js"></script>
 <script src="forza300_2018_parts.js"></script>
+<script src="st125_2026_parts.js"></script>
+<script src="st125_2025_parts.js"></script>
 <script>
 (function(){
 "use strict";
@@ -1372,6 +1404,23 @@ if(window.FORZA300_2018_PARTS){
         code:'NSS300AJ', spec:'NSS300AJ', vin:'MLHNF07K*J5000001~' }
   ]});
 }
+if(window.ST125_2026_PARTS || window.ST125_2025_PARTS){
+  /* ST125 (Dax125) — 2026년식 ST125AT-KO · 2025년식 ST125AS-KO. 13K2WP04(2025.12.01 E) 한 카탈로그에
+     두 연식이 들어 있다(2025년식 = 수량 S 칸 · 2026년식 = 수량 T 칸).
+     2026년식 국내 3색(화이트 NH-B61P · 블랙 NH-B98P · 오렌지 YR-249C),
+     2025년식 국내 3색(블루 B-231P · 펄 그레이 NH-B95P · 펄 블랙 NH-B98P). 연식마다 부품·색상이 달라
+     연식 선택 창으로 고른다. 차대번호 2026 ST125AT = MLHJB06K*T5100001~ · 2025 ST125AS = MLHJB06K*S5000001~. */
+  CATALOG.push({ id:'st125', name:'ST125 (Dax125)', short:'ST125 DAX', code:'ST125AS/T', spec:'ST125AT',
+    vin:'MLHJB06K*T5100001~', years:(function(){
+      var ys = [];
+      if(window.ST125_2026_PARTS) ys.push({ year:2026, label:'2026년식', data:window.ST125_2026_PARTS,
+        key:'st125-2026', code:'ST125AT', spec:'ST125AT', vin:'MLHJB06K*T5100001~' });
+      if(window.ST125_2025_PARTS) ys.push({ year:2025, label:'2025년식', data:window.ST125_2025_PARTS,
+        key:'st125-2025', code:'ST125AS', spec:'ST125AS', vin:'MLHJB06K*S5000001~' });
+      return ys;
+    })()});
+}
+
 var COLBY = {};
 function useData(d){
   D = d; B = {}; COLBY = {};
