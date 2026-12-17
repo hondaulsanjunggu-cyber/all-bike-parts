@@ -1049,6 +1049,30 @@ body.detail #main{display:block}
   #modelSeg .sg{flex:1 1 calc(11.111% - 1px);min-width:0;font-size:7.6px;padding:2px 0;letter-spacing:-.7px;text-align:center}
 }
 </style>
+<style>
+/* 차종 19개(CB125R 추가) — 앞선 11~18차종 격자 규칙을 덮는다.
+   19 = 5+5+5+4 · 7+7+5 · 10+9 로 나눠 어느 폭에서도 마지막 줄이 폭을 채운다(외톨이 버튼 없음). */
+@media (max-width:560px){
+  #modelSeg{display:flex;flex-wrap:wrap;gap:2px;width:100%}
+  #modelSeg .sg{flex:1 1 calc(20% - 2px);min-width:0;padding:4px 1px;font-size:9px;letter-spacing:-.5px;text-align:center}
+}
+@media (min-width:561px) and (max-width:1023px){
+  #modelSeg{display:flex;flex-wrap:wrap;gap:1px;width:100%}
+  #modelSeg .sg{flex:1 1 calc(14.2857% - 1px);min-width:0;padding:3px 1px;font-size:9px;letter-spacing:-.5px;text-align:center}
+}
+@media (min-width:1024px) and (max-width:1239px){
+  #modelSeg{display:flex;flex-wrap:wrap;gap:1px;width:100%;padding:1px}
+  #modelSeg .sg{flex:1 1 calc(20% - 1px);min-width:0;padding:2px 1px;font-size:8.8px;letter-spacing:-.6px;text-align:center}
+}
+@media (min-width:1240px) and (max-width:1679px){
+  #modelSeg{display:flex;flex-wrap:wrap;gap:1px;width:100%;padding:1px}
+  #modelSeg .sg{flex:1 1 calc(14.2857% - 1px);min-width:0;padding:2px 1px;font-size:9px;letter-spacing:-.5px;text-align:center}
+}
+@media (min-width:1680px){
+  #modelSeg{display:flex;flex-wrap:wrap;gap:1px;width:100%;padding:1px}
+  #modelSeg .sg{flex:1 1 calc(10% - 1px);min-width:0;font-size:7.4px;padding:2px 0;letter-spacing:-.7px;text-align:center}
+}
+</style>
 </head>
 <body class="unselected">
 <div class="top">
@@ -1314,6 +1338,7 @@ body.detail #main{display:block}
 <script src="msx125_2023_parts.js"></script>
 <script src="ct125_2023_parts.js"></script>
 <script src="cb300r_2018_parts.js"></script>
+<script src="cb125r_2018_parts.js"></script>
 <script src="benly110_parts.js"></script>
 <script src="forza300_2018_parts.js"></script>
 <script src="st125_2026_parts.js"></script>
@@ -1479,6 +1504,18 @@ if(window.CB300R_2018_PARTS){
     vin:'MLHNC55K*J5000001~', years:[
       { year:2018, label:'2018년식', data:window.CB300R_2018_PARTS, key:'cb300r-2018',
         code:'CBF300NAJ', spec:'CBF300NAJ', vin:'MLHNC55K*J5000001~' }
+  ]});
+}
+
+if(window.CB125R_2018_PARTS){
+  /* CB125R — 2018년식 CBF125NAJ (13K98J01 · KO). 국내 정식 4색(블랙 NH-1 · 맷 액시스 그레이 메탈릭
+     NH-303M · 펄 메탈로이드 화이트 NH-A96P · 캔디 크로모스피어 레드 R-381C). 같은 카탈로그에 수출(ED)
+     사양이 함께 실려 있어 ED 전용 부품은 뺐고, PARTS CATALOGUE NEWS 001(F-32 8번 품번 변경)을 반영했다.
+     차대번호 MLHJC79K*J5000001~. */
+  CATALOG.push({ id:'cb125r', name:'CB125R', code:'CBF125NAJ', spec:'CBF125NAJ',
+    vin:'MLHJC79K*J5000001~', years:[
+      { year:2018, label:'2018년식', data:window.CB125R_2018_PARTS, key:'cb125r-2018',
+        code:'CBF125NAJ', spec:'CBF125NAJ', vin:'MLHJC79K*J5000001~' }
   ]});
 }
 
