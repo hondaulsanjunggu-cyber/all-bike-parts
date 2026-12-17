@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VISION 110 2021년식 검수 프리뷰</title>
+<style>
+  html,body{margin:0;padding:0;background:#e9eaec}
+  iframe{border:0;display:block;background:#fff;margin:0}
+</style>
+</head>
+<body>
+<iframe id="f" src="./index.html?vp=1" width="412" height="900" title="검수"></iframe>
+<script>
+(function(){
+  var q = new URLSearchParams(location.search);
+  var w = parseInt(q.get('w')||'412',10), h = parseInt(q.get('h')||'900',10);
+  var f = document.getElementById('f');
+  f.style.width = w+'px'; f.style.height = h+'px';
+  f.setAttribute('width', w); f.setAttribute('height', h);
+})();
+</script>
+</body>
+</html>
