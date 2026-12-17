@@ -124,11 +124,10 @@ header.bar{
   .fitbar .pickseg .v{flex-direction:row;align-items:center;gap:8px;flex-wrap:nowrap}
   .fitbar .pickseg i{display:none}   /* 차종 버튼이 한 줄을 채워 사양 코드는 머리글에만 (찌그러진 조각 방지) */
   .fitbar .pick{border-top:0}
-  /* 차종이 7개 — 휴대폰에서는 4 + 3 으로 나눠 두 줄을 꽉 채운다(외톨이 버튼 없이) */
+  /* 차종이 8개 — 휴대폰에서는 4 + 4 두 줄로 폭을 꽉 채운다(외톨이 버튼 없이) */
   .fitbar .pickseg .v{flex:1 1 auto;min-width:0}
-  #modelSeg{display:grid;width:100%;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px}
-  #modelSeg .sg{grid-column:span 3;padding:4px 3px;font-size:10.5px}
-  #modelSeg .sg:nth-child(n+5){grid-column:span 4}
+  #modelSeg{display:grid;width:100%;grid-template-columns:repeat(8,minmax(0,1fr));gap:2px}
+  #modelSeg .sg{grid-column:span 2;padding:4px 2px;font-size:10.5px}
 }
 .fitbar .pick{
   display:flex;align-items:flex-start;gap:7px;padding:7px 11px 8px;min-width:0;text-align:left;
@@ -790,8 +789,9 @@ body.detail #main{display:block}
   .fitbar .pickseg .v{flex-direction:row;align-items:center;gap:6px}
   .fitbar .pickseg i{font-size:9px}
   .seg .sg{font-size:11.5px;padding:2px 6px;flex:0 0 auto}
-  /* 차종이 7개 — PC 에서도 한 줄에 들어가도록 세그먼트가 열 폭을 채운다 */
+  /* 차종이 8개 — PC 에서도 한 줄에 들어가도록 세그먼트가 열 폭을 채운다 */
   .fitbar .pickseg .v{flex:1 1 auto}
+  #modelSeg .sg{letter-spacing:-.4px}
   @media (max-width:1679px){ .fitbar .pickseg i{display:none} }   /* 좁은 PC 에서는 사양 코드를 머리글에만 */
   #modelSeg{flex:1 1 auto;width:auto}
   .fitbar .pickseg{min-width:0}
@@ -840,6 +840,16 @@ body.detail #main{display:block}
   .ostatus{font-size:11px}
 }
 
+/* 차종 8개(MONKEY 125 추가) — 1024~1439px 좁은 PC 에서도 한 줄에 들어가게 글자·여백을 줄인다 */
+@media (min-width:1024px) and (max-width:1439px){
+  .fitbar .pickseg{gap:4px;padding-left:9px;padding-right:9px}
+  #modelSeg{gap:1px;padding:1px}
+  #modelSeg .sg{font-size:9.5px;padding:2px 3px;letter-spacing:-.5px}
+}
+/* 1680px 이상: 사양 코드까지 보이게 (8차종이 한 줄에 넉넉히 들어간다) */
+@media (min-width:1680px){
+  .fitbar .pickseg i{display:inline}
+}
 /* 차종 5개(VISION 110 추가) — 좁은 PC·태블릿 폭에서도 차종 버튼이 잘리지 않게 글자를 줄이고, 모자라면 줄바꿈 */
 @media (min-width:900px) and (max-width:1439px){
   .seg .sg{font-size:10px;padding:2px 5px}
@@ -1102,6 +1112,7 @@ body.detail #main{display:block}
 <script src="nbc110_2020_parts.js"></script>
 <script src="nbc110_2019_parts.js"></script>
 <script src="nbc110_2018_parts.js"></script>
+<script src="monkey125_parts.js"></script>
 <script>
 (function(){
 "use strict";
@@ -1205,6 +1216,17 @@ if(window.NBC110_2026_CAST_PARTS || window.NBC110_2026_SPOKE_PARTS){
         key:'supercub-2018', code:'NBC110MCFJ', spec:'NBC110MCFJ', vin:'MLHJA16K*J5000001~' });
       return ys;
     })()});
+}
+if(window.MONKEY125_PARTS){
+  /* MONKEY 125 — 2022년식 Z125MAN. 국내 정식 2색(펄 샤이닝 블랙 NH-B98P · 펄 네뷸라 레드 R-376P).
+     한 카탈로그(13K0FN01)에 국내 두 사양(KO = MONKEY 125 · 2KO = SPECIAL MONKEY 125)이 함께 실려 있어
+     두 사양 부품을 모두 넣고, 한쪽에만 쓰는 품번은 부품명 끝에 (KO)·(2KO) 로 적어 두었다.
+     비ABS(Z125MN) 전용 블록 E-11·F-5 는 이 차에 쓰지 않아 뺐다. */
+  CATALOG.push({ id:'monkey125', name:'MONKEY 125', code:'Z125MAN', spec:'Z125MAN',
+    vin:'MLHJB03K*N5000001~', years:[
+      { year:2022, label:'2022년식', data:window.MONKEY125_PARTS, key:'monkey125-2022',
+        code:'Z125MAN', spec:'Z125MAN', vin:'MLHJB03K*N5000001~' }
+  ]});
 }
 var COLBY = {};
 function useData(d){
