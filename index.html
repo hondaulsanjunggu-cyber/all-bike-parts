@@ -891,7 +891,8 @@ body.detail #main{display:block}
 }
 @media (min-width:1680px){
   #modelSeg{display:flex;flex-wrap:nowrap;gap:1px;width:100%;padding:1px}
-  #modelSeg .sg{flex:1 1 0;min-width:0;font-size:8px;padding:2px 2px;letter-spacing:-.6px;text-align:center}
+  /* 13차종이 한 줄 — 'MONKEY 125'(10자)까지 잘리지 않게 글자·자간·좌우 여백을 조금 줄인다 */
+  #modelSeg .sg{flex:1 1 0;min-width:0;font-size:7.6px;padding:2px 1px;letter-spacing:-.8px;text-align:center}
   #modelSeg .sg:last-child{grid-column:auto}
 }
 </style>
