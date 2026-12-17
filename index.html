@@ -125,7 +125,8 @@ header.bar{
   .fitbar .pickseg i{display:none}   /* 차종 버튼이 한 줄을 채워 사양 코드는 머리글에만 (찌그러진 조각 방지) */
   .fitbar .pick{border-top:0}
   /* 차종이 7개 — 휴대폰에서는 4 + 3 으로 나눠 두 줄을 꽉 채운다(외톨이 버튼 없이) */
-  #modelSeg{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px}
+  .fitbar .pickseg .v{flex:1 1 auto;min-width:0}
+  #modelSeg{display:grid;width:100%;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px}
   #modelSeg .sg{grid-column:span 3;padding:4px 3px;font-size:10.5px}
   #modelSeg .sg:nth-child(n+5){grid-column:span 4}
 }
