@@ -1022,6 +1022,32 @@ body.detail #main{display:block}
   #modelSeg .sg:last-child{grid-column:auto}
 }
 </style>
+<style>
+/* 차종 18개(GB350 · GB350S 추가) — 앞선 11~17차종 격자 규칙을 덮는다.
+   18 = 5+5+5+3 / 6×3 이라 모바일·좁은 PC 는 5칸, 561~1023·1240~1679 는 6칸으로 잡고
+   마지막 줄은 남는 폭을 나눠 채운다(flex-grow). 1680px 이상은 한 줄 18개. */
+@media (max-width:560px){
+  #modelSeg{display:flex;flex-wrap:wrap;gap:2px;width:100%}
+  #modelSeg .sg{flex:1 1 calc(20% - 2px);min-width:0;padding:4px 1px;font-size:9px;letter-spacing:-.5px;text-align:center}
+}
+@media (min-width:561px) and (max-width:1023px){
+  #modelSeg{display:flex;flex-wrap:wrap;gap:1px;width:100%}
+  #modelSeg .sg{flex:1 1 calc(16.666% - 1px);min-width:0;padding:3px 1px;font-size:9px;letter-spacing:-.5px;text-align:center}
+}
+@media (min-width:1024px) and (max-width:1239px){
+  #modelSeg{display:flex;flex-wrap:wrap;gap:1px;width:100%;padding:1px}
+  #modelSeg .sg{flex:1 1 calc(20% - 1px);min-width:0;padding:2px 1px;font-size:8.6px;letter-spacing:-.6px;text-align:center}
+}
+@media (min-width:1240px) and (max-width:1679px){
+  #modelSeg{display:flex;flex-wrap:wrap;gap:1px;width:100%;padding:1px}
+  #modelSeg .sg{flex:1 1 calc(16.666% - 1px);min-width:0;padding:2px 1px;font-size:9px;letter-spacing:-.5px;text-align:center}
+}
+@media (min-width:1680px){
+  #modelSeg{display:flex;flex-wrap:nowrap;gap:1px;width:100%;padding:1px}
+  /* 18차종이 한 줄 — 'MONKEY 125'(10자)까지 잘리지 않게 */
+  #modelSeg .sg{flex:1 1 0;min-width:0;font-size:7px;padding:2px 0;letter-spacing:-.9px;text-align:center}
+}
+</style>
 </head>
 <body class="unselected">
 <div class="top">
@@ -1293,6 +1319,8 @@ body.detail #main{display:block}
 <script src="st125_2025_parts.js"></script>
 <script src="crf300l_parts.js"></script>
 <script src="gb350c_2025_parts.js"></script>
+<script src="gb350_2026_parts.js"></script>
+<script src="gb350s_2026_parts.js"></script>
 <script>
 (function(){
 "use strict";
@@ -1518,6 +1546,26 @@ if(window.GB350C_2025_PARTS){
     vin:'JH2NC64K*SK100001~', years:[
       { year:2025, label:'2025년식', data:window.GB350C_2025_PARTS, key:'gb350c-2025',
         code:'GB350CS', spec:'GB350CS', vin:'JH2NC64K*SK100001~' }
+  ]});
+}
+
+if(window.GB350_2026_PARTS){
+  /* GB350 (GB350T) 2026년식 — 13K0ZT01(2025.06.20 E) 카탈로그의 GB350T 칸(KO·2KO)과 PDF 15쪽(2KO)·17쪽(KO)
+     색상표. 국내 3색: 블루 투톤 PB-409P · 화이트 NH-388 · 맷 블랙 NH-A86M.
+     같은 카탈로그에 GB350S(GB350ST)가 따로 실려 있어 차종을 나눠 넣었다. 차대번호 JH2NC59K*TK000001~. */
+  CATALOG.push({ id:'gb350', name:'GB350', code:'GB350T', spec:'GB350T · KO',
+    vin:'JH2NC59K*TK000001~', years:[
+      { year:2026, label:'2026년식', data:window.GB350_2026_PARTS, key:'gb350-2026',
+        code:'GB350T', spec:'GB350T · KO', vin:'JH2NC59K*TK000001~' }
+  ]});
+}
+if(window.GB350S_2026_PARTS){
+  /* GB350S (GB350ST) 2026년식 — 같은 카탈로그의 GB350ST 칸(KO)과 PDF 20쪽 색상표.
+     국내 출시 단일 색상 그레이(NH-C07M 베타 실버 메탈릭). 2KO 사양(NH-194M-U 헤비 그레이)은 국내 미출시라 뺐다. */
+  CATALOG.push({ id:'gb350s', name:'GB350S', code:'GB350ST', spec:'GB350ST · KO',
+    vin:'JH2NC59K*TK000001~', years:[
+      { year:2026, label:'2026년식', data:window.GB350S_2026_PARTS, key:'gb350s-2026',
+        code:'GB350ST', spec:'GB350ST · KO', vin:'JH2NC59K*TK000001~' }
   ]});
 }
 
