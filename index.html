@@ -1106,6 +1106,7 @@ body.detail #main{display:block}
 <script src="dio125_parts.js"></script>
 <script src="vision110_parts.js"></script>
 <script src="vision110_2025_parts.js"></script>
+<script src="vision110_2021_parts.js"></script>
 <script src="adv350_parts.js"></script>
 <script src="adv350_2026_parts.js"></script>
 <script src="nbc110_2026-cast_parts.js"></script>
@@ -1170,18 +1171,21 @@ if(window.DIO_PARTS){
       { year:2025, label:'2025년식', data:window.DIO_PARTS }
   ]});
 }
-if(window.VISION_PARTS || window.VISION110_2025_PARTS){
-  /* VISION 110 — 2026년식 NSC110T-KO · 2025년식 NSC110S-KO.
-     NSC110T-KO(2026)는 NSC110S-KO(2025) 베이스를 그대로 쓰고, PARTS CATALOGUE NEWS 001 이 바꾼
-     7개 부품(드리븐 페이스 클러치·베어링·미터기 언더케이스·앞뒤 타이어·30A 퓨즈)만 다르다.
-     색상(펄 화이트·펄 그레이·매트 갤럭시 블랙 3색)과 도면 팩은 두 연식이 같다. */
-  CATALOG.push({ id:'vision110', name:'VISION 110', code:'NSC110S/T', spec:'NSC110S',
+if(window.VISION_PARTS || window.VISION110_2025_PARTS || window.VISION110_2021_PARTS){
+  /* VISION 110 — 2026년식 NSC110T-KO · 2025년식 NSC110S-KO · 2021년식 NSC110M-KO.
+     2026년식은 2025년식 베이스에 PARTS CATALOGUE NEWS 001 이 바꾼 7개 부품(드리븐 페이스 클러치·베어링·
+     미터기 언더케이스·앞뒤 타이어·30A 퓨즈)만 다르고 색상(3색)과 도면도 같다.
+     2021년식은 다른 카탈로그(13K2CM01, eSAF 첫 해)라 부품·색상·도면이 모두 따로다 — 국내 5색
+     (화이트 NH-B35P · 실버 NH-C27M · 블랙 NH-B25M · 맷 블랙 NH-A76M · 블루 PB-425M), 도면 48블록. */
+  CATALOG.push({ id:'vision110', name:'VISION 110', code:'NSC110S/T/M', spec:'NSC110S',
     vin:'RLHJK39K*SZ100001~', years:(function(){
       var ys = [];
       if(window.VISION_PARTS) ys.push({ year:2026, label:'2026년식', data:window.VISION_PARTS,
         key:'vision110-2026', code:'NSC110T', spec:'NSC110T', vin:'RLHJK39K*TZ100001~' });
       if(window.VISION110_2025_PARTS) ys.push({ year:2025, label:'2025년식', data:window.VISION110_2025_PARTS,
         key:'vision110-2025', code:'NSC110S', spec:'NSC110S', vin:'RLHJK39K*SZ100001~' });
+      if(window.VISION110_2021_PARTS) ys.push({ year:2021, label:'2021년식', data:window.VISION110_2021_PARTS,
+        key:'vision110-2021', code:'NSC110M', spec:'NSC110M', vin:'RLHJK03K*MZ000001~' });
       return ys;
     })()});
 }
