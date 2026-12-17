@@ -1097,6 +1097,7 @@ body.detail #main{display:block}
 <script src="nbc110_2026-cast_parts.js"></script>
 <script src="nbc110_2026-spoke_parts.js"></script>
 <script src="nbc110_2024_parts.js"></script>
+<script src="nbc110_2022-2023_parts.js"></script>
 <script src="nbc110_2021_parts.js"></script>
 <script src="nbc110_2018-2020_parts.js"></script>
 <script>
@@ -1169,7 +1170,7 @@ if(window.ADV350_PARTS){
   ]});
 }
 if(window.NBC110_2026_CAST_PARTS || window.NBC110_2026_SPOKE_PARTS){
-  /* SUPER CUB 110 (NBC110 · KO) — 2026 · 2024 · 2021 · 2018~2020. 연식마다 부품·색상이 다르다. */
+  /* SUPER CUB 110 (NBC110 · KO) — 2026 · 2024 · 2022~2023 · 2021 · 2018~2020. 연식마다 부품·색상이 다르다. */
   CATALOG.push({ id:'supercub', name:'SUPER CUB 110', short:'SUPER CUB', code:'NBC110MCF',
     spec:'NBC110MCFM', vin:'MLHJA56K*T5500001~', years:(function(){
       /* 데이터 파일이 없는 연식은 목록에 넣지 않는다(빈 연식으로 열리는 일 방지) */
@@ -1182,9 +1183,14 @@ if(window.NBC110_2026_CAST_PARTS || window.NBC110_2026_SPOKE_PARTS){
       if(window.NBC110_2026_SPOKE_PARTS) ys.push({ year:2026, vid:'2026-spoke', label:'2026년식 · 스포크 휠',
         data:window.NBC110_2026_SPOKE_PARTS, trim:'스포크 휠',
         key:'supercub-2026-spoke', code:'NBC110MSBT', spec:'NBC110MSBT', vin:'MLHJA56K*T5500001~' });
-      /* 2024년식 = 13K1MM02 안의 NBC110MCFR 칸만(국내 출시 4색). 21~23년식 MCFM/N/P 칸은 넣지 않는다. */
+      /* 2024년식 = 13K1MM02 안의 NBC110MCFR 칸만(국내 출시 4색). 2021년식 MCFM 칸은 넣지 않는다. */
       if(window.NBC110_2024_PARTS) ys.push({ year:2024, label:'2024년식', data:window.NBC110_2024_PARTS,
         key:'supercub-2024', code:'NBC110MCFR', spec:'NBC110MCFR', vin:'MLHJA56K*R5300001~' });
+      /* 2022~2023년식 = 13K1MM02 안의 NBC110MCFN(2022)·NBC110MCFP(2023) 두 칸(국내 출시 4색).
+         두 연식 사이 품번이 다른 7건은 설명 끝에 (2022년식)·(2023년식)으로 적어 두었다. */
+      if(window.NBC110_2022_2023_PARTS) ys.push({ year:'2022~2023', vid:'2022-2023', label:'2022~2023년식',
+        data:window.NBC110_2022_2023_PARTS, key:'supercub-2022-2023',
+        code:'NBC110MCFN/P', spec:'NBC110MCFN/P', vin:'MLHJA56K*N5100001~' });
       if(window.NBC110_2021_PARTS) ys.push({ year:2021, label:'2021년식', data:window.NBC110_2021_PARTS,
         key:'supercub-2021', code:'NBC110MCFM', spec:'NBC110MCFM', vin:'MLHJA56K*M5000001~' });
       if(window.NBC110_2018_2020_PARTS) ys.push({ year:2020, label:'2018~2020년식', data:window.NBC110_2018_2020_PARTS,
