@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>GB350·GB350S 뷰포트 검수</title>
+<style>html,body{margin:0;padding:0;background:#fff}iframe{border:0;display:block}</style>
+</head><body>
+<script>
+/* 화면 크기·단계별 검수용 페이지 — index.html 을 지정 폭의 iframe 으로 띄우고 그 안을 눌러 단계를 만든다.
+   ?w=412&h=900&m=gb350&c=pearl-hawkseye-blue&b=사이드 커버&s=block|diagram|order|first|model|color|parts */
+var P = new URLSearchParams(location.search);
+var w = +(P.get('w')||412), h = +(P.get('h')||900), u = P.get('u')||'./index.html', s = P.get('s')||'first';
+var M = P.get('m')||'gb350', C = P.get('c')||'pearl-hawkseye-blue', B = P.get('b')||'사이드 커버';
+var f = document.createElement('iframe');
+f.width = w; f.height = h; f.src = u + '?v=' + Date.now();
+document.body.appendChild(f);
+f.addEventListener('load', function(){
+  var d = f.contentDocument;
+  function q(x){ return d.querySelector(x) }
+  function click(x){ var e = q(x); if(e) e.click(); }
+  function wait(ms){ return new Promise(function(r){ setTimeout(r, ms) }) }
+  (async function(){
+    await wait(700);
+    if(s === 'first') return;
+    click('#modelSeg [data-model="' + M + '"]'); await wait(600);
+    if(s === 'model') return;
+    click('#pkList [data-pick="color"][data-val="' + C + '"]'); await wait(800);
+    if(s === 'color') return;
+    var els = [].slice.call(d.querySelectorAll('#blockList .blk'));
+    var b = els.filter(function(e){ return e.innerText.indexOf(B) >= 0 })[0] || els[0];
+    if(b) b.click(); await wait(900);
+    if(s === 'block') return;
+    if(s === 'diagram'){ var im = q('#blockView img'); if(im) im.click(); await wait(800); return; }
+    if(s === 'order'){
+      q('#fName').value = '혼다 울산중구점'; q('#fTel').value = '010-4756-2069';
+      q('#fVin').value = 'JH2NC59K5TK000123';
+      var add = d.querySelector('#blockView .part'); if(add) add.click(); await wait(500);
+      var btn = [].slice.call(d.querySelectorAll('button,a')).filter(function(x){ return x.innerText.replace(/\s/g,'').indexOf('주문요청하기') >= 0 })[0];
+      if(btn) btn.click(); await wait(900);
+      var oc = q('#orderCard'); if(oc) oc.scrollIntoView();
+      await wait(400);
+      return;
+    }
+  })();
+});
+</script>
+</body></html>
