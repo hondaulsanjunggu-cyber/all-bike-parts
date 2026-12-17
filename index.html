@@ -1172,8 +1172,9 @@ if(window.NBC110_2026_CAST_PARTS || window.NBC110_2026_SPOKE_PARTS){
       if(window.NBC110_2026_SPOKE_PARTS) ys.push({ year:2026, vid:'2026-spoke', label:'2026년식 · 스포크 휠',
         data:window.NBC110_2026_SPOKE_PARTS, trim:'스포크 휠',
         key:'supercub-2026-spoke', code:'NBC110MSBT', spec:'NBC110MSBT', vin:'MLHJA56K*T5500001~' });
+      /* 2024년식 = 13K1MM02 안의 NBC110MCFR 칸만(국내 출시 4색). 21~23년식 MCFM/N/P 칸은 넣지 않는다. */
       if(window.NBC110_2024_PARTS) ys.push({ year:2024, label:'2024년식', data:window.NBC110_2024_PARTS,
-        key:'supercub-2024', code:'NBC110MCF', spec:'NBC110MCFM', vin:'MLHJA56K*R5300001~' });
+        key:'supercub-2024', code:'NBC110MCFR', spec:'NBC110MCFR', vin:'MLHJA56K*R5300001~' });
       if(window.NBC110_2021_PARTS) ys.push({ year:2021, label:'2021년식', data:window.NBC110_2021_PARTS,
         key:'supercub-2021', code:'NBC110MCFM', spec:'NBC110MCFM', vin:'MLHJA56K*M5000001~' });
       if(window.NBC110_2018_2020_PARTS) ys.push({ year:2020, label:'2018~2020년식', data:window.NBC110_2018_2020_PARTS,
