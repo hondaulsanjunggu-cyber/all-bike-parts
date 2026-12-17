@@ -42,21 +42,13 @@ f.addEventListener('load', function(){
     await wait(500);
     if (s === 'parts') return;
     var want = P.get('b') || 'F-22';
-    var els;
     if (want.charAt(0) === 'F') {
-      var till = [].slice.call(d.querySelectorAll('#blockList .bk, #blockList [data-tab]'));
-      var ft = d.querySelector('[data-tab="FRAME"]') || [].slice.call(d.querySelectorAll('button')).filter(function(x){return x.innerText.indexOf('FRAME')>=0})[0];
-      if (ft) {
-        ft.click();
-        await until(function(){
-          var k = d.querySelector('#blockList .bk');
-          return k && /^F/.test((k.innerText || '').trim());
-        }, 5000);
-        await wait(400);
-      }
+      var ft = q('#tabF') || [].slice.call(d.querySelectorAll('button')).filter(function(x){return x.innerText.indexOf('FRAME')>=0})[0];
+      if (ft) { ft.click(); await wait(400); }
     }
-    els = [].slice.call(d.querySelectorAll('#blockList .blk'));
-    var b = els.filter(function(e){ return e.querySelector('.bk') && e.querySelector('.bk').innerText.indexOf(want) >= 0 })[0] || els[0];
+    if (s === 'list') return;
+    await until(function(){ return q('#blockList [data-b="' + want + '"]') }, 5000);
+    var b = q('#blockList [data-b="' + want + '"]') || d.querySelector('#blockList .blk');
     if (b) b.click();
     await until(function(){ return q('#blockView .part') }, 6000);
     await wait(600);
