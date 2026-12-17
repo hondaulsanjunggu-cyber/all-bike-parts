@@ -956,6 +956,37 @@ body.detail #main{display:block}
   #modelSeg .sg:last-child{grid-column:auto}
 }
 </style>
+
+<style>
+/* 차종 15개(CRF300L 추가) — 앞선 11·12·13·14차종 격자 규칙을 덮는다.
+   5·8칸으로 나누어떨어져 빈칸이 없다: 휴대폰 5×3 · 561~1023 8+7 · 1024~1239 5×3 ·
+   1240~1679 8+7 · 1680px 이상 한 줄 15개. */
+@media (max-width:560px){
+  #modelSeg{display:grid;width:100%;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
+  #modelSeg .sg{grid-column:auto;padding:4px 1px;font-size:8.8px;letter-spacing:-.5px;text-align:center}
+  #modelSeg .sg:last-child{grid-column:auto}
+}
+@media (min-width:561px) and (max-width:1023px){
+  #modelSeg{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:1px;width:100%}
+  #modelSeg .sg{grid-column:auto;font-size:8.8px;padding:3px 1px;letter-spacing:-.5px;text-align:center}
+  #modelSeg .sg:last-child{grid-column:auto}
+}
+@media (min-width:1024px) and (max-width:1239px){
+  #modelSeg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;width:100%;padding:1px}
+  #modelSeg .sg{grid-column:auto;font-size:9px;padding:2px 1px;letter-spacing:-.5px;text-align:center}
+  #modelSeg .sg:last-child{grid-column:auto}
+}
+@media (min-width:1240px) and (max-width:1679px){
+  #modelSeg{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:1px;width:100%;padding:1px}
+  #modelSeg .sg{grid-column:auto;font-size:9px;padding:2px 1px;letter-spacing:-.5px;text-align:center}
+  #modelSeg .sg:last-child{grid-column:auto}
+}
+@media (min-width:1680px){
+  #modelSeg{display:flex;flex-wrap:nowrap;gap:1px;width:100%;padding:1px}
+  #modelSeg .sg{flex:1 1 0;min-width:0;font-size:7.6px;padding:2px 1px;letter-spacing:-.7px;text-align:center}
+  #modelSeg .sg:last-child{grid-column:auto}
+}
+</style>
 </head>
 <body class="unselected">
 <div class="top">
@@ -1224,6 +1255,7 @@ body.detail #main{display:block}
 <script src="forza300_2018_parts.js"></script>
 <script src="st125_2026_parts.js"></script>
 <script src="st125_2025_parts.js"></script>
+<script src="crf300l_parts.js"></script>
 <script>
 (function(){
 "use strict";
@@ -1417,6 +1449,24 @@ if(window.ST125_2026_PARTS || window.ST125_2025_PARTS){
         key:'st125-2026', code:'ST125AT', spec:'ST125AT', vin:'MLHJB06K*T5100001~' });
       if(window.ST125_2025_PARTS) ys.push({ year:2025, label:'2025년식', data:window.ST125_2025_PARTS,
         key:'st125-2025', code:'ST125AS', spec:'ST125AS', vin:'MLHJB06K*S5000001~' });
+      return ys;
+    })()});
+}
+
+if(window.CRF300L_2024_PARTS || window.CRF300L_2025_PARTS || window.CRF300L_2026_PARTS){
+  /* CRF300L — 2026년식 CRF300LAT(13K1TT01 · 2025.12.01 E) · 2025년식 CRF300LAS ·
+     2024년식 CRF300LAR(13K1TR02 · 2024.12.10 E). 세 연식 모두 국내(KO) 단일 색 익스트림 레드(R-292R).
+     RALLY(CRF300LR*·KO 없음)·CRF250L·수출(FO·LA·U·2ED·ED) 전용 부품은 뺐다.
+     차대번호 2026 MLHND16K*T5500001~ · 2025 MLHND16K*S5400001~ · 2024 MLHND16K*R5300001~ */
+  CATALOG.push({ id:'crf300l', name:'CRF300L', code:'CRF300LAR/AS/AT', spec:'CRF300LAT',
+    vin:'MLHND16K*T5500001~', years:(function(){
+      var ys = [];
+      if(window.CRF300L_2026_PARTS) ys.push({ year:2026, label:'2026년식', data:window.CRF300L_2026_PARTS,
+        key:'crf300l-2026', code:'CRF300LAT', spec:'CRF300LAT', vin:'MLHND16K*T5500001~' });
+      if(window.CRF300L_2025_PARTS) ys.push({ year:2025, label:'2025년식', data:window.CRF300L_2025_PARTS,
+        key:'crf300l-2025', code:'CRF300LAS', spec:'CRF300LAS', vin:'MLHND16K*S5400001~' });
+      if(window.CRF300L_2024_PARTS) ys.push({ year:2024, label:'2024년식', data:window.CRF300L_2024_PARTS,
+        key:'crf300l-2024', code:'CRF300LAR', spec:'CRF300LAR', vin:'MLHND16K*R5300001~' });
       return ys;
     })()});
 }
