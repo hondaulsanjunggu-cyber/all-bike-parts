@@ -1,0 +1,26 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>412×900 검수 프리뷰(임시)</title>
+<style>
+  html,body{margin:0;background:#2b2b2b}
+  body{display:flex;justify-content:center;align-items:flex-start;padding:20px 0;font:12px/1.4 sans-serif;color:#eee}
+  iframe{width:412px;height:900px;border:0;background:#fff;display:block}
+</style>
+<iframe id="f" src="./index.html"></iframe>
+<script>
+  var f = document.getElementById('f');
+  function doc(){ return f.contentDocument; }
+  function click(sel){ var d=doc(), el=d && d.querySelector(sel); if(el){ el.click(); return true; } return false; }
+  window.__step = function(sel){ var d=doc(), el=d&&d.querySelector(sel); if(!el) return 'NOT FOUND '+sel; el.click(); return 'ok'; };
+  window.__info = function(){
+    var d=doc(); if(!d) return null;
+    var g=function(s){ var e=d.querySelector(s); return e?e.textContent.replace(/\s+/g,' ').trim():null; };
+    return {hdrModel:g('#hdrModel'), hdrCode:g('#hdrCode'), year:g('#fitYear'), color:g('#fitColor'),
+            sel:g('#selLine'),
+            colors:[].map.call(d.querySelectorAll('#pkList [data-pick=color]'), function(e){ return e.dataset.val+' | '+e.textContent.replace(/\s+/g,' ').trim(); })};
+  };
+  f.addEventListener('load', function(){
+    setTimeout(function(){ click('[data-model="supercub"]'); }, 700);
+    setTimeout(function(){ click('#pkList [data-pick="year"][data-val="2024"]'); }, 1600);
+  });
+</script>
