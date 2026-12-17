@@ -793,7 +793,7 @@ body.detail #main{display:block}
   /* 차종이 8개 — PC 에서도 한 줄에 들어가도록 세그먼트가 열 폭을 채운다 */
   .fitbar .pickseg .v{flex:1 1 auto}
   #modelSeg .sg{letter-spacing:-.4px}
-  @media (max-width:1679px){ .fitbar .pickseg i{display:none} }   /* 좁은 PC 에서는 사양 코드를 머리글에만 */
+  @media (min-width:1024px){ .fitbar .pickseg i{display:none} }   /* 차종 11개 — 사양 코드는 머리글(CB300R 2018 · CBF300NAJ)에만 */
   #modelSeg{flex:1 1 auto;width:auto}
   .fitbar .pickseg{min-width:0}
   .fitbar .pickseg .v{min-width:0;overflow:hidden}
