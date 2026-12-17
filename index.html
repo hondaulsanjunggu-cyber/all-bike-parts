@@ -1099,7 +1099,9 @@ body.detail #main{display:block}
 <script src="nbc110_2024_parts.js"></script>
 <script src="nbc110_2022-2023_parts.js"></script>
 <script src="nbc110_2021_parts.js"></script>
-<script src="nbc110_2018-2020_parts.js"></script>
+<script src="nbc110_2020_parts.js"></script>
+<script src="nbc110_2019_parts.js"></script>
+<script src="nbc110_2018_parts.js"></script>
 <script>
 (function(){
 "use strict";
@@ -1170,7 +1172,7 @@ if(window.ADV350_PARTS){
   ]});
 }
 if(window.NBC110_2026_CAST_PARTS || window.NBC110_2026_SPOKE_PARTS){
-  /* SUPER CUB 110 (NBC110 · KO) — 2026 · 2024 · 2022~2023 · 2021 · 2018~2020. 연식마다 부품·색상이 다르다. */
+  /* SUPER CUB 110 (NBC110 · KO) — 2026 · 2024 · 2022~2023 · 2021 · 2020 · 2019 · 2018. 연식마다 부품·색상이 다르다. */
   CATALOG.push({ id:'supercub', name:'SUPER CUB 110', short:'SUPER CUB', code:'NBC110MCF',
     spec:'NBC110MCFM', vin:'MLHJA56K*T5500001~', years:(function(){
       /* 데이터 파일이 없는 연식은 목록에 넣지 않는다(빈 연식으로 열리는 일 방지) */
@@ -1193,8 +1195,14 @@ if(window.NBC110_2026_CAST_PARTS || window.NBC110_2026_SPOKE_PARTS){
         code:'NBC110MCFN/P', spec:'NBC110MCFN/P', vin:'MLHJA56K*N5100001~' });
       if(window.NBC110_2021_PARTS) ys.push({ year:2021, label:'2021년식', data:window.NBC110_2021_PARTS,
         key:'supercub-2021', code:'NBC110MCFM', spec:'NBC110MCFM', vin:'MLHJA56K*M5000001~' });
-      if(window.NBC110_2018_2020_PARTS) ys.push({ year:2020, label:'2018~2020년식', data:window.NBC110_2018_2020_PARTS,
-        key:'supercub-2018-2020', code:'NBC110MCFJ/K/L', spec:'NBC110MCF', vin:'MLHJA16K*J5000001~' });
+      /* 2020년식(NBC110MCFL) = 2019년식 MCFK + NEWS 002 (5색) · 2019년식(MCFK) = 2018년식 MCFJ + NEWS 001 (4색)
+         · 2018년식(MCFJ) = 본 카탈로그 그대로 (3색). 연식마다 부품·색이 달라 2018~2020 을 셋으로 나눴다. */
+      if(window.NBC110_2020_PARTS) ys.push({ year:2020, label:'2020년식', data:window.NBC110_2020_PARTS,
+        key:'supercub-2020', code:'NBC110MCFL', spec:'NBC110MCFL', vin:'MLHJA16K*L5200001~' });
+      if(window.NBC110_2019_PARTS) ys.push({ year:2019, label:'2019년식', data:window.NBC110_2019_PARTS,
+        key:'supercub-2019', code:'NBC110MCFK', spec:'NBC110MCFK', vin:'MLHJA16K*K5100001~' });
+      if(window.NBC110_2018_PARTS) ys.push({ year:2018, label:'2018년식', data:window.NBC110_2018_PARTS,
+        key:'supercub-2018', code:'NBC110MCFJ', spec:'NBC110MCFJ', vin:'MLHJA16K*J5000001~' });
       return ys;
     })()});
 }
@@ -1258,6 +1266,30 @@ function migrateLegacy(){
       if(dst && !LS.getItem(PKEY+dst+'.'+pn)) LS.setItem(PKEY+dst+'.'+pn, v);
       LS.removeItem(k);
     });
+    /* SUPER CUB 2018~2020년식이 2020·2019·2018 세 칸으로 나뉘기 전에 담긴 장바구니는
+       그 품번이 실제로 있는 가장 새 연식 칸(2020 → 2019 → 2018)으로 옮긴다.
+       직접 추가 품목(품번 없음)은 연식을 알 수 없어 2020년식 칸에 둔다. */
+    var okey = PKEY + 'supercub-2018-2020.';
+    var oyears = ['supercub-2020', 'supercub-2019', 'supercub-2018'];
+    var osets = ['NBC110_2020_PARTS', 'NBC110_2019_PARTS', 'NBC110_2018_PARTS'].map(function(v){
+      var s = {}, J = window[v];
+      if(J && J.blocks) J.blocks.forEach(function(b){ (b.parts||[]).forEach(function(p){ s[p.p]=1 }) });
+      return s;
+    });
+    var okeys = []; for(var i=0;i<LS.length;i++) okeys.push(LS.key(i));
+    okeys.forEach(function(k){
+      if(!k || k.indexOf(okey)!==0) return;
+      var pn = k.slice(okey.length), v = LS.getItem(k);
+      for(var j=0;j<osets.length;j++){
+        if(osets[j][pn]){
+          if(!LS.getItem(PKEY+oyears[j]+'.'+pn)) LS.setItem(PKEY+oyears[j]+'.'+pn, v);
+          break;
+        }
+      }
+      LS.removeItem(k);
+    });
+    var oc = LS.getItem(CKEY + 'supercub-2018-2020');
+    if(oc!==null){ if(!LS.getItem(CKEY+'supercub-2020')) LS.setItem(CKEY+'supercub-2020', oc); LS.removeItem(CKEY+'supercub-2018-2020'); }
     /* VISION 110 이 2025·2026 두 연식으로 나뉘기 전에 담긴 장바구니는 그때의 유일한 연식인
        2026년식(vision110-2026) 칸으로 옮긴다. */
     var vk = PKEY + 'vision110.';
