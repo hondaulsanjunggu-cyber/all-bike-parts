@@ -992,6 +992,36 @@ body.detail #main{display:block}
   #modelSeg .sg:last-child{grid-column:auto}
 }
 </style>
+<style>
+/* 차종 16개(GB350C 추가) — 앞선 차종들이 붙인 격자 규칙을 덮어쓴다.
+   16 = 16 = 4+4+4+4 · 6+6+4 · 4+4+4+4 · 8+8 이라 휴대폰·좁은 PC 4+4+4+4(4칸) · 561~1023 6+6+4(6칸) · 1024~1239 4+4+4+4(4칸) · 1240~1679 8+8(8칸) · 1680+ 한 줄 */
+@media (max-width:560px){
+  #modelSeg{display:grid;width:100%;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
+  #modelSeg .sg{grid-column:auto;padding:4px 1px;font-size:9px;letter-spacing:-.5px}
+  #modelSeg .sg:last-child{grid-column:auto}
+}
+@media (min-width:561px) and (max-width:1023px){
+  #modelSeg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px;width:100%}
+  #modelSeg .sg{font-size:9px;padding:3px 1px;letter-spacing:-.4px;text-align:center}
+  #modelSeg .sg:last-child{grid-column:span 2}
+}
+@media (min-width:1024px) and (max-width:1239px){
+  #modelSeg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;width:100%;padding:1px}
+  #modelSeg .sg{font-size:9px;padding:2px 1px;letter-spacing:-.5px;text-align:center}
+  #modelSeg .sg:last-child{grid-column:auto}
+}
+@media (min-width:1240px) and (max-width:1679px){
+  #modelSeg{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:1px;width:100%;padding:1px}
+  #modelSeg .sg{font-size:9px;padding:2px 1px;letter-spacing:-.5px;text-align:center}
+  #modelSeg .sg:last-child{grid-column:auto}
+}
+@media (min-width:1680px){
+  #modelSeg{display:flex;flex-wrap:nowrap;gap:1px;width:100%;padding:1px}
+  /* 16차종이 한 줄 — 이름이 긴 차종도 잘리지 않게 글자·자간을 줄인다 */
+  #modelSeg .sg{flex:1 1 0;min-width:0;font-size:7.1px;padding:2px 0;letter-spacing:-.9px;text-align:center}
+  #modelSeg .sg:last-child{grid-column:auto}
+}
+</style>
 </head>
 <body class="unselected">
 <div class="top">
@@ -1262,6 +1292,7 @@ body.detail #main{display:block}
 <script src="st125_2026_parts.js"></script>
 <script src="st125_2025_parts.js"></script>
 <script src="crf300l_parts.js"></script>
+<script src="gb350c_2025_parts.js"></script>
 <script>
 (function(){
 "use strict";
@@ -1477,6 +1508,17 @@ if(window.CRF300L_2024_PARTS || window.CRF300L_2025_PARTS || window.CRF300L_2026
         key:'crf300l-2024', code:'CRF300LAR', spec:'CRF300LAR', vin:'MLHND16K*R5300001~' });
       return ys;
     })()});
+}
+
+if(window.GB350C_2025_PARTS){
+  /* GB350C — 2025년식 GB350CS (13K3RR02 · 2024.10.01 E). 국내 출시 2색(푸코 블루 B-187 ·
+     건메탈 블랙 메탈릭 NH-C52M)만. 같은 카탈로그에 CB350CR(멕시코·스리랑카)·CB350CS(멕시코)와
+     GB350C 호주(U) 사양이 함께 실려 있어 그 전용 부품은 뺐다. 차대번호 JH2NC64K*SK100001~. */
+  CATALOG.push({ id:'gb350c', name:'GB350C', code:'GB350CS', spec:'GB350CS',
+    vin:'JH2NC64K*SK100001~', years:[
+      { year:2025, label:'2025년식', data:window.GB350C_2025_PARTS, key:'gb350c-2025',
+        code:'GB350CS', spec:'GB350CS', vin:'JH2NC64K*SK100001~' }
+  ]});
 }
 
 var COLBY = {};
