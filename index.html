@@ -967,8 +967,13 @@ body.detail #main{display:block}
   #modelSeg .sg:last-child{grid-column:auto}
 }
 @media (min-width:561px) and (max-width:1023px){
+  /* 이 폭에서는 차종 칸이 좁아 이름이 잘렸다(CRF3…) — 차종 줄을 폭 전체로 넓히고 8칸 */
+  .fitbar{grid-template-columns:1fr 1fr}
+  .fitbar .pickseg{grid-column:1 / -1;border-right:0;border-bottom:1px solid var(--line);padding-bottom:6px}
+  .fitbar .pickseg .v{flex-direction:row;align-items:center;gap:8px}
+  .fitbar .pickseg i{display:none}
   #modelSeg{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:1px;width:100%}
-  #modelSeg .sg{grid-column:auto;font-size:8.8px;padding:3px 1px;letter-spacing:-.5px;text-align:center}
+  #modelSeg .sg{grid-column:auto;font-size:9px;padding:3px 1px;letter-spacing:-.4px;text-align:center}
   #modelSeg .sg:last-child{grid-column:auto}
 }
 @media (min-width:1024px) and (max-width:1239px){
