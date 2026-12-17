@@ -1084,7 +1084,10 @@ body.detail #main{display:block}
 <script src="vision110_parts.js"></script>
 <script src="adv350_parts.js"></script>
 <script src="adv350_2026_parts.js"></script>
-<script src="adv350_2022_parts.js"></script>
+<script src="nbc110_2026_parts.js"></script>
+<script src="nbc110_2024_parts.js"></script>
+<script src="nbc110_2021_parts.js"></script>
+<script src="nbc110_2018_2020_parts.js"></script>
 <script>
 (function(){
 "use strict";
@@ -1135,16 +1138,28 @@ if(window.VISION_PARTS){
   ]});
 }
 if(window.ADV350_PARTS){
-  /* ADV350: 2026년식 ADV350AT-KO(베이스 ADV350AS-KO + NEWS 003 변경분) · 2025년식 ADV350AS-KO (도면 공유) */
+  /* ADV350: 국내 정식 2026년식 ADV350AT-KO(베이스 ADV350AS-KO + NEWS 003 변경분) · 2025년식 ADV350AS-KO (도면 공유).
+     2022년식(ADV350AN · 17K2LNI1 · 유럽 ED 사양)은 국내 정식(KO · NH-C10M/R-402M/NH-B99M)과 달라 오발주 위험이 있어 뺐다. */
   CATALOG.push({ id:'adv350', name:'ADV350', code:'ADV350AN/AS/AT', spec:'ADV350AS',
     vin:'MLHNF14K*T5400001~', years:[
       { year:2026, label:'2026년식', data:window.ADV350_2026_PARTS, key:'adv350-2026',
         code:'ADV350AT', spec:'ADV350AT', vin:'MLHNF14K*T5400001~' },
       { year:2025, label:'2025년식', data:window.ADV350_PARTS,
-        code:'ADV350AS', spec:'ADV350AS', vin:'MLHNF14K*T5400001~' },
-      /* 2022년식 ADV350AN — 17K2LNI1(2021.12.01)에는 국내(KO) 코드가 없어 ED(유럽 직접판매) 사양 + 공용 부품으로 만든 목록 */
-      { year:2022, label:'2022년식', data:window.ADV350_2022_PARTS, key:'adv350-2022',
-        code:'ADV350AN', spec:'ADV350AN', vin:'ZDCNF13A*NF000001~' }
+        code:'ADV350AS', spec:'ADV350AS', vin:'MLHNF14K*T5400001~' }
+  ]});
+}
+if(window.NBC110_2026_PARTS){
+  /* SUPER CUB 110 (NBC110 · KO) — 2026 · 2024 · 2021 · 2018~2020. 연식마다 부품·색상이 다르다. */
+  CATALOG.push({ id:'supercub', name:'SUPER CUB 110', short:'SUPER CUB', code:'NBC110MCF',
+    spec:'NBC110MCFM', vin:'MLHJA56K*T5500001~', years:[
+      { year:2026, label:'2026년식', data:window.NBC110_2026_PARTS, key:'supercub-2026',
+        code:'NBC110MCFM/N/P/R/S', spec:'NBC110MCFM', vin:'MLHJA56K*T5500001~' },
+      { year:2024, label:'2024년식', data:window.NBC110_2024_PARTS, key:'supercub-2024',
+        code:'NBC110MCFM/N/P/R', spec:'NBC110MCFM', vin:'MLHJA56K*R5300001~' },
+      { year:2021, label:'2021년식', data:window.NBC110_2021_PARTS, key:'supercub-2021',
+        code:'NBC110MCFM', spec:'NBC110MCFM', vin:'MLHJA56K*M5000001~' },
+      { year:2020, label:'2018~2020년식', data:window.NBC110_2018_2020_PARTS, key:'supercub-2018-2020',
+        code:'NBC110MCFJ/K/L', spec:'NBC110MCF', vin:'MLHJA16K*J5000001~' }
   ]});
 }
 var COLBY = {};
@@ -1260,8 +1275,8 @@ function qtyText(p){
   if(p.q[0]!=='-' && p.q[0]!=='') return p.q[0];
   var AL = D.altLabels || ['AS','SS'];
   var alt=[];
-  if(p.q[1]&&p.q[1]!=='-') alt.push(AL[0]+' '+p.q[1]);
-  if(p.q[2]&&p.q[2]!=='-') alt.push((AL[1]||AL[0])+' '+p.q[2]);
+  if(p.q[1]&&p.q[1]!=='-') alt.push((AL[0]?AL[0]+' ':'')+p.q[1]);
+  if(p.q[2]&&p.q[2]!=='-') alt.push(((AL[1]||AL[0])?((AL[1]||AL[0])+' '):'')+p.q[2]);
   return alt.length? alt.join(' / ') : '-';
 }
 /* 파츠리스트상 1대당 장착 수량(참고용 표기). 주문 수량과는 별개. */
