@@ -24,11 +24,7 @@ f.addEventListener('load', function(){
     click('#pkList [data-pick="color"][data-val="' + C + '"]'); await wait(800);
     if(s === 'color') return;
     var T = P.get('t') || 'frame';
-    if(T === 'frame'){
-      var tab = [].slice.call(d.querySelectorAll('#blockList, .tabs [role="tab"], [data-tab]'));
-      var ft = [].slice.call(d.querySelectorAll('[data-tab], .tab, [role="tab"]')).filter(function(x){ return x.innerText.indexOf('FRAME') >= 0 || x.innerText.indexOf('차대') >= 0 })[0];
-      if(ft){ ft.click(); await wait(600); }
-    }
+    if(T === 'frame' && q('#tabF')){ q('#tabF').click(); await wait(700); }
     var els = [].slice.call(d.querySelectorAll('#blockList .blk'));
     var b = els.filter(function(e){ return e.innerText.indexOf(B) >= 0 })[0] || els[0];
     if(b) b.click(); await wait(900);
