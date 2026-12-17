@@ -20,7 +20,7 @@ f.addEventListener('load', function(){
     await wait(700);
     if(s === 'first') return;
     click('#modelSeg [data-model="' + M + '"]'); await wait(600);
-    if(s === 'model') return;
+    if(s === 'model' || s === 'pick') return;
     click('#pkList [data-pick="color"][data-val="' + C + '"]'); await wait(800);
     if(s === 'color') return;
     var T = P.get('t') || 'frame';
