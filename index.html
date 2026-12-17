@@ -846,6 +846,10 @@ body.detail #main{display:block}
   #modelSeg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;width:100%;padding:1px}
   #modelSeg .sg{font-size:9.5px;padding:2px 2px;letter-spacing:-.5px;text-align:center}
 }
+/* 1440~1679px: 한 줄에 8차종이 남김없이 들어가게 글자를 조금 더 줄인다 */
+@media (min-width:1440px) and (max-width:1679px){
+  #modelSeg .sg{font-size:9px;padding:2px 4px;letter-spacing:-.5px}
+}
 /* 1680px 이상: 사양 코드까지 보이게 (8차종이 한 줄에 넉넉히 들어간다) */
 @media (min-width:1680px){
   .fitbar .pickseg i{display:inline}
