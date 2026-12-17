@@ -1091,6 +1091,7 @@ body.detail #main{display:block}
 <script src="c125_parts.js"></script>
 <script src="dio125_parts.js"></script>
 <script src="vision110_parts.js"></script>
+<script src="vision110_2025_parts.js"></script>
 <script src="adv350_parts.js"></script>
 <script src="adv350_2026_parts.js"></script>
 <script src="nbc110_2026-cast_parts.js"></script>
@@ -1141,11 +1142,20 @@ if(window.DIO_PARTS){
       { year:2025, label:'2025년식', data:window.DIO_PARTS }
   ]});
 }
-if(window.VISION_PARTS){
-  CATALOG.push({ id:'vision110', name:'VISION 110', code:'NSC110T', spec:'NSC110T',
-    vin:'RLHJK39K*TZ100001~', years:[
-      { year:2026, label:'2026년식', data:window.VISION_PARTS }
-  ]});
+if(window.VISION_PARTS || window.VISION110_2025_PARTS){
+  /* VISION 110 — 2026년식 NSC110T-KO · 2025년식 NSC110S-KO.
+     NSC110T-KO(2026)는 NSC110S-KO(2025) 베이스를 그대로 쓰고, PARTS CATALOGUE NEWS 001 이 바꾼
+     7개 부품(드리븐 페이스 클러치·베어링·미터기 언더케이스·앞뒤 타이어·30A 퓨즈)만 다르다.
+     색상(펄 화이트·펄 그레이·매트 갤럭시 블랙 3색)과 도면 팩은 두 연식이 같다. */
+  CATALOG.push({ id:'vision110', name:'VISION 110', code:'NSC110S/T', spec:'NSC110S',
+    vin:'RLHJK39K*SZ100001~', years:(function(){
+      var ys = [];
+      if(window.VISION_PARTS) ys.push({ year:2026, label:'2026년식', data:window.VISION_PARTS,
+        key:'vision110-2026', code:'NSC110T', spec:'NSC110T', vin:'RLHJK39K*TZ100001~' });
+      if(window.VISION110_2025_PARTS) ys.push({ year:2025, label:'2025년식', data:window.VISION110_2025_PARTS,
+        key:'vision110-2025', code:'NSC110S', spec:'NSC110S', vin:'RLHJK39K*SZ100001~' });
+      return ys;
+    })()});
 }
 if(window.ADV350_PARTS){
   /* ADV350: 국내 정식 2026년식 ADV350AT-KO(베이스 ADV350AS-KO + NEWS 003 변경분) · 2025년식 ADV350AS-KO (도면 공유).
@@ -1242,6 +1252,18 @@ function migrateLegacy(){
       if(dst && !LS.getItem(PKEY+dst+'.'+pn)) LS.setItem(PKEY+dst+'.'+pn, v);
       LS.removeItem(k);
     });
+    /* VISION 110 이 2025·2026 두 연식으로 나뉘기 전에 담긴 장바구니는 그때의 유일한 연식인
+       2026년식(vision110-2026) 칸으로 옮긴다. */
+    var vk = PKEY + 'vision110.';
+    var vkeys = []; for(var i=0;i<LS.length;i++) vkeys.push(LS.key(i));
+    vkeys.forEach(function(k){
+      if(!k || k.indexOf(vk)!==0) return;
+      var pn = k.slice(vk.length), v = LS.getItem(k);
+      if(!LS.getItem(PKEY+'vision110-2026.'+pn)) LS.setItem(PKEY+'vision110-2026.'+pn, v);
+      LS.removeItem(k);
+    });
+    var vc = LS.getItem(CKEY + 'vision110');
+    if(vc!==null){ if(!LS.getItem(CKEY+'vision110-2026')) LS.setItem(CKEY+'vision110-2026', vc); LS.removeItem(CKEY+'vision110'); }
     var nss = [];
     CATALOG.forEach(function(m){ nss.push(m.id); (m.years||[]).forEach(function(y){ if(y.key) nss.push(y.key); }); });
     var keys = []; for(var i=0;i<LS.length;i++) keys.push(LS.key(i));
@@ -1500,8 +1522,8 @@ function applyPick(kind, val){
       toast(curModel().name+' '+(curYear().label||(curYear().year+'년식'))+' 기준입니다');
       return;
     }
-    /* 첫 선택: 연식이 1개(FORZA 350 · C125 · DIO 125 · VISION 110)면 자동 선택,
-       PCX125처럼 연식이 여러 개면 연식 선택 창을 바로 연다 */
+    /* 첫 선택: 연식이 1개(FORZA 350 · C125 · DIO 125)면 자동 선택,
+       PCX125·ADV350·SUPER CUB·VISION 110처럼 연식이 여러 개면 연식 선택 창을 바로 연다 */
     var m = curModel();
     S.year = (m.years.length===1) ? yid(m.years[0]) : null;
     S.color = null;
