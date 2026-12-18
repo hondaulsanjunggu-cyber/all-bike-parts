@@ -2876,7 +2876,8 @@ var Z = {s:1, x:0, y:0, img:null, base:null};
 function openZoom(){
   var b = B[S.block]; if(!b) return;
   $('#zoomId').textContent = b.id+' · '+b.t;
-  var im = $('#zoomImg');
+  var im = $('#zoomImg'), wm = $('#zoomWm');
+  if(wm){ wm.style.visibility='hidden'; wm.style.width='0px'; wm.style.height='0px'; }   /* 도면이 로드되기 전엔 워터마크를 잠깐 숨김 */
   im.style.objectPosition = '50% '+diaPos(b)+'%';
   im.onload = function(){ fitZoom(); };
   im.src = b.img;
@@ -2887,13 +2888,14 @@ function openZoom(){
 function closeZoom(){ $('#zoom').classList.remove('on'); document.body.style.overflow=''; }
 function fitZoom(){
   var b = B[S.block]||{}, n = b.pack||1;
-  var vp = $('#zoomVp').getBoundingClientRect(), im=$('#zoomImg');
+  var vp = $('#zoomVp').getBoundingClientRect(), im=$('#zoomImg'), wm=$('#zoomWm');
   var w = im.naturalWidth||1200, h = (im.naturalHeight||600)/n;   /* 묶인 도면은 한 칸만 */
   Z.w = w; Z.h = h;
   im.style.width = w+'px'; im.style.height = h+'px';
   var s = Math.min(vp.width/w, vp.height/h);
   Z.base = s; Z.s = s; Z.x = (vp.width - w*s)/2; Z.y = (vp.height - h*s)/2;
   applyZoom();
+  if(wm) wm.style.visibility='';
 }
 function applyZoom(){
   var im=$('#zoomImg'), wm=$('#zoomWm');
