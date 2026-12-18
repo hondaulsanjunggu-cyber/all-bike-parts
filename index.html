@@ -1077,6 +1077,29 @@ body.detail #main{display:block}
   #modelSeg .sg{flex:1 1 calc(10% - 1px);min-width:0;font-size:7.4px;padding:2px 0;letter-spacing:-.7px;text-align:center}
 }
 </style>
+<style>
+/* ---------- 도면 워터마크(혼다울산중구점 반복)·저장 방지 ---------- */
+/* 도면 파일(png)은 그대로 두고 화면 위에만 반투명 겹침으로 씌운다.
+   샘플(sample-2-repeat.png)과 같은 비율: 기울기 -24°, 타일 715×926(칸 1764×883 기준 40.53% 폭), 진하기 6.2% 검정. */
+.dia .wm,.zoom .vp .wm{
+  position:absolute;top:0;left:0;pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+  background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI3MTUiIGhlaWdodD0iOTI2IiB2aWV3Qm94PSIwIDAgNzE1IDkyNiI+PGcgZm9udC1mYW1pbHk9IlByZXRlbmRhcmQsQXBwbGUgU0QgR290aGljIE5lbyxNYWxndW4gR290aGljLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iNjIiIGZvbnQtd2VpZ2h0PSI2MDAiIGZpbGw9IiMwMDAiIGZpbGwtb3BhY2l0eT0iMC4wNjIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPjx0ZXh0IHg9IjMwMCIgeT0iMzIyIiB0cmFuc2Zvcm09InJvdGF0ZSgtMjQgMzAwIDMwMCkiPu2YvOuLpOyauOyCsOykkeq1rOygkDwvdGV4dD48dGV4dCB4PSI2MDUiIHk9Ijc4NSIgdHJhbnNmb3JtPSJyb3RhdGUoLTI0IDYwNSA3NjMpIj7tmLzri6TsmrjsgrDspJHqtazsoJA8L3RleHQ+PHRleHQgeD0iLTExMCIgeT0iNzg1IiB0cmFuc2Zvcm09InJvdGF0ZSgtMjQgLTExMCA3NjMpIj7tmLzri6TsmrjsgrDspJHqtazsoJA8L3RleHQ+PC9nPjwvc3ZnPg==");
+  background-repeat:repeat;background-position:0 0;background-size:40.53% auto;
+}
+.dia .wm{inset:0;z-index:1}
+.dia .tag,.dia .zoomhint{z-index:2}
+.zoom .vp .wm{transform-origin:0 0;will-change:transform;z-index:1}
+.dia img,.zoom .vp img,.hero-in img{
+  -webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;
+}
+/* 인쇄: 도면은 찍히지 않고 안내 문구만 남긴다 */
+@media print{
+  .dia img,.dia .wm,.dia .tag,.dia .zoomhint{display:none !important}
+  .dia{display:block !important;background:#fff !important;border:1px dashed #999 !important;box-shadow:none !important;padding:16px 12px;text-align:center}
+  .dia::before{content:"도면은 인쇄·저장할 수 없습니다 — 혼다 모터사이클 울산중구점 부품팀 (052-248-8011)";font-size:12px;font-weight:600;color:#555}
+  .zoom,.hero-pane{display:none !important}
+}
+</style>
 </head>
 <body class="unselected">
 <div class="top">
@@ -1166,7 +1189,7 @@ body.detail #main{display:block}
       <!-- 첫 화면 대표 이미지: PC(960px~) hero-parts-team.jpg 1600x900 · 휴대폰(~899px) hero-parts-team-mobile.jpg 900x1350 -->
       <picture>
         <source media="(max-width: 899px)" srcset="hero-parts-team-mobile.jpg" width="900" height="1350">
-        <img src="hero-parts-team.jpg" width="1600" height="900" loading="eager"
+        <img src="hero-parts-team.jpg" width="1600" height="900" loading="eager" draggable="false"
           alt="혼다 모터사이클 울산중구점 부품팀 — 상단에서 차종 · 연식 · 색상을 선택하시면 부품 목록이 열립니다. 문의 052-248-8011 (내선 3번 부품팀)">
       </picture>
     </div>
@@ -1250,7 +1273,7 @@ body.detail #main{display:block}
       <button id="zClose" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
     </div>
   </div>
-  <div class="vp" id="zoomVp"><img id="zoomImg" alt="부품 도면"></div>
+  <div class="vp" id="zoomVp"><img id="zoomImg" alt="부품 도면" draggable="false"><div class="wm" id="zoomWm" aria-hidden="true"></div></div>
 </div>
 
 <div class="pkveil" id="pkveil"></div>
@@ -2131,7 +2154,7 @@ function openBlock(id, focusPn){
         '<span id="bColorChip">'+colorChipHtml()+'</span>'+
         '<button class="kotog" id="koToggle">전체 사양 보기</button></div>'+
     '</div>'+
-    '<div class="dia" id="dia"><img src="'+b.img+'" alt="'+esc(b.id+' '+b.t)+' 도면" loading="eager" style="object-position:50% '+diaPos(b)+'%">'+
+    '<div class="dia" id="dia"><img src="'+b.img+'" alt="'+esc(b.id+' '+b.t)+' 도면" loading="eager" draggable="false" style="object-position:50% '+diaPos(b)+'%"><div class="wm" aria-hidden="true"></div>'+
       '<span class="tag">'+b.id+' · '+esc(b.t)+'</span><span class="zoomhint">탭하면 확대</span></div>'+
     '<div class="plist" id="plist">'+plistHtml(b)+'</div>'+
     '<div class="pfoot">부품명 밑 <b>1대분 5</b> 는 파츠리스트상 1대당 장착 수량('+esc(specLabel())+' '+esc(curSpec()||areaCode())+' 기준)입니다. 다른 사양만의 수량은 사양 이름과 함께 적힙니다.<br>'+
@@ -2834,6 +2857,20 @@ function layout(){
   if(isWide()){ $('#veil').classList.remove('on'); document.body.style.overflow=''; }
 }
 
+/* ---------------- 도면 보호: 우클릭·드래그·저장 방지 ----------------
+   도면 영역(.dia·확대 #zoom)과 이미지에만 적용한다. 입력칸(fName·fTel·fVin·fMemo)과
+   주문서 미리보기·복사 영역(#orderTa 등)의 입력·텍스트 선택은 그대로 둔다. */
+function protEl(t){
+  if(!t) return false;
+  if(t.tagName==='IMG') return true;
+  return !!(t.closest && (t.closest('.dia')||t.closest('#zoom')||t.closest('.hero-pane')));
+}
+document.addEventListener('contextmenu', function(e){ if(protEl(e.target)) e.preventDefault(); }, {capture:true});
+document.addEventListener('dragstart', function(e){ if(protEl(e.target)) e.preventDefault(); }, {capture:true});
+document.addEventListener('keydown', function(e){
+  if((e.ctrlKey||e.metaKey) && !e.altKey && (e.key==='s'||e.key==='S'||e.code==='KeyS')){ e.preventDefault(); e.stopPropagation(); }
+}, {capture:true});
+
 /* ---------------- zoom ---------------- */
 var Z = {s:1, x:0, y:0, img:null, base:null};
 function openZoom(){
@@ -2859,9 +2896,11 @@ function fitZoom(){
   applyZoom();
 }
 function applyZoom(){
-  var im=$('#zoomImg');
+  var im=$('#zoomImg'), wm=$('#zoomWm');
+  var tf = 'translate('+Z.x+'px,'+Z.y+'px) scale('+Z.s+')';
   im.style.width = (Z.w||1200)+'px'; im.style.height = (Z.h||600)+'px';
-  im.style.transform = 'translate('+Z.x+'px,'+Z.y+'px) scale('+Z.s+')';
+  im.style.transform = tf;
+  if(wm){ wm.style.width = im.style.width; wm.style.height = im.style.height; wm.style.transform = tf; }
 }
 function zoomBy(f, cx, cy){
   var vp=$('#zoomVp').getBoundingClientRect();
