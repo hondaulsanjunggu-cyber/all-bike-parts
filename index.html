@@ -2265,7 +2265,9 @@ function diaPos(b){
    · 담긴 번호는 도면 위 빨간 체크박스(테두리 + 모서리 체크)로 표시하고,
      목록에서 담거나 빼도 syncAllBadges → syncHotStates 로 바로 맞춘다. */
 function hotKeyOf(b){ var s=String((b&&b.img)||''); return s.slice(s.lastIndexOf('/')+1)+'#'+(b.pos||0); }
-function hotMapOf(b){ return (b && HOT[hotKeyOf(b)]) || null; }
+/* 현재 연식 페이로드(D)의 hot 을 먼저 본다. PCX125 2023~2026 은 페이로드에 hot 이 없어
+   PCX125 2025(PCX_PARTS.hot)를 공유하는 HOT 으로 떨어진다. */
+function hotMapOf(b){ var hm = (D && D.hot) || HOT; return (b && hm[hotKeyOf(b)]) || null; }
 function circNum(n){
   n = parseInt(n,10);
   if(n>=1 && n<=20) return String.fromCharCode(0x2460 + n - 1);
