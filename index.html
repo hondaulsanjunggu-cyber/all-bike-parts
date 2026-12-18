@@ -300,31 +300,50 @@ body.detail #main{display:block}
 .howto{padding:8px 14px 0;font-size:11.5px;line-height:1.5;color:var(--muted)}
 .howto b{color:var(--red);font-weight:700}
 
-/* block list */
-.sec-h{display:flex;align-items:baseline;justify-content:space-between;padding:14px 14px 6px}
+/* block list — 2열 도면 썸네일 카드 그리드 (기존 img 팩 + pack/pos 로 칸만 보여 준다 · 새 이미지 없음) */
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;padding:12px 14px 6px}
 .sec-h h2{
   margin:0;font-family:var(--f-disp);font-size:12px;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted);
 }
 .sec-h span{font-size:11.5px;color:var(--muted)}
-.blocks{padding:0 8px 8px}
+.blocks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:0 10px 10px;align-items:stretch}
+#blockList[hidden],#chips[hidden],#howto[hidden]{display:none}
 .blk{
-  display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;
-  width:100%;text-align:left;padding:9px 8px;border-radius:9px;border-bottom:1px solid var(--line);
+  display:flex;flex-direction:column;min-width:0;width:100%;text-align:left;padding:0;
+  background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;
+  box-shadow:0 1px 2px rgba(23,20,15,.05);position:relative;
 }
 .blk:active{background:var(--panel-2)}
-.blk.on{background:var(--panel);border-radius:9px;box-shadow:var(--shadow);border-bottom-color:transparent}
-.blk .id{
-  font-family:var(--f-mono);font-size:11px;font-weight:600;color:var(--red);text-align:center;
-  background:var(--red-soft);border-radius:5px;padding:4px 0;letter-spacing:-.4px;
+.blk.on{border-color:var(--red);box-shadow:0 0 0 1.5px var(--red)}
+.blk .thumb{
+  position:relative;display:block;margin:6px 6px 0;border:1px solid var(--line);border-radius:8px;
+  background:#fff;overflow:hidden;aspect-ratio:2/1;
 }
-.blk .tt{min-width:0}
-.blk .tt b{display:block;font-size:14px;font-weight:650;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blk .thumb img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0%;background:#fff}
+.blk .thumb .wm{inset:0;z-index:1}
+.blk .cbadge{
+  display:none;position:absolute;top:5px;right:5px;z-index:2;
+  background:var(--red);color:#fff;font-size:9px;font-weight:800;letter-spacing:-.2px;line-height:1.3;
+  padding:2px 6px;border-radius:20px;box-shadow:0 1px 4px rgba(0,0,0,.28);white-space:nowrap;
+}
+.blk .cbadge.on{display:inline-block}
+.blk .meta{display:flex;flex-direction:column;gap:2px;min-width:0;padding:6px 8px 8px}
+.blk .crow{display:flex;align-items:center;gap:5px;min-width:0}
+.blk .id{
+  flex:0 0 auto;font-family:var(--f-mono);font-size:10px;font-weight:700;color:var(--red);text-align:center;
+  background:var(--red-soft);border-radius:4px;padding:1px 5px;letter-spacing:-.4px;line-height:1.4;
+}
+.blk .n{flex:0 0 auto;margin-left:auto;font-family:var(--f-mono);font-size:9.5px;color:var(--muted)}
+.blk .n::after{content:'개'}
+.blk .tt{min-width:0;display:flex;flex-direction:column;gap:1px}
+.blk .tt b{
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  font-size:13px;font-weight:700;letter-spacing:-.35px;line-height:1.28;color:var(--ink);word-break:keep-all;
+}
 .blk .tt i{
-  display:block;font-style:normal;font-family:var(--f-disp);font-size:11px;letter-spacing:.9px;
+  display:block;font-style:normal;font-family:var(--f-disp);font-size:10px;letter-spacing:.7px;line-height:1.35;
   color:var(--muted);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
-.blk .n{font-family:var(--f-mono);font-size:11px;color:var(--muted)}
-.blk .n::after{content:'개'}
 
 /* ---------- block detail ---------- */
 .bhead{
@@ -423,8 +442,10 @@ body.detail #main{display:block}
 .pfoot{padding:14px 12px 120px;font-size:11px;color:var(--muted);line-height:1.5}
 @media (hover:hover){
   .blk:hover,.part:hover,.hit:hover,.citem .r button:hover{background:var(--panel-2)}
+  .blk:hover .thumb{border-color:var(--line-2)}
   .chip:hover,.abtn.ghost:hover,.back:hover{background:var(--panel-2)}
   .blk.on:hover{background:var(--panel)}
+  .blk.on:hover .thumb{border-color:var(--line)}
 }
 
 /* ---------- search results ---------- */
@@ -747,7 +768,22 @@ body.detail #main{display:block}
   .sheet .body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
   .sheet .sh{padding-top:14px;border-bottom:1px solid var(--line-2);background:var(--panel)}
   .part{grid-template-columns:30px minmax(0,1fr) 76px}
-  .blk{padding:10px 8px}
+  /* PC 좌측 300px 칸: 2열 카드는 너무 좁아 글자가 잘려 — 도면 썸네일을 왼쪽에 둔 한 줄 카드로 */
+  .tabs{padding:8px 10px 2px;gap:4px}
+  .tab{padding:6px 10px;font-size:12px}
+  .chips{padding:6px 10px 2px}
+  .chip{font-size:11px;padding:5px 8px}
+  .howto{padding:5px 12px 0;font-size:10.5px}
+  .sec-h{padding:9px 12px 5px}
+  .blocks{grid-template-columns:1fr;gap:6px;padding:0 8px 8px}
+  .blk{flex-direction:row;align-items:center;gap:8px;padding:5px;border-radius:10px}
+  .blk .thumb{flex:0 0 96px;width:96px;margin:0;border-radius:6px}
+  .blk .meta{flex:1 1 auto;padding:0;gap:1px}
+  .blk .id{font-size:9px;padding:0 4px;border-radius:3px}
+  .blk .n{font-size:8.5px}
+  .blk .tt b{font-size:12px;letter-spacing:-.4px;line-height:1.25}
+  .blk .tt i{font-size:8.5px;letter-spacing:.5px}
+  .blk .cbadge{font-size:8px;padding:1px 4px;top:3px;right:3px}
   .pfoot{padding-bottom:40px}
   .zoom .vp{max-width:1560px;margin:0 auto;width:100%}
   .pk{
@@ -1088,15 +1124,16 @@ body.detail #main{display:block}
 /* ---------- 도면 워터마크(혼다울산중구점 반복)·저장 방지 ---------- */
 /* 도면 파일(png)은 그대로 두고 화면 위에만 반투명 겹침으로 씌운다.
    샘플(sample-2-repeat.png)과 같은 비율: 기울기 -24°, 타일 715×926(칸 1764×883 기준 40.53% 폭), 진하기 6.2% 검정. */
-.dia .wm,.zoom .vp .wm{
+.dia .wm,.zoom .vp .wm,.blk .thumb .wm{
   position:absolute;top:0;left:0;pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
   background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI3MTUiIGhlaWdodD0iOTI2IiB2aWV3Qm94PSIwIDAgNzE1IDkyNiI+PGcgZm9udC1mYW1pbHk9IlByZXRlbmRhcmQsQXBwbGUgU0QgR290aGljIE5lbyxNYWxndW4gR290aGljLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iNjIiIGZvbnQtd2VpZ2h0PSI2MDAiIGZpbGw9IiMwMDAiIGZpbGwtb3BhY2l0eT0iMC4wNjIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPjx0ZXh0IHg9IjMwMCIgeT0iMzIyIiB0cmFuc2Zvcm09InJvdGF0ZSgtMjQgMzAwIDMwMCkiPu2YvOuLpOyauOyCsOykkeq1rOygkDwvdGV4dD48dGV4dCB4PSI2MDUiIHk9Ijc4NSIgdHJhbnNmb3JtPSJyb3RhdGUoLTI0IDYwNSA3NjMpIj7tmLzri6TsmrjsgrDspJHqtazsoJA8L3RleHQ+PHRleHQgeD0iLTExMCIgeT0iNzg1IiB0cmFuc2Zvcm09InJvdGF0ZSgtMjQgLTExMCA3NjMpIj7tmLzri6TsmrjsgrDspJHqtazsoJA8L3RleHQ+PC9nPjwvc3ZnPg==");
   background-repeat:repeat;background-position:0 0;background-size:40.53% auto;
 }
 .dia .wm{inset:0;z-index:1}
+.blk .thumb .wm{position:absolute}
 .dia .tag,.dia .zoomhint{z-index:2}
 .zoom .vp .wm{transform-origin:0 0;will-change:transform;z-index:1}
-.dia img,.zoom .vp img,.hero-in img{
+.dia img,.zoom .vp img,.hero-in img,.blk .thumb img{
   -webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;
 }
 /* ---------- 도면 번호 터치 핫스팟 (PCX125 시범) ----------
@@ -1145,7 +1182,7 @@ body.detail #main{display:block}
 .hssheet .hsnote{padding:8px 16px 4px;font-size:11px;line-height:1.5;color:var(--muted);margin:0}
 /* 인쇄: 도면은 찍히지 않고 안내 문구만 남긴다 */
 @media print{
-  .dia img,.dia .wm,.dia .tag,.dia .zoomhint,.dia .hots{display:none !important}
+  .dia img,.dia .wm,.dia .tag,.dia .zoomhint,.dia .hots,.blk .thumb img,.blk .thumb .wm{display:none !important}
   .dia{display:block !important;background:#fff !important;border:1px dashed #999 !important;box-shadow:none !important;padding:16px 12px;text-align:center}
   .dia::before{content:"도면은 인쇄·저장할 수 없습니다 — 혼다 모터사이클 울산중구점 부품팀 (052-248-8011)";font-size:12px;font-weight:600;color:#555}
   .zoom,.hero-pane{display:none !important}
@@ -1214,8 +1251,9 @@ body.detail #main{display:block}
 <div class="app">
   <aside id="nav">
     <div class="tabs" role="tablist">
-      <button class="tab on" id="tabE" role="tab">엔진 <b>ENGINE</b></button>
-      <button class="tab" id="tabF" role="tab">차대·외장 <b>FRAME</b></button>
+      <button class="tab on" id="tabA" role="tab">전체 <b>ALL</b></button>
+      <button class="tab" id="tabE" role="tab">엔진 <b>ENGINE</b></button>
+      <button class="tab" id="tabF" role="tab">프레임 <b>FRAME</b></button>
     </div>
     <div class="chips" id="chips"></div>
     <div class="howto" id="howto">① 차종·연식·색상 확인 → ② 부위(블록) 선택 → ③ 도면에서 번호 확인 → ④ <b>+</b> 로 1개씩 담기, 수량은 <b>− +</b> 로 조절 → <b>주문서 보내기</b></div>
@@ -1728,8 +1766,8 @@ useData(D);
 /* ---------------- state ----------------
    첫 접속은 model·year·color 모두 null(미선택) → 대표 이미지.
    차종 → 연식 → 색상까지 고르면 picked() 가 참이 되고 부품 목록·도면이 열린다. */
-var S = { tab:'ENGINE', block:null, q:'', cart:{}, custom:[], info:{}, koOnly:false,
-          model:null, year:null, color:null, more:{} };
+var S = { tab:'ALL', block:null, q:'', cart:{}, custom:[], info:{}, koOnly:false,
+          model:null, year:null, color:null, more:{}, gridY:0 };
 function picked(){ return !!(S.model && S.year!=null && S.color) }
 function nextNeed(){ if(!S.model) return 'model'; if(S.year==null) return 'year'; if(!S.color) return 'color'; return null }
 function yearOf(m, y){ for(var i=0;i<m.years.length;i++){ if(yid(m.years[i])===y) return m.years[i] } return null }
@@ -2106,19 +2144,40 @@ function applyPick(kind, val){
 
 /* ---------------- nav: blocks ---------------- */
 function renderTabs(){
+  var ta = $('#tabA'); if(ta) ta.classList.toggle('on', S.tab==='ALL');
   $('#tabE').classList.toggle('on', S.tab==='ENGINE');
   $('#tabF').classList.toggle('on', S.tab==='FRAME');
 }
+/* 블록의 도면 칸을 보여 주는 썸네일 카드 — 기존 팩 이미지 + object-position(pack/pos) 그대로 */
+function cardCartKinds(b){
+  var n = 0;
+  (b.parts||[]).forEach(function(p){ if((parseInt(S.cart[p.p],10)||0)>0) n++; });
+  return n;
+}
 function renderBlocks(){
-  var list = D.blocks.filter(function(b){ return b.gr===S.tab });
-  $('#secTitle').textContent = S.tab==='ENGINE' ? 'Engine group · 엔진' : 'Frame group · 차대·외장';
+  var list = D.blocks.filter(function(b){ return S.tab==='ALL' || b.gr===S.tab });
+  $('#secTitle').textContent = S.tab==='ENGINE' ? 'Engine group · 엔진' : (S.tab==='FRAME' ? 'Frame group · 프레임' : 'All parts · 전체');
   $('#secCount').textContent = list.length + '개 블록';
   $('#blockList').innerHTML = list.map(function(b){
-    return '<button class="blk'+(S.block===b.id?' on':'')+'" data-b="'+b.id+'">'+
-      '<span class="id">'+b.id+'</span>'+
-      '<span class="tt"><b>'+esc(b.ko)+'</b><i>'+esc(b.t)+'</i></span>'+
-      '<span class="n">'+b.parts.length+'</span></button>';
+    var n = cardCartKinds(b);
+    return '<button type="button" class="blk'+(S.block===b.id?' on':'')+'" data-b="'+esc(b.id)+'">'+
+      '<span class="thumb"><img src="'+esc(b.img)+'" alt="'+esc(b.id+' '+b.ko)+' 도면" loading="lazy" draggable="false" style="object-position:50% '+diaPos(b)+'%">'+
+        '<span class="wm" aria-hidden="true"></span>'+
+        '<span class="cbadge'+(n?' on':'')+'" data-cbadge="'+esc(b.id)+'">'+(n? n+'종 담김':'')+'</span></span>'+
+      '<span class="meta">'+
+        '<span class="crow"><span class="id">'+esc(b.id)+'</span><span class="n">'+b.parts.length+'</span></span>'+
+        '<span class="tt"><b>'+esc(b.ko)+'</b><i>'+esc(b.t)+'</i></span>'+
+      '</span></button>';
   }).join('');
+}
+/* 장바구니가 바뀌면 카드의 빨간 뱃지(예: 1종 담김)도 함께 맞춘다 */
+function syncCardBadges(){
+  $$('#blockList .blk').forEach(function(el){
+    var b = B[el.getAttribute('data-b')]; if(!b) return;
+    var n = cardCartKinds(b), bg = el.querySelector('.cbadge'); if(!bg) return;
+    bg.textContent = n ? (n+'종 담김') : '';
+    bg.classList.toggle('on', n>0);
+  });
 }
 function renderChips(){
   var chips = [
@@ -2327,6 +2386,8 @@ function hotAtPoint(vp, cx, cy){
   return null;
 }
 function openBlock(id, focusPn){
+  /* 휴대폰: 카드 그리드에서 보던 스크롤 위치를 기억해 두었다가 < 뒤로가기 때 되돌린다 */
+  if(!isWide() && !document.body.classList.contains('detail')) S.gridY = window.scrollY || 0;
   S.block = id;
   document.body.classList.add('detail');
   var fp = focusPn ? findPart(focusPn) : null;
@@ -2369,6 +2430,7 @@ function closeBlock(){
   S.block = null; document.body.classList.remove('detail');
   $('#blockView').hidden = true; $('#emptyState').hidden = false;
   renderBlocks();
+  if(!isWide()){ try{ window.scrollTo(0, S.gridY||0); }catch(e){} }
 }
 
 /* ---------------- cart ---------------- */
@@ -2418,6 +2480,7 @@ function syncAllBadges(){
   $('#btnCopy').disabled = c.lines===0;
   $('#btnSend').setAttribute('aria-disabled', c.lines===0?'true':'false');
   syncHotStates();   /* 도면 위 빨간 체크박스도 장바구니와 함께 맞춘다 */
+  syncCardBadges();  /* 카드 그리드의 'n종 담김' 뱃지도 함께 맞춘다 */
 }
 
 function renderCart(){
@@ -2943,6 +3006,7 @@ document.addEventListener('click', function(e){
     return;
   }
   if(t.closest('#dia')){ openZoom(); return; }
+  if(t.closest('#tabA')){ S.tab='ALL'; renderTabs(); renderBlocks(); return; }
   if(t.closest('#tabE')){ S.tab='ENGINE'; renderTabs(); renderBlocks(); return; }
   if(t.closest('#tabF')){ S.tab='FRAME'; renderTabs(); renderBlocks(); return; }
   if(t.closest('#qclr')){ $('#q').value=''; S.q=''; if(picked()) renderSearch(''); $('#qclr').classList.remove('on'); if(picked()) $('#q').focus(); return; }
