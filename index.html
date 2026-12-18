@@ -757,6 +757,13 @@ body.detail #main{display:block}
   }
   .pk.on{transform:translate(-50%,-50%) scale(1);opacity:1;pointer-events:auto}
   .pk .grab{display:none}
+  .hssheet{
+    left:50%;right:auto;bottom:auto;top:50%;width:460px;max-height:76vh;border-radius:14px;
+    transform:translate(-50%,-46%) scale(.97);opacity:0;pointer-events:none;
+    transition:transform .18s ease, opacity .18s ease;padding-bottom:10px;
+  }
+  .hssheet.on{transform:translate(-50%,-50%) scale(1);opacity:1;pointer-events:auto}
+  .hssheet .grab{display:none}
 }
 @media (min-width:900px) and (max-width:1239px){
   .app{grid-template-columns:270px minmax(0,1fr) 330px}
@@ -1092,9 +1099,53 @@ body.detail #main{display:block}
 .dia img,.zoom .vp img,.hero-in img{
   -webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;
 }
+/* ---------- 도면 번호 터치 핫스팟 (PCX125 시범) ----------
+   도면 위 Ref 번호 상자에 얹는 투명 버튼. 담긴 번호는 빨간 체크박스(테두리 + 모서리 체크)로 감싼다.
+   확대(#zoomVp)에서는 층 전체가 이미지와 같은 transform 으로 움직이고, 테두리·뱃지 굵기는 --hz(1/scale)로 보정한다. */
+.hots{position:absolute;inset:0;z-index:3;pointer-events:none;--hz:1}
+.hot{
+  position:absolute;display:block;margin:0;padding:0;border:0;background:none;border-radius:calc(3px * var(--hz));
+  pointer-events:auto;cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent;
+}
+.hot::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;
+  border:calc(1.5px * var(--hz)) solid transparent;background:transparent;
+  transition:border-color .12s, background-color .12s;
+}
+@media (hover:hover){ .hot:hover::before{border-color:rgba(225,6,0,.5);background:rgba(225,6,0,.07)} }
+.hot:active::before{border-color:var(--red);background:rgba(225,6,0,.16)}
+.hot:focus-visible::before{border-color:var(--red);background:rgba(225,6,0,.1)}
+.hot.on::before{border-color:#e10600;border-width:calc(2px * var(--hz));background:rgba(225,6,0,.05)}
+.hot .ckb{
+  display:none;position:absolute;top:0;right:0;transform:translate(36%,-36%);height:64%;aspect-ratio:1/1;
+  border-radius:50%;background:#e10600;box-shadow:0 0 0 calc(1.2px * var(--hz)) #fff;
+  align-items:center;justify-content:center;pointer-events:none;
+}
+.hot.on .ckb{display:flex}
+.hot .ckb svg{display:block;width:72%;height:72%}
+.zoom .vp .hots{top:0;left:0;right:auto;bottom:auto;transform-origin:0 0;will-change:transform;z-index:2}
+/* 같은 번호에 품번이 여럿일 때: 선택 시트 */
+.hsveil{position:fixed;inset:0;background:rgba(10,9,8,.42);z-index:57;display:none}
+.hsveil.on{display:block}
+.hssheet{
+  position:fixed;left:0;right:0;bottom:0;z-index:58;background:var(--bg);max-height:80vh;
+  border-radius:16px 16px 0 0;display:flex;flex-direction:column;padding:8px 0 calc(8px + var(--safe));
+  transform:translateY(102%);transition:transform .26s cubic-bezier(.3,.9,.3,1);box-shadow:0 -10px 40px -12px rgba(0,0,0,.4);
+}
+.hssheet.on{transform:translateY(0)}
+.hssheet .grab{width:38px;height:4px;border-radius:2px;background:var(--line-2);margin:0 auto 6px;flex:0 0 auto}
+.hssheet .hsh{display:flex;align-items:flex-start;gap:8px;padding:2px 10px 8px 18px;flex:0 0 auto}
+.hssheet .hsh .t{flex:1;min-width:0}
+.hssheet .hsh b{display:block;font-size:15px;font-weight:700;letter-spacing:-.3px}
+.hssheet .hsh span{display:block;font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.4}
+.hssheet .hsh .x{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;background:var(--panel);border:1px solid var(--line)}
+.hssheet .hsh .x svg{width:13px;height:13px}
+.hssheet .hsbody{overflow-y:auto;min-height:0;padding:0 0 4px;-webkit-overflow-scrolling:touch}
+.hssheet .hsbody .plist{padding:0 12px}
+.hssheet .hsnote{padding:8px 16px 4px;font-size:11px;line-height:1.5;color:var(--muted);margin:0}
 /* 인쇄: 도면은 찍히지 않고 안내 문구만 남긴다 */
 @media print{
-  .dia img,.dia .wm,.dia .tag,.dia .zoomhint{display:none !important}
+  .dia img,.dia .wm,.dia .tag,.dia .zoomhint,.dia .hots{display:none !important}
   .dia{display:block !important;background:#fff !important;border:1px dashed #999 !important;box-shadow:none !important;padding:16px 12px;text-align:center}
   .dia::before{content:"도면은 인쇄·저장할 수 없습니다 — 혼다 모터사이클 울산중구점 부품팀 (052-248-8011)";font-size:12px;font-weight:600;color:#555}
   .zoom,.hero-pane{display:none !important}
@@ -1272,7 +1323,7 @@ body.detail #main{display:block}
       <button id="zClose" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
     </div>
   </div>
-  <div class="vp" id="zoomVp"><img id="zoomImg" alt="부품 도면" draggable="false"><div class="wm" id="zoomWm" aria-hidden="true"></div></div>
+  <div class="vp" id="zoomVp"><img id="zoomImg" alt="부품 도면" draggable="false"><div class="wm" id="zoomWm" aria-hidden="true"></div><div class="hots" id="zoomHots"></div></div>
 </div>
 
 <div class="pkveil" id="pkveil"></div>
@@ -1284,6 +1335,16 @@ body.detail #main{display:block}
   </div>
   <div class="list" id="pkList"></div>
   <p class="hint" id="pkHint"></p>
+</div>
+
+<div class="hsveil" id="hsVeil"></div>
+<div class="hssheet" id="hsSheet" role="dialog" aria-modal="true" aria-labelledby="hsTitle">
+  <div class="grab"></div>
+  <div class="hsh">
+    <div class="t"><b id="hsTitle">같은 번호 부품 선택</b><span id="hsSub"></span></div>
+    <button class="x" id="hsX" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+  </div>
+  <div class="hsbody" id="hsBody"></div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -1380,6 +1441,9 @@ var D = window.PCX_PARTS;
 var $ = function(s,r){return (r||document).querySelector(s)};
 var $$ = function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
 var B = {};
+/* PCX125 도면 번호 핫스팟(시범). PCX125 2025 페이로드(parts.js)의 hot 필드에
+   '도면파일#칸번호' → { Ref: [[x%,y%,w%,h%], ...] } 로 들어 있고 4개 연식이 도면 칸을 공유한다. */
+var HOT = (window.PCX_PARTS && window.PCX_PARTS.hot) || {};
 
 /* ---------------- 카탈로그 (차종 · 연식) --------------
    차종이나 연식이 늘면 CATALOG 에 항목을 더한다.
@@ -2135,6 +2199,133 @@ function diaPos(b){
   var n = b.pack || 1, p = b.pos || 0;
   return n>1 ? Math.round(10000 * p / (n - 1)) / 100 : 0;   /* 4장 묶음에서도 칸이 밀리지 않게 소수 둘째 자리까지 */
 }
+
+/* ---------------- 도면 번호 터치 핫스팟 (PCX125 시범) ----------------
+   · 번호를 누르면(확대 화면 포함) → 그 번호의 주문 가능 품번이 1개면 바로 담기(+1),
+     이미 담긴 번호(빨간 체크박스)를 다시 누르면 빼기. 2개 이상이면 선택 시트를 연다.
+   · 담긴 번호는 도면 위 빨간 체크박스(테두리 + 모서리 체크)로 표시하고,
+     목록에서 담거나 빼도 syncAllBadges → syncHotStates 로 바로 맞춘다. */
+function hotKeyOf(b){ var s=String((b&&b.img)||''); return s.slice(s.lastIndexOf('/')+1)+'#'+(b.pos||0); }
+function hotMapOf(b){ return (b && HOT[hotKeyOf(b)]) || null; }
+function circNum(n){
+  n = parseInt(n,10);
+  if(n>=1 && n<=20) return String.fromCharCode(0x2460 + n - 1);
+  if(n>=21 && n<=35) return String.fromCharCode(0x3251 + n - 21);
+  if(n>=36 && n<=50) return String.fromCharCode(0x32B1 + n - 36);
+  return (isNaN(n)?'':n)+'번';
+}
+/* 블록의 현재 연식 부품에 실제로 있는 Ref 만 → 화면 좌표(%) 목록(터치 여유 포함) */
+function hotList(b){
+  var m = hotMapOf(b); if(!m) return [];
+  var has = {}; (b.parts||[]).forEach(function(p){ has[p.r] = 1; });
+  var out = [];
+  Object.keys(m).forEach(function(r){
+    if(!has[r]) return;
+    m[r].forEach(function(bx){
+      /* 상자를 가로% 단위로 환산해 여유(가로 20%·세로 18%·최소 24px 정사각)를 더한다.
+         칸 비율(W:H=2:1)이 고정이라 리사이즈·확대에서도 그대로 맞는다. */
+      var x=+bx[0], y=+bx[1], w=+bx[2], h=+bx[3], hx=h*0.5;
+      var padx=Math.max(0.20*hx, (1.36-w)/2);
+      var pady=Math.max(0.18*hx, (1.36-hx)/2);
+      out.push({ r:r, x:+(x-padx).toFixed(2), y:+((y*0.5-pady)*2).toFixed(2),
+                 w:+(w+2*padx).toFixed(2), h:+((hx+2*pady)*2).toFixed(2) });
+    });
+  });
+  return out;
+}
+function hotHtml(list){
+  if(!list.length) return '';
+  var svg='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.6l4.3 4.4L19 7.2" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  return list.map(function(h){
+    return '<button type="button" class="hot" data-r="'+esc(h.r)+'" aria-label="도면 '+esc(h.r)+'번 부품 담기" aria-pressed="false" '+
+      'style="left:'+h.x+'%;top:'+h.y+'%;width:'+h.w+'%;height:'+h.h+'%"><i class="ckb" aria-hidden="true">'+svg+'</i></button>';
+  }).join('');
+}
+/* 그 번호에서 지금 색상·연식 기준으로 주문할 수 있는 품번들 */
+function hotParts(b, ref){
+  var f = (b.parts||[]).filter(function(p){ return p.r === ref; });
+  if(f.length < 2) return f;
+  if(S.color && S.color !== 'all'){
+    var cm = f.filter(function(p){ return colorMatch(p); });
+    if(cm.length) f = cm;
+  }
+  if(S.koOnly){
+    var km = f.filter(function(p){ return !(p.q[0]==='-'||p.q[0]==='') && !koNotApplicable(p); });
+    if(km.length) f = km;
+  }
+  return f;
+}
+/* 장바구니에 담긴 Ref → 도면 위 빨간 체크박스 표시 동기화 */
+function syncHotStates(){
+  var b = S.block ? B[S.block] : null;
+  if(!b) return;
+  var on = {};
+  (b.parts||[]).forEach(function(p){ if((parseInt(S.cart[p.p],10)||0) > 0) on[p.r] = 1; });
+  $$('.hot').forEach(function(el){
+    var v = !!on[el.getAttribute('data-r')];
+    el.classList.toggle('on', v);
+    el.setAttribute('aria-pressed', v ? 'true' : 'false');
+  });
+}
+/* 같은 번호에 품번이 2개 이상일 때: 작은 선택 시트 */
+function openHotSheet(b, ref, cands){
+  $('#hsTitle').textContent = b.id+' '+circNum(ref)+' '+ref+'번 품번 선택';
+  $('#hsSub').textContent = '같은 번호에 담을 수 있는 품번이 '+cands.length+'개 있습니다. 담을 품번을 눌러 주세요.';
+  $('#hsBody').innerHTML = '<div class="plist">'+
+    '<div class="col-h"><span>Ref</span><span>품번 / 부품명</span><span style="text-align:right">주문 수량</span></div>'+
+    cands.map(function(p){ return partRow(p, false); }).join('')+'</div>'+
+    '<p class="hsnote">품번 줄이나 + 를 누르면 장바구니에 담기고, 도면 위 '+circNum(ref)+' 번호에 빨간 체크가 표시됩니다.<br>수량은 담은 뒤 − + 로 조절하고, 도면의 빨간 체크를 다시 누르면 뺍니다.</p>';
+  $('#hsSheet').classList.add('on');
+  $('#hsVeil').classList.add('on');
+  document.body.style.overflow = 'hidden';
+  var body = $('#hsBody'); if(body) body.scrollTop = 0;
+  syncAllBadges();
+}
+function closeHotSheet(){
+  var sh = $('#hsSheet'); if(sh) sh.classList.remove('on');
+  var v = $('#hsVeil'); if(v) v.classList.remove('on');
+  var zm = $('#zoom');
+  if(!(zm && zm.classList.contains('on'))) document.body.style.overflow = '';
+}
+var _hotCloseTimer = null;
+function closeHotSheetSoon(){
+  clearTimeout(_hotCloseTimer);
+  _hotCloseTimer = setTimeout(closeHotSheet, 240);
+}
+var _hotTap = {r:null, t:0};
+function hotTap(ref){
+  var b = S.block ? B[S.block] : null; if(!b) return;
+  var now = Date.now();
+  if(_hotTap.r===ref && now - _hotTap.t < 360) return;   /* 짧은 더블탭·중복 이벤트로 두 번 뒤집히지 않게 */
+  _hotTap = {r:ref, t:now};
+  var cands = hotParts(b, ref);
+  if(!cands.length) return;
+  var inCart = cands.filter(function(p){ return (parseInt(S.cart[p.p],10)||0) > 0; });
+  if(inCart.length){
+    for(var i=0;i<inCart.length;i++) setQty(inCart[i].p, 0);
+    toast(b.id+' '+circNum(ref)+' '+(inCart.length===1 ? inCart[0].p : inCart.length+'개 품번')+' 장바구니에서 뺐어요');
+    return;
+  }
+  if(cands.length === 1){
+    addPart(cands[0].p);
+    toast(b.id+' '+circNum(ref)+' '+cands[0].p+' 장바구니에 담겼어요');
+    return;
+  }
+  openHotSheet(b, ref, cands);
+}
+/* 확대 화면 탭 판정: 화면 좌표 → 칸 이미지 % 로 되돌려 핫스팟 상자를 찾는다 */
+function hotAtPoint(vp, cx, cy){
+  var b = S.block ? B[S.block] : null; if(!b || !Z.w) return null;
+  var rect = vp.getBoundingClientRect();
+  var px = ((cx - rect.left - Z.x) / Z.s) / Z.w * 100;
+  var py = ((cy - rect.top - Z.y) / Z.s) / Z.h * 100;
+  var list = hotList(b);
+  for(var i=list.length-1;i>=0;i--){
+    var h = list[i];
+    if(px>=h.x && px<=h.x+h.w && py>=h.y && py<=h.y+h.h) return h.r;
+  }
+  return null;
+}
 function openBlock(id, focusPn){
   S.block = id;
   document.body.classList.add('detail');
@@ -2153,17 +2344,19 @@ function openBlock(id, focusPn){
         '<span id="bColorChip">'+colorChipHtml()+'</span>'+
         '<button class="kotog" id="koToggle">전체 사양 보기</button></div>'+
     '</div>'+
-    '<div class="dia" id="dia"><img src="'+b.img+'" alt="'+esc(b.id+' '+b.t)+' 도면" loading="eager" draggable="false" style="object-position:50% '+diaPos(b)+'%"><div class="wm" aria-hidden="true"></div>'+
+    '<div class="dia" id="dia"><img src="'+b.img+'" alt="'+esc(b.id+' '+b.t)+' 도면" loading="eager" draggable="false" style="object-position:50% '+diaPos(b)+'%"><div class="wm" aria-hidden="true"></div><div class="hots" id="diaHots">'+hotHtml(hotList(b))+'</div>'+
       '<span class="tag">'+b.id+' · '+esc(b.t)+'</span><span class="zoomhint">탭하면 확대</span></div>'+
     '<div class="plist" id="plist">'+plistHtml(b)+'</div>'+
     '<div class="pfoot">부품명 밑 <b>1대분 5</b> 는 파츠리스트상 1대당 장착 수량('+esc(specLabel())+' '+esc(curSpec()||areaCode())+' 기준)입니다. 다른 사양만의 수량은 사양 이름과 함께 적힙니다.<br>'+
       '오른쪽 <b>+</b> 를 누르면 1개부터 담기고, 담은 뒤에는 <b>− n +</b> 로 주문 수량을 바로 조절할 수 있습니다.<br>'+
+      '도면의 <b>번호</b>를 누르면(확대 화면 포함) 바로 장바구니에 담기고 도면 위에 빨간 체크로 표시됩니다. 빨간 체크를 다시 누르면 빠지고, 같은 번호에 품번이 여럿이면 선택 창이 열립니다.<br>'+
       '도면과 품번은 Honda '+esc(curCode())+' '+curYear().year+' 파츠리스트('+esc(D.catalog)+') '+esc(D.srcLabel||'국내 정식 사양')+'에서 추출했습니다. 실제 형상·재고는 다를 수 있습니다.</div>';
   var bv = $('#blockView'); bv.innerHTML = html; bv.hidden = false;
   $('#emptyState').hidden = true;
   renderBlocks();
   syncKoToggle();
   syncAllBadges();
+  syncHotStates();
   if(focusPn){
     var el = bv.querySelector('[data-p="'+focusPn+'"]');
     if(el){ el.classList.add('flash'); setTimeout(function(){ el.scrollIntoView({block:'center',behavior:'smooth'}) },60); }
@@ -2224,6 +2417,7 @@ function syncAllBadges(){
   var btn = $('#openCart'); if(btn) btn.classList.toggle('empty', c.lines===0);
   $('#btnCopy').disabled = c.lines===0;
   $('#btnSend').setAttribute('aria-disabled', c.lines===0?'true':'false');
+  syncHotStates();   /* 도면 위 빨간 체크박스도 장바구니와 함께 맞춘다 */
 }
 
 function renderCart(){
@@ -2702,6 +2896,11 @@ function renderSearch(q){
 /* ---------------- events ---------------- */
 document.addEventListener('click', function(e){
   var t = e.target;
+  if(t && t.closest){
+    var hotEl = t.closest('.hot');
+    if(hotEl){ e.stopPropagation(); hotTap(hotEl.getAttribute('data-r')); return; }   /* 도면 번호 터치 → 담기/빼기(또는 선택 시트) */
+    if(t.closest('#hsVeil') || t.closest('#hsX')){ closeHotSheet(); return; }
+  }
   var sg = t.closest('.seg .sg');
   if(sg){ applyPick('model', sg.getAttribute('data-model')); return; }
   var pickBtn = t.closest('.fitbar .pick');
@@ -2712,14 +2911,14 @@ document.addEventListener('click', function(e){
   var more = t.closest('[data-more]');
   if(more){ var mid = more.getAttribute('data-more'); S.more[mid] = !S.more[mid]; refreshPlist(); return; }
   var add = t.closest('[data-add]');
-  if(add){ e.stopPropagation(); addPart(add.getAttribute('data-add'), add); return; }
+  if(add){ e.stopPropagation(); addPart(add.getAttribute('data-add'), add); if(t.closest('#hsBody')) closeHotSheetSoon(); return; }
   var inc = t.closest('[data-inc]');
   if(inc){ e.stopPropagation(); stepQty(inc.getAttribute('data-inc'), 1); return; }
   var dec = t.closest('[data-dec]');
   if(dec){ e.stopPropagation(); stepQty(dec.getAttribute('data-dec'), -1); return; }
   if(t.closest('.step')){ e.stopPropagation(); return; }  /* 스텝퍼 숫자 누름 → 행 클릭으로 새지 않게 */
   var part = t.closest('.part');
-  if(part){ addPart(part.getAttribute('data-p'), part); return; }
+  if(part){ addPart(part.getAttribute('data-p'), part); if(t.closest('#hsBody')) closeHotSheetSoon(); return; }
 
   var hit = t.closest('.hit');
   if(hit){ openBlock(hit.getAttribute('data-b'), hit.getAttribute('data-p')); return; }
@@ -2785,6 +2984,7 @@ var confirmClear = false;
 /* 키보드 조작(Enter·Space): 행 전체 누르기와 같은 동작 */
 document.addEventListener('keydown', function(e){
   if(e.key==='Escape'){
+    if($('#hsSheet').classList.contains('on')){ closeHotSheet(); return; }
     if($('#orderveil').classList.contains('on')){ closeOrderSheet(); return; }
     if($('#pk').classList.contains('on')){ closePicker(); return; }
     if($('#sheet').classList.contains('on')){ closeSheet(); return; }
@@ -2880,9 +3080,11 @@ function openZoom(){
   im.style.objectPosition = '50% '+diaPos(b)+'%';
   im.onload = function(){ fitZoom(); };
   im.src = b.img;
+  var zl = $('#zoomHots'); if(zl) zl.innerHTML = hotHtml(hotList(b));   /* 확대 화면에도 같은 번호 핫스팟 */
   $('#zoom').classList.add('on');
   document.body.style.overflow='hidden';
   if(im.complete) fitZoom();
+  syncHotStates();
 }
 function closeZoom(){ $('#zoom').classList.remove('on'); document.body.style.overflow=''; }
 function fitZoom(){
@@ -2895,13 +3097,18 @@ function fitZoom(){
   Z.base = s; Z.s = s; Z.x = (vp.width - w*s)/2; Z.y = (vp.height - h*s)/2;
   applyZoom();
   if(wm) wm.style.visibility='';
+  syncHotStates();
 }
 function applyZoom(){
-  var im=$('#zoomImg'), wm=$('#zoomWm');
+  var im=$('#zoomImg'), wm=$('#zoomWm'), hs=$('#zoomHots');
   var tf = 'translate('+Z.x+'px,'+Z.y+'px) scale('+Z.s+')';
   im.style.width = (Z.w||1200)+'px'; im.style.height = (Z.h||600)+'px';
   im.style.transform = tf;
   if(wm){ wm.style.width = im.style.width; wm.style.height = im.style.height; wm.style.transform = tf; }
+  if(hs){
+    hs.style.width = im.style.width; hs.style.height = im.style.height; hs.style.transform = tf;
+    hs.style.setProperty('--hz', String(1/Math.max(Z.s||1, 0.01)));   /* 확대해도 테두리·체크 뱃지 굵기를 화면 기준으로 일정하게 */
+  }
 }
 function zoomBy(f, cx, cy){
   var vp=$('#zoomVp').getBoundingClientRect();
@@ -2918,14 +3125,16 @@ $('#zClose').addEventListener('click', closeZoom);
 
 (function(){
   var vp = $('#zoomVp'), ptrs = {}, start=null, startDist=0, startS=1, startMid=null, moved=false;
+  var downT=0, downX=0, downY=0, multi=false;
   function dist(a,b){ return Math.hypot(a.x-b.x, a.y-b.y) }
   function mid(a,b){ return {x:(a.x+b.x)/2, y:(a.y+b.y)/2} }
   vp.addEventListener('pointerdown', function(e){
     vp.setPointerCapture(e.pointerId);
     ptrs[e.pointerId] = {x:e.clientX, y:e.clientY};
     var ids = Object.keys(ptrs);
-    if(ids.length===1){ start={x:e.clientX-Z.x, y:e.clientY-Z.y}; moved=false; }
+    if(ids.length===1){ start={x:e.clientX-Z.x, y:e.clientY-Z.y}; moved=false; downT=Date.now(); downX=e.clientX; downY=e.clientY; multi=false; }
     else if(ids.length===2){
+      multi=true;
       var a=ptrs[ids[0]], b=ptrs[ids[1]];
       startDist=dist(a,b); startS=Z.s; startMid=mid(a,b);
     }
@@ -2950,10 +3159,22 @@ $('#zClose').addEventListener('click', closeZoom);
     }
   });
   function up(e){ delete ptrs[e.pointerId]; if(Object.keys(ptrs).length===0){start=null;startDist=0;} }
-  vp.addEventListener('pointerup', up);
+  vp.addEventListener('pointerup', function(e){
+    var wasSingle = Object.keys(ptrs).length===1;
+    var dt = Date.now()-downT, dd = Math.abs(e.clientX-downX)+Math.abs(e.clientY-downY);
+    up(e);
+    /* 드래그·핀치 중에는 담기지 않고, 짧게 탭했을 때만 그 자리의 번호 핫스팟을 누른 것으로 본다 */
+    if(wasSingle && !moved && !multi && dt<600 && dd<9){
+      var r = hotAtPoint(vp, e.clientX, e.clientY);
+      if(r) hotTap(r);
+    }
+  });
   vp.addEventListener('pointercancel', up);
   vp.addEventListener('wheel', function(e){ e.preventDefault(); var r=vp.getBoundingClientRect(); zoomBy(e.deltaY<0?1.12:1/1.12, e.clientX-r.left, e.clientY-r.top); }, {passive:false});
-  vp.addEventListener('dblclick', function(e){ var r=vp.getBoundingClientRect(); zoomBy(1.8, e.clientX-r.left, e.clientY-r.top); });
+  vp.addEventListener('dblclick', function(e){
+    if(hotAtPoint(vp, e.clientX, e.clientY)) return;   /* 번호 위 더블탭은 확대 대신 토글로만 */
+    var r=vp.getBoundingClientRect(); zoomBy(1.8, e.clientX-r.left, e.clientY-r.top);
+  });
 })();
 
 /* ---------------- init ---------------- */
