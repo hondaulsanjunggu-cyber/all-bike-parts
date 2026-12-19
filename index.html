@@ -20,9 +20,6 @@
   --ink:#17140f; --ink-2:#413b33; --muted:#7b7367; --line:#e3ded4; --line-2:#d3ccbf;
   --shadow:0 1px 2px rgba(23,20,15,.06), 0 8px 24px -12px rgba(23,20,15,.28);
   --ok:#1f7a3f;
-  /* 카톡 붙여넣기 강조 안내(노랑·앰버) — 라이트 */
-  --ph-bg:#fff7cc; --ph-bd:#b37c00; --ph-ink:#3a2b00; --ph-sub:#6b5400;
-  --ph-key-bg:#ffdf3d; --ph-key:#241a00; --ph-glow:rgba(179,124,0,.18);
   --f-body:'Pretendard',system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
   --f-disp:'Barlow Condensed','Pretendard',system-ui,sans-serif;
   --f-mono:'JetBrains Mono',ui-monospace,'SF Mono',Menlo,monospace;
@@ -35,9 +32,6 @@
     --ink:#f5f1ea; --ink-2:#d8d2c8; --muted:#9a948a; --line:#2b2c30; --line-2:#3a3b40;
     --shadow:0 1px 2px rgba(0,0,0,.5), 0 12px 30px -14px rgba(0,0,0,.8);
     --ok:#57c98a;
-    /* 카톡 붙여넣기 강조 안내(노랑·앰버) — 다크 */
-    --ph-bg:#251f06; --ph-bd:#ffd400; --ph-ink:#ffeaa6; --ph-sub:#dcc57e;
-    --ph-key-bg:#ffd400; --ph-key:#241f06; --ph-glow:rgba(255,212,0,.16);
   }
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -600,17 +594,6 @@ body.detail #main{display:block}
 .abtn.primary{background:var(--red);color:#fff}
 .abtn.primary:active{background:var(--red-dk)}
 .abtn[disabled]{opacity:.45;pointer-events:none}
-/* 단계 번호 배지 — 버튼·안내 박스가 같은 모양(채워진 원 + 숫자)을 쓴다 */
-.bn{
-  flex:0 0 auto;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;
-  background:#fff;color:#b30400;
-  font-family:var(--f-mono);font-size:11px;font-weight:800;line-height:1;letter-spacing:0;
-}
-.abtn.ghost .bn{background:var(--ink);color:var(--panel)}
-.abtn.kakao .bn{background:#3c1e1e;color:#fee500}
-/* 버튼 두 줄 라벨: 주 동작 + 작은 보조 설명 */
-.abtn .bl{display:flex;flex-direction:column;align-items:flex-start;min-width:0;line-height:1.2;text-align:left}
-.abtn .bl i{font-style:normal;font-size:9.5px;font-weight:600;opacity:.95;letter-spacing:.1px;margin-top:1px}
 .actions .note{font-size:10.5px;color:var(--muted);text-align:center;margin:9px 0 0;line-height:1.5}
 .actions .clear{display:block;width:100%;margin-top:9px;font-size:11.5px;color:var(--muted);text-decoration:underline}
 
@@ -680,61 +663,65 @@ body.detail #main{display:block}
 .oblock{margin:0;font-family:var(--f-mono);font-size:11.5px;font-weight:600;line-height:1.6;letter-spacing:-.3px;color:var(--ink);white-space:pre;overflow-x:auto}
 .onone{font-size:11.5px;color:var(--muted);margin:2px 0 0}
 
-.tafold{margin:10px 12px 6px;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.tafold summary{display:flex;align-items:center;gap:6px;padding:9px 12px;font-size:11.5px;color:var(--ink-2);cursor:pointer;list-style:none}
-.tafold summary::-webkit-details-marker{display:none}
-.tafold summary .cv{margin-left:auto;font-size:10.5px;color:var(--muted)}
-.tafold .c{display:none}
-.tafold[open] .c{display:inline}
-.tafold[open] .o{display:none}
-.tafold textarea{
-  display:block;width:100%;height:150px;border:0;border-top:1px solid var(--line);padding:10px 12px;
-  background:var(--panel-2);color:var(--ink);font-family:var(--f-mono);font-size:11px;line-height:1.5;
-  resize:none;user-select:text;-webkit-user-select:text;
+/* 최종 주문서: 맨 위 경고 노티스 · 확인 체크 · 주문하기 주 버튼 · 접수 완료 안내 */
+.onotice{
+  margin:12px 12px 0;padding:11px 13px 12px;border-radius:12px;
+  background:var(--red-soft);border:1px solid var(--red);border-left-width:4px;color:var(--red-dk);
+  word-break:keep-all;
 }
+.onotice .on-t{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;letter-spacing:-.2px;color:var(--red-dk);line-height:1.3}
+.onotice .on-ic{
+  flex:0 0 auto;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;
+  background:var(--red);color:#fff;font-family:var(--f-mono);font-size:12px;font-weight:900;line-height:1;
+}
+.onotice p{margin:5px 0 0;font-size:12.5px;line-height:1.55;font-weight:500;color:var(--ink)}
+.onotice p strong{color:var(--red-dk);font-weight:800}
 .ofoot{padding:10px 12px calc(12px + var(--safe));border-top:1px solid var(--line);background:var(--bg);display:flex;flex-direction:column;gap:8px;flex:0 0 auto}
-.ofoot .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.abtn.kakao{background:#fee500;color:#3c1e1e}
-/* 카톡을 쓰지 않는 손님용 문자(SMS) 보내기 버튼 */
-.abtn.sms{background:#1f7a4d;color:#fff}
-.abtn.sms:active{background:#15603b}
-.abtn.sms .bl{align-items:center;text-align:center}
-.smsnote{margin:0;font-size:10.5px;line-height:1.5;color:var(--muted);text-align:center;word-break:keep-all}
-/* 주문서 복사 후 나타나는 공식 부품팀 카톡방 링크 */
-.okopen{display:none;font-size:13px;letter-spacing:-.3px;padding:11px 8px;line-height:1.25;text-align:center}
-.okopen.on{display:flex}
-.okopen .bl{align-items:center;text-align:center}
+#orderFormView[hidden],#orderDone[hidden],.ofoot[hidden]{display:none}
+.oconfirm{
+  display:flex;align-items:center;gap:9px;padding:10px 11px;border-radius:11px;
+  border:1px solid var(--line-2);background:var(--panel);cursor:pointer;
+  font-size:12.5px;font-weight:700;color:var(--ink);line-height:1.35;letter-spacing:-.2px;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;
+}
+.oconfirm input{
+  -webkit-appearance:none;appearance:none;flex:0 0 auto;position:relative;width:22px;height:22px;margin:0;
+  border:2px solid var(--line-2);border-radius:6px;background:var(--panel);cursor:pointer;
+}
+.oconfirm input:checked{background:var(--red);border-color:var(--red)}
+.oconfirm input:checked::after{
+  content:'';position:absolute;left:5px;top:1px;width:6px;height:11px;
+  border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg);
+}
+.oconfirm input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.abtn.order-main{
+  width:100%;min-height:52px;padding:13px 12px;border-radius:12px;
+  background:var(--red);color:#fff;font-weight:800;letter-spacing:-.4px;
+  font-size:clamp(13px,3.65vw,15px);line-height:1.28;text-align:center;word-break:keep-all;
+  box-shadow:0 6px 16px -8px rgba(225,6,0,.55);
+}
+.abtn.order-main:active{background:var(--red-dk)}
+.abtn.order-main[disabled]{opacity:.42;box-shadow:none;pointer-events:none}
 .ostatus{font-size:10.5px;line-height:1.5;color:var(--muted);margin:0;text-align:center;word-break:keep-all;transition:color .2s}
-.ostatus.ok{color:var(--ok)}
 .ostatus.warn{color:var(--red-dk)}
-/* ④ 카톡 붙여넣기 안내 — 카톡방 열기 버튼 바로 아래. 라이트/다크 모두 노랑·앰버 테두리 + 굵은 글씨 */
-.pastehint{
-  display:flex;flex-direction:column;gap:5px;
-  padding:9px 11px 10px;border-radius:12px;
-  background:var(--ph-bg);border:2px solid var(--ph-bd);color:var(--ph-ink);
-  box-shadow:0 0 0 3px var(--ph-glow),0 4px 14px -6px rgba(80,60,0,.35);
+/* 접수 완료 화면 — 주문이 접수되면 주문서·체크·버튼 대신 보여 준다 */
+.odone{padding:26px 16px 24px;text-align:center}
+.odone .ic{width:58px;height:58px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;background:var(--ok);color:#fff;box-shadow:0 8px 20px -10px rgba(31,122,63,.6)}
+.odone .ic svg{width:30px;height:30px;display:block}
+.odone h4{margin:0;font-size:20px;font-weight:800;letter-spacing:-.5px;line-height:1.3;color:var(--ink)}
+.odone .sub{margin:5px 0 0;font-size:14px;font-weight:700;letter-spacing:-.2px;color:var(--ink-2)}
+.odone .pay{
+  margin:16px 0 0;padding:11px 12px;border-radius:11px;text-align:center;
+  background:var(--red-soft);border:1px solid var(--red);border-left-width:4px;
+  color:var(--red-dk);font-size:13px;font-weight:800;line-height:1.45;word-break:keep-all;
 }
-.pastehint .ph-head{display:flex;align-items:center;gap:6px;min-width:0}
-.pastehint .ph-n{
-  flex:0 0 auto;display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;
-  background:var(--ph-ink);color:var(--ph-bg);
-  font-family:var(--f-mono);font-size:11.5px;font-weight:800;line-height:1;letter-spacing:0;
-}
-.pastehint .ph-tag{font-size:9.5px;font-weight:800;letter-spacing:.5px;color:var(--ph-sub);text-transform:uppercase}
-.pastehint .ph-ic{margin-left:auto;flex:0 0 auto;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--ph-bd);color:var(--ph-bg)}
-.pastehint .ph-ic svg{width:12px;height:12px;display:block}
-.pastehint .ph-h{font-size:13px;font-weight:800;line-height:1.35;letter-spacing:-.3px;color:var(--ph-ink);word-break:keep-all}
-.pastehint .ph-h em{font-style:normal;font-weight:800;background:var(--ph-key-bg);color:var(--ph-key);border-radius:5px;padding:1px 4px;white-space:nowrap}
-.pastehint .ph-flow{display:flex;align-items:center;flex-wrap:wrap;gap:4px 5px;margin:1px 0 0}
-.pastehint .ph-flow em{
-  font-style:normal;font-weight:800;font-size:12px;line-height:1.25;letter-spacing:-.2px;white-space:nowrap;
-  background:var(--ph-key-bg);color:var(--ph-key);border-radius:6px;padding:2px 7px;
-  box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);
-}
-.pastehint .ph-flow .ar{font-size:12px;font-weight:800;color:var(--ph-bd)}
-.pastehint .ph-flow .done{font-size:11.5px;font-weight:800;color:var(--ph-ink);letter-spacing:-.2px}
-.pastehint .ph-b{margin:0;font-size:11px;line-height:1.5;color:var(--ph-sub);word-break:keep-all}
-.pastehint .ph-b b{font-weight:800;color:var(--ph-ink)}
+.odone .time{margin:12px 0 0;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:12px 13px}
+.odone .time h5{margin:0 0 7px;font-size:11px;font-weight:700;letter-spacing:.3px;color:var(--muted)}
+.odone .time ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.odone .time li{position:relative;padding-left:12px;font-size:12.5px;line-height:1.45;color:var(--ink-2);word-break:keep-all}
+.odone .time li::before{content:'';position:absolute;left:2px;top:.62em;width:4px;height:4px;border-radius:50%;background:var(--red)}
+.odone .time li b{color:var(--ink);font-weight:800}
+.odone .call{margin:14px 0 0;font-size:11.5px;color:var(--muted)}
 .field.bad input{border-color:var(--red);box-shadow:0 0 0 3px rgba(225,6,0,.12)}
 .field .req{color:var(--red);font-weight:700}
 
@@ -1353,11 +1340,10 @@ body.detail #main{display:block}
           주문서 미리보기
         </button>
         <button class="abtn primary" id="btnSend" type="button">
-          <span class="bn" aria-hidden="true">1</span>
           주문 요청하기
         </button>
       </div>
-      <p class="note" id="sendNote">성함·핸드폰번호·차대번호와 담은 부품이 <b>최종 주문요청서</b> 한 장으로 정리됩니다.<br>주문서에서 <b>카톡으로 보내기 → 카톡방 열기 → 붙여넣기</b> 순서로 보내면 끝납니다.<br>카톡을 안 쓰시면 <b>문자로 보내기</b>를 눌러 전송해 주세요.</p>
+      <p class="note" id="sendNote">성함·핸드폰번호·차대번호와 담은 부품이 <b>최종 주문요청서</b> 한 장으로 정리됩니다.<br>최종 주문서에서 내용을 확인한 뒤 <b>혼다 모터사이클 울산중구점 부품팀에게 주문하기</b>를 눌러 주세요.</p>
       <button class="clear" id="btnClear">장바구니 비우기</button>
     </div>
   </section>
@@ -1418,43 +1404,36 @@ body.detail #main{display:block}
       <button class="x" id="orderX" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
     </div>
     <div class="obody" id="orderBody">
-      <div id="orderCard"></div>
-      <details class="tafold" id="orderTaFold">
-        <summary>복사용 주문서 텍스트<span class="cv"><span class="o">펼치기</span><span class="c">접기</span></span></summary>
-        <textarea id="orderTa" readonly spellcheck="false" aria-label="복사용 주문서 텍스트"></textarea>
-      </details>
-    </div>
-    <div class="ofoot">
-      <div class="two">
-        <button class="abtn ghost" id="orderCopy">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="9" y="9" width="11" height="12" rx="2"/><path d="M15 5H6a2 2 0 0 0-2 2v9"/></svg>
-          주문서만 복사
-        </button>
-        <button class="abtn kakao" id="orderKakao">
-          <span class="bn" aria-hidden="true">2</span>
-          <span class="bl">카톡으로 보내기<i>주문서 복사</i></span>
-        </button>
-      </div>
-      <a class="abtn sms" id="orderSms" href="sms:01055162069">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H10l-4.5 3v-3H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M7.5 10h9M7.5 13h6"/></svg>
-        <span class="bl">문자로 보내기 (010-5516-2069)<i>주문서 내용이 문자에 미리 적힙니다</i></span>
-      </a>
-      <p class="smsnote" id="smsNote">카톡을 안 쓰시면 문자로 보내기를 눌러 전송해 주세요.</p>
-      <p class="ostatus" id="orderStatus"></p>
-      <a class="abtn kakao okopen" id="orderKakaoOpen" href="https://pf.kakao.com/_IlLvX/chat" target="_blank" rel="noopener">
-        <span class="bn" aria-hidden="true">3</span>
-        <span class="bl">혼다모터사이클울산중구점 부품팀 카톡방 열기</span>
-      </a>
-      <div class="pastehint" id="orderPasteHint" role="note">
-        <div class="ph-head">
-          <span class="ph-n" aria-hidden="true">4</span>
-          <span class="ph-tag">마지막 단계</span>
-          <span class="ph-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="5" width="11" height="15" rx="2.2"/><path d="M9.6 5V3.9a1.7 1.7 0 0 1 1.7-1.7h1.4a1.7 1.7 0 0 1 1.7 1.7V5"/><path d="M9.4 10.6h5.2M9.4 14h3.1"/></svg></span>
+      <div id="orderFormView">
+        <div class="onotice" id="orderNotice" role="alert">
+          <b class="on-t"><span class="on-ic" aria-hidden="true">!</span>주문 전 꼭 확인해 주세요</b>
+          <p>차대번호·연식·차종·색상 코드를 정확히 확인한 뒤 주문해 주세요. <strong>부품 주문이 완료된 시점부터 교환·반품·환불은 절대 되지 않습니다.</strong> 신중히 결정해 주세요.</p>
         </div>
-        <b class="ph-h">카톡방이 열리면 <em>채팅창을 길게</em> 눌러 주세요</b>
-        <div class="ph-flow"><em>[붙여넣기]</em><span class="ar">→</span><em>[전송]</em><span class="done">만 누르면 끝!</span></div>
-        <p class="ph-b" id="orderPasteBody"><b>[붙여넣기]</b>와 <b>[클립보드]</b>가 뜨는데 <b>[붙여넣기]</b>만 누르면 됩니다. 먼저 위 <b>카톡으로 보내기</b>를 눌러 주문서를 복사해 두세요.</p>
+        <div id="orderCard"></div>
       </div>
+      <div class="odone" id="orderDone" hidden>
+        <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg></div>
+        <h4>주문이 접수되었습니다</h4>
+        <p class="sub">매장에서 확인 후 연락드립니다</p>
+        <p class="pay">입금 처리가 확인된 뒤에 부품 주문이 확정됩니다</p>
+        <div class="time">
+          <h5>소요 기간 안내</h5>
+          <ul>
+            <li><b>국내 재고분</b> : 영업일 기준 2~3일</li>
+            <li>공휴일·주말이 끼면 그만큼 더 걸립니다</li>
+            <li><b>해외 발송(해외 재고·백오더)</b> : 수개월 소요될 수 있습니다</li>
+          </ul>
+        </div>
+        <p class="call">문의 052-248-8011 (내선 3번 부품팀)</p>
+      </div>
+    </div>
+    <div class="ofoot" id="orderFoot">
+      <label class="oconfirm" for="orderConfirm">
+        <input type="checkbox" id="orderConfirm">
+        <span>위 내용을 확인했습니다</span>
+      </label>
+      <button class="abtn order-main" id="orderSubmit" type="button" disabled>혼다 모터사이클 울산중구점 부품팀에게 주문하기</button>
+      <p class="ostatus" id="orderStatus" role="status"></p>
     </div>
   </div>
 </div>
@@ -2612,7 +2591,7 @@ function requester(){
   return { name:($('#fName').value||'').trim(), tel:($('#fTel').value||'').trim(),
            vin:($('#fVin').value||'').trim(), memo:($('#fMemo').value||'').trim() };
 }
-/* 주문 품목: 화면의 주문요청서와 복사용 텍스트가 같은 순서·같은 번호를 쓴다.
+/* 주문 품목: 화면의 주문요청서와 접수 메일 원문(orderText)이 같은 순서·같은 번호를 쓴다.
    블록(E-02 …) 순서대로 담은 부품 → 맨 뒤에 직접 추가 품목. */
 function orderItems(){
   var out = [], byBlock = {};
@@ -2696,26 +2675,21 @@ function orderText(){
 }
 
 /* ---------------- 최종 주문요청서 (한눈에 보기) ---------------- */
-/* 부품팀 공식 카카오 채널 1:1 채팅방 (혼다모터사이클울산중구점부품팀)
-   주소는 페이지 아래 <a id="orderKakaoOpen" href=...> 에 직접 쓴다. */
-var KAKAO_ROOM_NAME = '혼다모터사이클울산중구점 부품팀';
 
-/* ---------------- 주문 백업 웹훅 (Apps Script 자동 저장) ----------------
+/* ---------------- 주문 접수 웹훅 (Apps Script 자동 저장) ----------------
    Apps Script 웹 앱(실행: 나 / 액세스: 모든 사용자) 주소.
-   주문 1건 = POST 1회. 같은 주문 내용(해시)은 다시 보내지 않는다. 화면에는 표시하지 않고 뒤에서만 기록한다.
+   최종 주문서에서 ‘확인했습니다’에 체크하고 [혼다 모터사이클 울산중구점 부품팀에게 주문하기]를 누르면
+   주문 1건 = POST 1회로 시트에 저장된다. 같은 주문 내용(해시)은 다시 보내지 않는다.
    배포본: work/pcx125-parts-build/apps_script_order_webhook.gs          */
 var ORDER_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbzpWXLeZuw18fTP79ihSxzd2SBmjuurvgU_ja8A3hyMk_ZPq9ufG9EIgaivnAJmdn4/exec';
 var SENT_KEY = 'order.sent';     /* { 해시: {row:저장번호, when:저장일시} } — 최근 40건만 남긴다 */
 var SENT_MAX = 40;
 
 var OSTATUS = {
-  idle: '‘카톡으로 보내기’ → ‘카톡방 열기’ → 붙여넣기 순서로 보내거나, 카톡을 안 쓰시면 ‘문자로 보내기’를 눌러 전송해 주세요.',
-  sending: '주문서를 보내는 중입니다…',
-  copied: '✅ 주문서를 복사했습니다 · 아래 ‘카톡방 열기’를 누르고 붙여넣어 주세요.',
-  manual: '복사가 막혔어요 · ‘복사용 주문서 텍스트’를 펼쳐 길게 눌러 [전체 선택] 후 복사해 주세요.',
-  fail: '주문서를 보내지 못했습니다 · ‘주문서만 복사’ 후 카톡방이나 문자로 보내 주세요.'
+  idle: '위 내용을 확인한 뒤 ‘확인했습니다’에 체크하고 주문하기를 눌러 주세요.',
+  sending: '주문을 보내는 중입니다…',
+  fail: '주문을 보내지 못했습니다 · 잠시 후 다시 시도해 주시거나 052-248-8011 (내선 3번 부품팀)으로 연락해 주세요.'
 };
-function acceptedText(row){ return '✅ 주문 접수 완료 (접수번호 #'+row+')'; }
 
 /* 접수할 주문 내용 — Apps Script doPost 가 받는 형식 그대로 */
 function orderPayload(){
@@ -2750,23 +2724,46 @@ function sentSave(h, rec){
   while(keys.length > SENT_MAX) delete m[keys.shift()];
   try{ LS.setItem(SENT_KEY, JSON.stringify(m)); }catch(e){}
 }
-/* 주문 1건을 뒤에서 조용히 저장한다(Apps Script 웹훅).
-   - 이미 같은 내용을 저장했으면 다시 보내지 않는다.
-   - opts.silent: 화면 상태 문구를 바꾸지 않는다 (버튼 클릭과 함께 자동 저장할 때).
-   - opts.suffix: 화면에 보여 줄 때 저장 문구 뒤에 덧붙일 말.
-   돌려주는 값: 'sent'(이미 저장됨) · 'sending'(보내는 중) · 'fail'(보낼 수 없음) */
-function acceptOrder(opts){
-  opts = opts || {};
+var ORDER_BUSY = false;
+/* 주문하기 버튼 활성/비활성: 확인 체크 전이거나 보내는 중이면 비활성 */
+function syncOrderSubmit(){
+  var b = $('#orderSubmit'), c = $('#orderConfirm');
+  if(b) b.disabled = ORDER_BUSY || !(c && c.checked);
+}
+function setOrderSending(on){ ORDER_BUSY = !!on; syncOrderSubmit(); }
+/* 최종 주문서 화면 초기화 — 열 때마다 확인 체크를 풀고 주문하기 버튼을 잠근다 */
+function resetOrderForm(){
+  var fv = $('#orderFormView'), dn = $('#orderDone'), ft = $('#orderFoot');
+  if(fv) fv.hidden = false;
+  if(dn) dn.hidden = true;
+  if(ft) ft.hidden = false;
+  var c = $('#orderConfirm'); if(c) c.checked = false;
+  setOrderSending(false);
+}
+/* 주문 접수 완료 화면 — 주문서·체크·버튼 대신 접수 안내를 보여 준다 */
+function showOrderAccepted(){
+  var fv = $('#orderFormView'), dn = $('#orderDone'), ft = $('#orderFoot');
+  if(fv) fv.hidden = true;
+  if(ft) ft.hidden = true;
+  if(dn) dn.hidden = false;
+  ORDER_BUSY = false;
+  setOrderStatus('', '');
+  var body = $('#orderBody'); if(body) body.scrollTop = 0;
+}
+/* 주문 접수: [혼다 모터사이클 울산중구점 부품팀에게 주문하기] 버튼에서 부른다.
+   Apps Script 웹훅으로 주문 1건을 보내 시트에 한 줄 추가한다.
+   - 이미 같은 내용을 접수했으면 다시 보내지 않고 접수 완료 화면을 보여 준다.
+   - 성공하면 접수 후 안내 화면, 실패하면 다시 시도할 수 있게 안내 문구를 보여 준다.
+   돌려주는 값: 'sent'(이미 접수됨) · 'sending'(보내는 중) · 'fail'(보낼 수 없음) */
+function acceptOrder(){
   var p = orderPayload(), h = orderHash(p), sent = sentMap()[h];
-  if(sent && sent.row){
-    if(!opts.silent) setOrderStatus(acceptedText(sent.row)+(opts.suffix||''), 'ok');
-    return 'sent';
-  }
+  if(sent && sent.row){ showOrderAccepted(); return 'sent'; }
   if(typeof fetch !== 'function'){
-    if(!opts.silent){ setOrderStatus(OSTATUS.fail, 'warn'); showKakaoRoom(true); setPasteHint('manual'); }
+    setOrderSending(false);
+    setOrderStatus(OSTATUS.fail, 'warn');
     return 'fail';
   }
-  if(!opts.silent) setOrderStatus(OSTATUS.sending, '');
+  setOrderStatus(OSTATUS.sending, '');
   try{
     fetch(ORDER_WEBHOOK_URL, {
       method:'POST',
@@ -2777,37 +2774,34 @@ function acceptOrder(opts){
       .then(function(j){
         if(j && j.ok && j.row){
           sentSave(h, { row:j.row, when:j.when||'' });
-          if(!opts.silent) setOrderStatus(acceptedText(j.row)+(opts.suffix||''), 'ok');
+          showOrderAccepted();
           return;
         }
-        if(!opts.silent){
-          setOrderStatus(OSTATUS.fail+(j && j.error ? ' ('+j.error+')' : ''), 'warn');
-          showKakaoRoom(true); setPasteHint('manual');
-        }
+        setOrderSending(false);
+        setOrderStatus(OSTATUS.fail+(j && j.error ? ' ('+j.error+')' : ''), 'warn');
       })
       .catch(function(){
-        if(!opts.silent){ setOrderStatus(OSTATUS.fail, 'warn'); showKakaoRoom(true); setPasteHint('manual'); }
+        setOrderSending(false);
+        setOrderStatus(OSTATUS.fail, 'warn');
       });
   }catch(e){
-    if(!opts.silent){ setOrderStatus(OSTATUS.fail, 'warn'); showKakaoRoom(true); setPasteHint('manual'); }
+    setOrderSending(false);
+    setOrderStatus(OSTATUS.fail, 'warn');
     return 'fail';
   }
   return 'sending';
 }
-/* 카톡 붙여넣기 안내 문구: 제목·단계 칩은 HTML에 고정, 이 본문만 복사 결과에 따라 바꿈다. */
-var PHINT = {
-  copied: '주문서가 복사되었습니다. 채팅창을 길게 누르면 <b>[붙여넣기]</b>와 <b>[클립보드]</b>가 뜨는데, <b>[붙여넣기]</b>만 누르면 돼요.',
-  manual: '위 <b>복사용 주문서 텍스트</b>를 펼쳐 길게 눌러 <b>[전체 선택]</b> → <b>[복사]</b> 한 뒤, 채팅창에서 <b>[붙여넣기]</b>만 누르면 돼요.'
-};
-function setPasteHint(kind){
-  var el = $('#orderPasteBody'); if(!el) return;
-  var t = PHINT[kind]; if(!t) return;
-  el.innerHTML = t;
-}
-/* 카톡방 링크: 파일에 적어 둔 <a href>를 보여 주기만 한다 (스크립트로 링크를 만들지 않는다). */
-function showKakaoRoom(on){
-  var a = $('#orderKakaoOpen'); if(!a) return;
-  if(on) a.classList.add('on'); else a.classList.remove('on');
+/* 주문하기 주 버튼: 확인 체크 전에는 동작하지 않는다. */
+function submitOrder(){
+  if(ORDER_BUSY) return false;
+  var c = $('#orderConfirm');
+  if(!c || !c.checked){ toast('‘확인했습니다’에 체크해 주세요'); return false; }
+  if(!requireRequester()) return false;
+  if(cartCount().lines===0){ toast('담은 부품이 없습니다'); return false; }
+  saveInfo();
+  setOrderSending(true);
+  acceptOrder();
+  return true;
 }
 function setOrderStatus(msg, kind){
   var el = $('#orderStatus'); if(!el) return;
@@ -2895,49 +2889,9 @@ function orderCardHtml(){
     (codes.length ? '<div class="osec oreq"><h5>발주용 품번</h5><div class="oblock">'+esc(codes.join('\n'))+'</div></div>' : '')+
   '</div>';
 }
-function orderTextForSend(){
-  var txt = orderText();
-  var ta = $('#orderTa'); if(ta) ta.value = txt;
-  try{ LS.setItem('order.last', txt); }catch(e){}
-  return txt;
-}
-function selectOrderText(){
-  var fold = $('#orderTaFold'); if(fold) fold.open = true;
-  var ta = $('#orderTa'); if(!ta) return;
-  try{ ta.focus(); ta.setSelectionRange(0, ta.value.length); }catch(e){}
-}
-function legacyCopy(txt){
-  try{
-    var fold = $('#orderTaFold'); if(fold) fold.open = true;
-    var ta = $('#orderTa'); if(!ta) return false;
-    ta.value = txt;
-    if(ta.focus) ta.focus();
-    if(ta.select) ta.select();
-    if(ta.setSelectionRange) ta.setSelectionRange(0, ta.value.length);
-    return !!(document.execCommand && document.execCommand('copy'));
-  }catch(e){ return false; }
-}
-/* 클립보드 복사: 성공 여부를 cb(true/false) 로 돌려준다. */
-function copyOrderText(cb){
-  var txt = orderTextForSend(), done = false;
-  function finish(ok){ if(done) return; done = true; if(cb) cb(!!ok); }
-  try{
-    if(navigator.clipboard && navigator.clipboard.writeText){
-      var p = navigator.clipboard.writeText(txt);
-      if(p && typeof p.then === 'function'){
-        p.then(function(){ finish(true) }, function(){ finish(legacyCopy(txt)) });
-        return;
-      }
-      finish(true); return;
-    }
-  }catch(e){}
-  finish(legacyCopy(txt));
-}
-function openOrderSheet(opts){
-  opts = opts || {};
-  orderTextForSend();
+function openOrderSheet(){
   $('#orderCard').innerHTML = orderCardHtml();
-  var fold = $('#orderTaFold'); if(fold) fold.open = !!opts.text;
+  resetOrderForm();
   var inf = requester();
   if(!inf.name || !inf.tel || !inf.vin) setOrderStatus('주문자 정보(성함·핸드폰번호·차대번호)가 비어 있습니다. 보내기 전에 장바구니에서 채워 주세요.', 'warn');
   else setOrderStatus(OSTATUS.idle, '');
@@ -2950,39 +2904,6 @@ function closeOrderSheet(){
   $('#orderveil').classList.remove('on');
   var sheetOn = $('#sheet').classList.contains('on'), pkOn = $('#pk').classList.contains('on');
   if(!sheetOn && !pkOn && !isWide()) document.body.style.overflow = '';
-}
-/* 카톡으로 보내기: 주문서를 클립보드에 복사하고, 공식 부품팀 카톡방 링크를 띄운다.
-   같은 주문은 뒤에서 조용히 백업 저장한다.
-   (미니앱 WebView처럼 클립보드가 막히면 복사용 텍스트를 펼쳐 전체 선택을 안내) */
-function sendToKakao(){
-  if(!requireRequester()) return false;
-  orderTextForSend();
-  showKakaoRoom(true);   /* 링크는 누르는 즉시 뜬다 (복사 성공 여부와 무관) */
-  copyOrderText(function(ok){
-    setPasteHint(ok ? 'copied' : 'manual');
-    if(!ok){ selectOrderText(); toast('복사가 막혀 있어요 — 주문서를 길게 눌러 전체 선택 후 복사해 주세요'); }
-  });
-  acceptOrder({ silent:true });
-  return true;
-}
-
-/* 문자(SMS)로 보내기: 카톡을 쓰지 않는 손님용.
-   휴대폰 문자 앱에 주문서(orderText) 전체를 미리 채워 연다.
-   Android 는 sms:<번호>?body=…, iOS 는 sms:<번호>&body=… (같은 주문은 뒤에서 조용히 백업 저장) */
-var ORDER_SMS_TEL = '010-5516-2069';
-var ORDER_SMS_DIGITS = '01055162069';
-function smsHref(txt, ua){
-  ua = ua || (typeof navigator !== 'undefined' && navigator.userAgent) || '';
-  var ios = /iPad|iPhone|iPod/.test(ua);
-  return 'sms:' + ORDER_SMS_DIGITS + (ios ? '&' : '?') + 'body=' + encodeURIComponent(txt);
-}
-function sendToSms(){
-  if(!requireRequester()) return false;
-  var txt = orderTextForSend();
-  var a = $('#orderSms'); if(a) a.setAttribute('href', smsHref(txt));
-  acceptOrder({ silent:true });
-  setOrderStatus('문자 앱이 열리면 [전송]을 눌러 주세요.', '');
-  return true;
 }
 
 /* ---------------- search ---------------- */
@@ -3110,19 +3031,9 @@ document.addEventListener('click', function(e){
     $('#addPn').value=''; $('#addDesc').value=''; $('#addQty').value='1';
     toast('직접 추가했습니다'); return;
   }
-  if(t.closest('#btnCopy')){ openOrderSheet({text:true}); return; }
+  if(t.closest('#btnCopy')){ openOrderSheet(); return; }
   if(t.closest('#orderX') || (t.target && t.target.id==='orderveil')){ closeOrderSheet(); return; }
-  if(t.closest('#orderCopy')){
-    copyOrderText(function(ok){
-      setOrderStatus(ok ? OSTATUS.copied : OSTATUS.manual, ok ? 'ok' : 'warn');
-      setPasteHint(ok ? 'copied' : 'manual');
-      showKakaoRoom(true);          /* 복사만 해도 3 카톡방 열기로 바로 이어진다 */
-      if(!ok) selectOrderText(); else toast('주문서를 복사했습니다');
-    });
-    return;
-  }
-  if(t.closest('#orderKakao')){ sendToKakao(); return; }
-  if(t.closest('#orderSms')){ if(!sendToSms()){ if(e && e.preventDefault) e.preventDefault(); } return; }
+  if(t.closest('#orderSubmit')){ submitOrder(); return; }
   if(t.closest('#btnClear')){
     if(!confirmClear) { confirmClear = true; t.closest('#btnClear').textContent='한 번 더 누르면 비웁니다'; setTimeout(function(){ confirmClear=false; var b=$('#btnClear'); if(b) b.textContent='장바구니 비우기'; },2600); return; }
     S.cart={}; S.custom=[];
@@ -3180,7 +3091,8 @@ $('#q').addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.target.b
 });
 
 /* 주문 요청하기: 주문자 필수값(성함/상호·핸드폰번호·차대번호)을 먼저 확인한 뒤
-   바로 채팅으로 보내지 않고 최종 주문요청서 화면을 연다. */
+   최종 주문요청서 화면을 연다. 실제 접수는 그 화면에서 경고를 확인하고
+   [혼다 모터사이클 울산중구점 부품팀에게 주문하기]를 눌렀을 때만 보낸다. */
 $('#btnSend').addEventListener('click', function(e){
   if(e && e.preventDefault) e.preventDefault();
   saveInfo();
@@ -3188,8 +3100,10 @@ $('#btnSend').addEventListener('click', function(e){
   if(cartCount().lines===0){ toast('담은 부품이 없습니다'); return; }
   if(!requireRequester()) return;
   openOrderSheet();
-  acceptOrder({ silent:true });   /* 1 주문 요청하기: 뒤에서 조용히 백업 저장 */
 });
+
+/* 최종 주문서의 ‘확인했습니다’ 체크박스 — 체크해야만 주문하기 버튼이 열린다 */
+$('#orderConfirm').addEventListener('change', function(){ syncOrderSubmit(); });
 
 /* ---------------- sheet ---------------- */
 function openSheet(){
@@ -3212,7 +3126,7 @@ function layout(){
 
 /* ---------------- 도면 보호: 우클릭·드래그·저장 방지 ----------------
    도면 영역(.dia·확대 #zoom)과 이미지에만 적용한다. 입력칸(fName·fTel·fVin·fMemo)과
-   주문서 미리보기·복사 영역(#orderTa 등)의 입력·텍스트 선택은 그대로 둔다. */
+   최종 주문서(#orderCard)의 텍스트 선택은 그대로 둔다. */
 function protEl(t){
   if(!t) return false;
   if(t.tagName==='IMG') return true;
@@ -3339,7 +3253,7 @@ function renderFoot(){
     '<div class="stat"><b>'+D.counts.blocks+'</b><span>부품 블록</span></div>'+
     '<div class="stat"><b>'+D.counts.parts+'</b><span>부품 항목</span></div>'+
     '<div class="stat"><b>'+D.colors.length+'</b><span>차체 색상</span></div>';
-  $('#navFoot').innerHTML = 'Honda '+esc(m.name)+' '+esc(curCode())+' '+y.year+' 파츠리스트 ('+esc(D.catalog)+')<br>ENGINE '+D.counts.engine+'블록 · FRAME '+D.counts.frame+'블록 · 총 '+D.counts.parts+'개 항목<br><br>'+esc(specLabel())+' '+esc(curSpec()||areaCode())+' (사양코드 '+esc(areaCode())+') · 차대번호 '+esc(curVin()||'')+'<br>부품 문의 052-248-8011 (내선 1번 영업팀)';
+  $('#navFoot').innerHTML = 'Honda '+esc(m.name)+' '+esc(curCode())+' '+y.year+' 파츠리스트 ('+esc(D.catalog)+')<br>ENGINE '+D.counts.engine+'블록 · FRAME '+D.counts.frame+'블록 · 총 '+D.counts.parts+'개 항목<br><br>'+esc(specLabel())+' '+esc(curSpec()||areaCode())+' (사양코드 '+esc(areaCode())+') · 차대번호 '+esc(curVin()||'')+'<br>부품 문의 052-248-8011 (내선 3번 부품팀)';
 }
 
 function init(){
