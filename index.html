@@ -415,6 +415,29 @@ body.detail #main{display:block}
 }
 .part .bg.warn{color:var(--red-dk);border-color:rgba(225,6,0,.28);background:var(--red-soft)}
 .part .bg.sn{color:var(--ink-2);border-color:var(--line-2);font-family:var(--f-mono);letter-spacing:-.2px}
+/* 소비자가(SRP) · 판매중지 배지 · 대체품 (단가 없음 · 공개 SRP만) */
+.prow{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:3px}
+.srp{font-family:var(--f-mono);font-size:12px;font-weight:700;color:var(--ink);letter-spacing:-.2px;white-space:nowrap}
+.srp.off{
+  font-family:var(--f-disp);font-size:10px;font-weight:800;letter-spacing:.2px;line-height:1.35;
+  color:var(--red-dk);background:var(--red-soft);border:1px solid rgba(225,6,0,.35);border-radius:4px;padding:1px 8px;
+}
+.subpn{
+  font-family:var(--f-mono);font-size:10px;font-weight:600;color:var(--ink-2);
+  background:var(--panel-2);border:1px dashed var(--line-2);border-radius:4px;padding:0 5px;white-space:nowrap;
+}
+.sres .hit .prow{margin-top:2px}
+.citem .prow{margin-top:3px}
+.otbl td .prow{margin-top:1px}
+.otbl td .srp{font-size:10.5px}
+.csum{margin:10px 16px 4px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.csum-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:12px;font-weight:650;color:var(--ink-2)}
+.csum-row i{font-style:normal;font-family:var(--f-disp);font-size:9px;letter-spacing:.8px;color:var(--muted);margin-left:4px;text-transform:uppercase}
+.csum-v{font-family:var(--f-mono);font-size:15px;font-weight:700;color:var(--ink);white-space:nowrap}
+.cnote{margin:4px 0 0;font-size:10.5px;line-height:1.45;color:var(--red-dk)}
+.otot .lbl i{font-style:normal;font-family:var(--f-disp);font-size:9px;letter-spacing:.8px;color:var(--muted);margin-left:4px;text-transform:uppercase}
+.otot.srpt{border-top:1px dashed var(--line-2)}
+.srpnote{margin:0;padding:6px 12px 8px;background:var(--panel-2);border-top:1px solid var(--line);font-size:10.5px;line-height:1.45;color:var(--red-dk)}
 /* 파츠리스트 기준 수량 (참고용) */
 .plq{
   font-family:var(--f-mono);font-size:10px;letter-spacing:-.2px;color:var(--muted);
@@ -1900,6 +1923,47 @@ function pnHtml(p){
   return esc(pn);
 }
 function koNotApplicable(p){ return !!p.c && p.c.split(',').indexOf(areaCode())<0 }
+/* ---------------- 소비자가(SRP) · 판매중지 · 대체품 ----------------
+   각 연식 페이로드(D)의 srp 맵: { 하이픈 없는 대문자 품번: 소비자가(SRP) } — 0 이면 판매중지(가격 없음).
+   sub 맵: { 품번: 대체품 품번 }. 단가는 넣지 않는다(공개 부품팀 사이트는 SRP만). */
+function pnNorm(s){ return String(s==null?'':s).replace(/[\s\-]/g,'').toUpperCase() }
+function srpOf(p){
+  var m = (D && D.srp) || null; if(!m) return null;
+  var k = pnNorm((p && typeof p==='object') ? p.p : p);
+  if(!k || !Object.prototype.hasOwnProperty.call(m,k)) return null;
+  var v = m[k];
+  return (typeof v==='number' && v>0) ? v : 0;
+}
+function subOf(p){
+  var m = (D && D.sub) || null; if(!m) return '';
+  var k = pnNorm((p && typeof p==='object') ? p.p : p);
+  return (k && m[k]) ? String(m[k]) : '';
+}
+function won(n){ return String(Math.round(Number(n)||0)).replace(/\B(?=(\d{3})+(?!\d))/g, ',')+'원' }
+function srpBadgeHtml(v){
+  if(v===null || v===undefined) return '';
+  return v>0 ? '<span class="srp">'+esc(won(v))+'</span>' : '<span class="srp off">판매중지</span>';
+}
+function priceRowHtml(v, sub){
+  var a = srpBadgeHtml(v), b = sub ? '<span class="subpn">대체품: '+esc(sub)+'</span>' : '';
+  return (a||b) ? '<span class="prow">'+a+b+'</span>' : '';
+}
+function priceRowFor(p){ return priceRowHtml(srpOf(p), subOf(p)); }
+/* 장바구니의 예상 소비자가 합계(SRP 기준) — 판매중지는 합산에서 뺀다 */
+function cartSrpTotals(){
+  var sum=0, off=0, priced=0;
+  Object.keys(S.cart).forEach(function(pn){
+    var p=findPart(pn); if(!p) return;
+    var v=srpOf(p), q=parseInt(S.cart[pn],10)||1;
+    if(v>0){ sum += v*q; priced++; } else if(v===0){ off++; }
+  });
+  S.custom.forEach(function(c){
+    if(!c || !c.p) return;
+    var v=srpOf(c.p), q=Math.max(1,parseInt(c.q,10)||1);
+    if(v>0){ sum += v*q; priced++; } else if(v===0){ off++; }
+  });
+  return {sum:sum, off:off, priced:priced};
+}
 function qtyText(p){
   if(p.q[0]!=='-' && p.q[0]!=='') return p.q[0];
   var AL = D.altLabels || ['AS','SS'];
@@ -2207,6 +2271,7 @@ function partRow(p, dim){
     '<span class="r'+(p.r?'':' none')+'">'+(esc(p.r)||'·')+'</span>'+
     '<span class="bd"><span class="pn">'+pnHtml(p)+'</span>'+
       '<span class="d">'+esc(p.d)+'</span>'+
+      priceRowFor(p)+
       (p.g?'<span class="g">'+esc(p.g)+'</span>':'')+
       '<span class="cdrow"><span class="plq'+(na?' na':'')+'">'+esc(plQty(p))+'</span>'+chip+
         (badges?'<span class="badges" style="margin:0">'+badges+'</span>':'')+'</span>'+
@@ -2413,6 +2478,7 @@ function openBlock(id, focusPn){
     '<div class="pfoot">부품명 밑 <b>1대분 5</b> 는 파츠리스트상 1대당 장착 수량('+esc(specLabel())+' '+esc(curSpec()||areaCode())+' 기준)입니다. 다른 사양만의 수량은 사양 이름과 함께 적힙니다.<br>'+
       '오른쪽 <b>+</b> 를 누르면 1개부터 담기고, 담은 뒤에는 <b>− n +</b> 로 주문 수량을 바로 조절할 수 있습니다.<br>'+
       '도면의 <b>번호</b>를 누르면(확대 화면 포함) 바로 장바구니에 담기고 도면 위에 빨간 체크로 표시됩니다. 빨간 체크를 다시 누르면 빠지고, 같은 번호에 품번이 여럿이면 선택 창이 열립니다.<br>'+
+      '금액은 혼다코리아 공개 소비자가(SRP) 기준이며, 금액이 없는 품번은 <b>판매중지</b>로 표시됩니다. 대체품이 있으면 함께 안내합니다.<br>'+
       '도면과 품번은 Honda '+esc(curCode())+' '+curYear().year+' 파츠리스트('+esc(D.catalog)+') '+esc(D.srcLabel||'국내 정식 사양')+'에서 추출했습니다. 실제 형상·재고는 다를 수 있습니다.</div>';
   var bv = $('#blockView'); bv.innerHTML = html; bv.hidden = false;
   $('#emptyState').hidden = true;
@@ -2507,6 +2573,7 @@ function renderCart(){
       return '<div class="citem">'+
         '<div class="l"><span class="bk">'+r.b.id+' · '+esc(r.b.ko)+'</span>'+
         '<span class="pn">'+esc(r.pn)+'</span><span class="d">'+esc(r.p.d)+'</span>'+
+        priceRowFor(r.p)+
         (c?'<span class="cdrow"><span class="cchip"><span class="dot" style="background:'+c.hex+'"></span>'+esc(c.ko)+'</span>'+
           (off?'<span class="bg warn">선택 색상 아님</span>':'')+'</span>':'')+'</div>'+
         '<div><div class="r"><button data-m="'+esc(r.pn)+'">−</button><span>'+r.q+'</span><button data-pl="'+esc(r.pn)+'">+</button></div>'+
@@ -2516,11 +2583,20 @@ function renderCart(){
     html += S.custom.map(function(c,i){
       return '<div class="citem">'+
         '<div class="l"><span class="bk">직접 추가</span>'+
-        '<span class="pn">'+esc(c.p||'(품번 미기재)')+'</span><span class="d">'+esc(c.d||'')+'</span></div>'+
+        '<span class="pn">'+esc(c.p||'(품번 미기재)')+'</span><span class="d">'+esc(c.d||'')+'</span>'+
+        priceRowHtml(srpOf(c.p||''), subOf(c.p||''))+'</div>'+
         '<div><div class="r"><button data-cm="'+i+'">−</button><span>'+c.q+'</span><button data-cp="'+i+'">+</button></div>'+
         '<button class="rm" data-crm="'+i+'">삭제</button></div>'+
       '</div>';
     }).join('');
+    /* 선택 품목의 예상 소비자가 합계(SRP 기준) — 판매중지 품목은 금액 합산에서 뺀다 */
+    var ct = cartSrpTotals();
+    if(ct.priced>0 || ct.off>0){
+      html += '<div class="csum" id="cartSrpSum">'+
+        '<div class="csum-row"><span>예상 소비자가 합계 <i>SRP 기준</i></span><span class="csum-v">'+esc(won(ct.sum))+'</span></div>'+
+        (ct.off ? '<p class="cnote">판매중지 '+ct.off+'종은 금액 합계에서 제외했습니다.</p>' : '')+
+      '</div>';
+    }
   }
   $('#cartList').innerHTML = html;
   syncAllBadges();
@@ -2549,18 +2625,24 @@ function orderItems(){
     arr.forEach(function(pn){
       var p = findPart(pn) || {};
       out.push({ pn:pn, d:p.d||'', q:S.cart[pn]||1, block:b.id, bko:b.ko, bt:b.t,
-                 col:colorOf(p)?colorOf(p).ko:'' });
+                 col:colorOf(p)?colorOf(p).ko:'', srp:srpOf(p), sub:subOf(p) });
     });
   });
   S.custom.forEach(function(c){
-    out.push({ pn:c.p||'', d:c.d||'', q:Math.max(1,parseInt(c.q,10)||1), block:'', bko:'직접 추가 (목록 외)', bt:'', col:'', custom:true });
+    out.push({ pn:c.p||'', d:c.d||'', q:Math.max(1,parseInt(c.q,10)||1), block:'', bko:'직접 추가 (목록 외)', bt:'', col:'', custom:true,
+               srp:srpOf(c.p||''), sub:subOf(c.p||'') });
   });
   return out;
 }
 function orderTotals(items){
-  var pcs = 0;
-  items.forEach(function(x){ pcs += x.q });
-  return { kinds:items.length, pcs:pcs };
+  var pcs = 0, srpSum = 0, srpOff = 0, srpPriced = 0;
+  items.forEach(function(x){
+    pcs += x.q;
+    var v = (x.srp===undefined || x.srp===null) ? srpOf(x.pn || '') : x.srp;
+    if(v>0){ srpSum += v*(x.q||1); srpPriced++; }
+    else if(v===0){ srpOff++; }
+  });
+  return { kinds:items.length, pcs:pcs, srpSum:srpSum, srpOff:srpOff, srpPriced:srpPriced };
 }
 /* 발주용 품번 블록: 하이픈(-)을 뺀 품번만, 한 줄에 하나 (발주 프로그램에 바로 붙여넣기용). 수량·뒤 공백 없음.
    직접 추가 품목도 포함하고, 품번이 비어 있는 직접 추가 품목은 품번이 없으니 뺀다. */
@@ -2771,6 +2853,7 @@ function orderTableHtml(items){
         '<td class="n">'+(i+1)+'</td>'+
         '<td><span class="pn">'+esc(x.pn||'(품번 미기재)')+'</span>'+
           (x.d?'<span class="d">'+esc(x.d)+'</span>':'')+
+          priceRowHtml(x.srp, x.sub)+
           '<span class="bk">'+(x.custom?'직접 추가':esc(x.block)+' · '+esc(x.bko))+'</span></td>'+
         '<td class="q">×'+x.q+'</td></tr>';
     }).join('')+'</tbody></table>';
@@ -2805,6 +2888,10 @@ function orderCardHtml(){
     '</div>'+
     (info.memo ? '<div class="osec"><h5>비고 / 메모</h5><p class="omemo">'+esc(info.memo)+'</p></div>' : '')+
     '<div class="otot"><span>합계</span><span><b>'+tt.kinds+'</b>종 · <b>'+tt.pcs+'</b>개</span></div>'+
+    ((tt.srpPriced>0 || tt.srpOff>0)
+      ? '<div class="otot srpt"><span class="lbl">예상 소비자가 합계 <i>SRP 기준</i></span><span><b>'+esc(won(tt.srpSum))+'</b></span></div>'+
+        (tt.srpOff ? '<p class="srpnote">판매중지 '+tt.srpOff+'종은 금액 합계에서 제외했습니다.</p>' : '')
+      : '')+
     (codes.length ? '<div class="osec oreq"><h5>발주용 품번</h5><div class="oblock">'+esc(codes.join('\n'))+'</div></div>' : '')+
   '</div>';
 }
@@ -2952,6 +3039,7 @@ function renderSearch(q){
       return '<div class="hit'+(dim?' dim':'')+'" data-b="'+h.b.id+'" data-p="'+esc(h.p.p)+'" role="button" tabindex="0">'+
         '<span class="b">'+h.b.id+'</span>'+
         '<span><span class="pn">'+esc(h.p.p)+'</span><span class="d">'+esc(h.p.d)+'</span>'+
+        priceRowFor(h.p)+
         '<span class="k">'+esc(h.b.ko)+(h.p.g?' · '+esc(h.p.g):'')+(c?' · '+esc(c.ko):'')+
           ' <span class="plq">'+esc(plQty(h.p))+'</span></span></span>'+
         '<span class="ctrl">'+ctrlHtml(h.p.p)+'</span></div>';
