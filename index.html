@@ -583,6 +583,16 @@ body.detail #main{display:block}
 .reqnote i{flex:0 0 auto;font-style:normal;font-weight:800;font-size:13px;line-height:1;color:var(--red)}
 .reqnote span{min-width:0}
 
+/* 주문 마감 안내 — 주문자 정보 위 빨간 안내 띠 */
+.cutoff{margin:0 16px 2px;padding:9px 11px 10px;border:1px solid var(--red);border-left-width:3px;border-radius:10px;background:var(--red-soft)}
+.cutoff b{display:flex;align-items:center;gap:5px;margin:0 0 5px;font-size:11.5px;font-weight:900;letter-spacing:-.2px;color:var(--red)}
+.cutoff b::before{content:'!';flex:0 0 auto;display:grid;place-items:center;width:13px;height:13px;border-radius:50%;background:var(--red);color:#fff;font-size:9.5px;font-weight:900;line-height:1}
+.cutoff ul{margin:0;padding:0;list-style:none}
+.cutoff li{position:relative;padding-left:8px;margin-top:2px;font-size:11px;font-weight:600;line-height:1.5;letter-spacing:-.2px;color:var(--red-dk);word-break:keep-all}
+.cutoff li::before{content:'';position:absolute;left:0;top:6px;width:3px;height:3px;border-radius:50%;background:var(--red)}
+.cutoff li b{display:inline;margin:0;font-size:inherit;font-weight:800;color:var(--red)}
+.cutoff li b::before{content:none}
+
 .actions{padding:12px 16px calc(16px + var(--safe));background:var(--bg);border-top:1px solid var(--line)}
 .actions .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .abtn{
@@ -885,6 +895,8 @@ body.detail #main{display:block}
   .sheet .sh{padding:10px 14px 8px}
   .sheet .sel{padding:0 14px 7px}
   .form{padding:10px 14px 2px}
+  .cutoff{margin:0 14px 2px;padding:8px 10px 9px}
+  .cutoff li{font-size:10.5px}
   .form h4{margin-bottom:6px}
   .ordsec{padding:10px 14px 2px}
   .actions{padding:9px 14px 10px}
@@ -1302,6 +1314,16 @@ body.detail #main{display:block}
     </div>
     <div class="sel" id="selLine">차종 · 연식 · 색상을 선택해 주세요</div>
     <div class="body" id="sheetBody">
+      <!-- ⓪ 주문 마감 안내 -->
+      <div class="cutoff" id="cutoffNote" role="note">
+        <b>부품 주문 마감 안내</b>
+        <ul>
+          <li><b>평일 오후 1시 30분 이전</b> 주문 → 영업일 기준 다음 날 입고 (택배 사정에 따라 하루 더 걸릴 수 있어요)</li>
+          <li><b>오후 1시 30분이 지난</b> 주문 → 다음 영업일 주문으로 처리되어 하루 더 걸립니다</li>
+          <li>토·일요일과 공휴일은 영업일에서 제외됩니다</li>
+        </ul>
+      </div>
+
       <!-- ① 주문자 정보 (필수 입력) -->
       <div class="form first" id="reqForm">
         <h4>주문자 정보</h4>
