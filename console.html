@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>매장 통합 관제 · 혼다 모터사이클 울산중구점</title>
+<link rel="icon" type="image/png" sizes="192x192" href="https://hondaulsanjunggu-cyber.github.io/all-bike-parts/icons/console-192.png?v=3">
+<link rel="icon" type="image/png" sizes="512x512" href="https://hondaulsanjunggu-cyber.github.io/all-bike-parts/icons/console-512.png?v=3">
+<link rel="apple-touch-icon" href="https://hondaulsanjunggu-cyber.github.io/all-bike-parts/icons/console-512.png?v=3">
+<link rel="manifest" href="console.webmanifest">
+<meta name="theme-color" content="#000000">
+<style>
+  html,body{margin:0;height:100%;background:#f4f5f7;overflow:hidden}
+  iframe#app{position:fixed;inset:0;width:100%;height:100%;border:0;background:#f4f5f7}
+</style>
+</head>
+<body>
+<iframe id="app" title="매장 통합 관제" allow="clipboard-write; clipboard-read"></iframe>
+<script>
+  var CONSOLE_EXEC = 'https://script.google.com/macros/s/AKfycbwzuYDAGNpqe7p6hWS1Cwb8Xv48MdlVoM26jvvQ-cG0EzZcx0wnYTYXtfPGdZoIApIYxQ/exec';
+  document.getElementById('app').src = CONSOLE_EXEC + (window.location.search || '');
+</script>
+</body>
+</html>
