@@ -2672,20 +2672,12 @@ function discBanHtml(inOrder){
   }
   if(vendorVerified()){
     var who = esc(vs.name || q);
-    var extra = '';
-    if(vs.autoFilled){
-      var got = [];
-      if(vs.autoFields && vs.autoFields.indexOf('fName') >= 0) got.push('담당자 성함');
-      if(vs.autoFields && vs.autoFields.indexOf('fTel') >= 0) got.push('핸드폰번호');
-      if(vs.autoFields && vs.autoFields.indexOf('fAddr1') >= 0) got.push('사업장 주소');
-      if(got.length) extra += ' ' + got.join('·') + '를 자동으로 채웠습니다.';
-    }
     var mgr = String(vs.manager || '').trim();
     var ph = fmtTel(normTelKey(vs.phone || ''));
     return '<div class="discban on">'+
       '<div class="db-lbl"><b class="db-t">업체 확인됨</b><span class="db-ok">'+who+'</span></div>'+
       '<p class="db-d">'+(mgr ? '담당자 '+esc(mgr)+(ph ? ' · '+esc(ph) : '')+'. ' : (ph ? esc(ph)+'. ' : ''))+
-      '등록 거래처 확인 완료 — 전화번호 칸에 전체 번호가 표시되고 주문서 미리보기에서 업체 할인 금액이 바로 적용됩니다.'+esc(extra)+'</p></div>';
+      '등록 거래처 확인 완료</p></div>';
   }
   if(vs.state === 'ok' && vs.nameMatch && !vs.last4Match){
     var lk = vendorLocked() ? ' '+vendorLockSec()+'초 후 다시 시도해 주세요.' : '';
