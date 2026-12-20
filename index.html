@@ -2949,7 +2949,7 @@ function orderText(){
     var vhit = vendorVerified();
     var vm = vendorState();
     var vnote = vhit ? '' : (vm.state === 'fail' ? ' (거래처 목록 확인 불가)'
-                 : (vm.nameMatch ? ' (거래처 전화번호 불일치)' : ' (거래처 확인 필요)'));
+                 : (vm.nameMatch ? ' (거래처 전화번호 불일치)' : ' (업체 확인 필요)'));
     lines.push('거래처 상호 : '+(info.company||'-')+vnote);
     lines.push('거래처 전화번호 : '+(fmtTel(info.companyTel)||'-'));
     lines.push('업체 확인 : '+(vhit ? '확인됨' : (vm.state === 'fail' ? '확인 필요 (목록 확인 불가)' : (vm.nameMatch ? '확인 필요 (전화번호 불일치)' : '확인 필요 (상호 미등록)'))));
