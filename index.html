@@ -750,6 +750,8 @@ body.detail #main{display:block}
 /* ---------- v7: 수령 방법(택배로 받기 / 매장 방문 수령) · 받으실 주소 ---------- */
 #fReceiveField{margin-bottom:8px}
 .rcvseg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.rcvseg.three{grid-template-columns:repeat(3,1fr);gap:5px}
+.rcvseg.three .rcvbtn{font-size:12px;padding:10px 4px;gap:4px}
 .rcvbtn{
   display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 8px;border-radius:9px;min-height:42px;
   border:1px solid var(--line-2);background:var(--panel);font-size:13px;font-weight:700;color:var(--ink-2);
@@ -1432,6 +1434,7 @@ body.detail #main{display:block}
             <button type="button" class="rcvbtn" data-rcv="방문 픽업" role="radio" aria-checked="false" aria-label="매장 방문 수령"><span class="rd" aria-hidden="true"></span>매장 방문 수령</button>
           </div>
           <p class="rcvcost" id="rcvCourierNote" hidden><span class="ih" aria-hidden="true">i</span><span>택배비는 박스 크기와 수량에 따라 달라지며, 포장 후 실제 배송비를 안내드립니다.</span></p>
+          <p class="rcvcost" id="rcvQuickNote" hidden><span class="ih" aria-hidden="true">i</span><span>퀵비는 거리와 수량에 따라 달라지며, 실제 발송 후 안내드립니다.</span></p>
           <p class="rcvhint warn" id="rcvHint"><span>수령 방법을 선택해 주세요.</span></p>
           <div class="addrwrap" id="fAddrWrap" hidden>
             <div class="addrline">
@@ -2109,11 +2112,11 @@ function bindTelInput(el){
     }
   });
 }
-function vendorState(){ return S.vendor || (S.vendor = {state:'idle', key:'', nameMatch:false, telMatch:false, match:false, name:'', manager:'', phone:'', infoLoaded:false, limited:false, autoFilled:false, autoFields:[]}); }
+function vendorState(){ return S.vendor || (S.vendor = {state:'idle', key:'', nameMatch:false, telMatch:false, match:false, name:'', manager:'', phone:'', address:'', infoLoaded:false, limited:false, autoFilled:false, autoFields:[]}); }
 function resetVendorState(){
   var vs = vendorState();
   vs.state='idle'; vs.key=''; vs.nameMatch=false; vs.telMatch=false; vs.match=false; vs.name='';
-  vs.manager=''; vs.phone=''; vs.infoLoaded=false; vs.limited=false; vs.autoFilled=false; vs.autoFields=[];
+  vs.manager=''; vs.phone=''; vs.address=''; vs.infoLoaded=false; vs.limited=false; vs.autoFilled=false; vs.autoFields=[];
 }
 function vendorKey(){ return normCompanyKey(companyName()) + '|' + normTelKey(companyTel()); }
 function vendorCheckReason(){
@@ -2135,10 +2138,12 @@ function applyAutoFill(vs){
   var matched = !!(vs && vs.state === 'ok' && vs.nameMatch === true);
   var nm = matched ? String(vs.manager || '').trim() : '';
   var ph = matched ? fmtTel(normTelKey(vs.phone || '')) : '';
+  var ad = matched ? String(vs.address || '').trim() : '';   /* v8: 사업장 주소 → 받는 곳 주소(퀵/택배) 빈 칸에 자동 채움 */
   var targets = [
     { id:'fName', want:nm, norm:function(v){ return String(v==null?'':v).trim(); } },
     { id:'fTel', want:ph, norm:normTelKey },
-    { id:'fCompanyTel', want:ph, norm:normTelKey }
+    { id:'fCompanyTel', want:ph, norm:normTelKey },
+    { id:'fAddr1', want:ad, norm:function(v){ return String(v==null?'':v).trim(); } }
   ];
   var changed = [], filled = [];
   targets.forEach(function(t){
@@ -2205,7 +2210,7 @@ function lookupVendor(){
   if(hit && (Date.now() - (hit.t||0)) < VENDOR_TTL){
     vs.key = key; vs.state = 'ok'; vs.nameMatch = !!hit.nameMatch; vs.telMatch = !!hit.telMatch;
     vs.match = !!(vs.nameMatch && vs.telMatch); vs.name = hit.name || '';
-    vs.manager = hit.manager || ''; vs.phone = hit.phone || '';
+    vs.manager = hit.manager || ''; vs.phone = hit.phone || ''; vs.address = hit.address || '';
     vs.limited = false; vs.infoLoaded = !!vs.nameMatch;
     var rc = applyAutoFill(vs);
     renderDiscBan(); renderCart();
@@ -2233,9 +2238,10 @@ function lookupVendor(){
         /* v5 웹훅: 상호가 정확히 일치할 때만 manager·phone 이 온다(예전 응답이면 빈 값 — 하위 호환) */
         cur.manager = cur.nameMatch ? String(j.manager || '') : '';
         cur.phone   = cur.nameMatch ? String(j.phone || '') : '';
+        cur.address = cur.nameMatch ? String(j.address || '') : '';   /* v8: 등록 거래처 사업장 주소(퀵 주소 자동 채움) */
         cur.limited = false; cur.infoLoaded = !!cur.nameMatch;
         vendorCacheSave(key, { nameMatch: cur.nameMatch, telMatch: cur.telMatch, name: cur.name,
-          manager: cur.manager, phone: cur.phone, t: Date.now() });
+          manager: cur.manager, phone: cur.phone, address: cur.address, t: Date.now() });
         var r1 = applyAutoFill(cur);
         renderDiscBan(); renderCart();
         if(r1.changed.length && normTelKey(companyTel()) && cur.nameMatch) lookupVendor(); else syncOrderView();
@@ -2280,9 +2286,16 @@ function setCtype(v){
    - 주소 찾기: 다음 우편번호 API(embed 레이어). 스크립트가 막히면 주소 칸에 직접 입력(폴백). */
 var RCV_COURIER = '택배 발송';
 var RCV_PICKUP  = '방문 픽업';
+var RCV_QUICK   = '퀵 서비스 발송';   /* v8: 업체 전용 — 퀵 서비스로 보내는 받는 곳 주소가 필요하다 */
 var ADDR_API_SRC = 'https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js';
 var addrApi = { state:'idle', cbs:[] };
-function rcvLabelOf(v){ return v === RCV_COURIER ? '택배로 받기' : (v === RCV_PICKUP ? '매장 방문 수령' : ''); }
+function rcvLabelOf(v){ return v === RCV_COURIER ? '택배로 받기' : (v === RCV_PICKUP ? '매장 방문 수령' : (v === RCV_QUICK ? '퀵 서비스 발송' : '')); }
+/* 화면 라벨 — 업체는 '방문 수령 · 택배 발송 · 퀵 서비스 발송', 개인 고객은 '택배로 받기 · 매장 방문 수령' */
+function rcvLabelOfFor(v, biz){
+  if(biz) return v === RCV_COURIER ? '택배 발송' : (v === RCV_PICKUP ? '방문 수령' : (v === RCV_QUICK ? '퀵 서비스 발송' : ''));
+  return rcvLabelOf(v);
+}
+function rcvNeedsAddr(){ return S.receiveMethod === RCV_COURIER || S.receiveMethod === RCV_QUICK; }
 function addrParts(){
   var g = function(id){ var el = $('#'+id); return el ? String(el.value||'').trim() : ''; };
   return { postcode:g('fPostcode'), addr1:g('fAddr1'), addr2:g('fAddr2') };
@@ -2290,39 +2303,58 @@ function addrParts(){
 function addrJoined(){ var a = addrParts(); return a.addr1 ? (a.addr1 + (a.addr2 ? ' ' + a.addr2 : '')) : a.addr2; }
 function renderReceive(){
   var biz = isBiz(), m = S.receiveMethod || '';
-  var btns = document.querySelectorAll('[data-rcv]');
-  for(var i=0;i<btns.length;i++){
-    var on = btns[i].getAttribute('data-rcv') === m;
-    btns[i].classList.toggle('on', on);
-    btns[i].setAttribute('aria-checked', on ? 'true' : 'false');
+  /* v8: 개인 고객 = 택배로 받기 / 매장 방문 수령 · 업체 = 방문 수령 / 택배 발송 / 퀵 서비스 발송 */
+  var opts = biz ? [[RCV_PICKUP,'방문 수령'],[RCV_COURIER,'택배 발송'],[RCV_QUICK,'퀵 서비스 발송']]
+                 : [[RCV_COURIER,'택배로 받기'],[RCV_PICKUP,'매장 방문 수령']];
+  var seg = document.querySelector('.rcvseg');
+  if(seg){
+    var sig = biz ? 'biz' : 'per';
+    if(seg.getAttribute('data-sig') !== sig){
+      seg.innerHTML = opts.map(function(o){
+        return '<button type="button" class="rcvbtn" data-rcv="' + o[0] + '" role="radio" aria-checked="false" aria-label="' + o[1] + '"><span class="rd" aria-hidden="true"></span>' + o[1] + '</button>';
+      }).join('');
+      seg.setAttribute('data-sig', sig);
+    }
+    seg.className = 'rcvseg' + (biz ? ' three' : '');
+    var btns = seg.querySelectorAll('[data-rcv]');
+    for(var i=0;i<btns.length;i++){
+      var on = btns[i].getAttribute('data-rcv') === m;
+      btns[i].classList.toggle('on', on);
+      btns[i].setAttribute('aria-checked', on ? 'true' : 'false');
+    }
   }
   var lw = $('#fReceiveLbl');
   if(lw) lw.innerHTML = '수령 방법 ' + ((m === '' && !biz) ? '<i class="req" id="fReceiveReq">*</i>' : '');
-  var showAddr = (m === RCV_COURIER);
+  var showAddr = (m === RCV_COURIER || m === RCV_QUICK);
+  var isQuick = (m === RCV_QUICK);
   var wrap = $('#fAddrWrap'); if(wrap) wrap.hidden = !showAddr;
-  var req = showAddr && !biz;
+  var req = (m === RCV_COURIER && !biz) || isQuick;
   var a1l = $('#fAddr1Lbl');
-  if(a1l) a1l.innerHTML = '받으실 주소 ' + (req ? '<i class="req">*</i>' : '<span class="optt">(선택)</span>');
+  if(a1l) a1l.innerHTML = (isQuick ? '받는 곳 주소(퀵) ' : '받으실 주소 ') + (req ? '<i class="req">*</i>' : '<span class="optt">(선택)</span>');
   var a1 = $('#fAddr1'); if(a1) a1.setAttribute('aria-required', req ? 'true' : 'false');
-  var cn = $('#rcvCourierNote'); if(cn) cn.hidden = (m !== RCV_COURIER);   /* 택배로 받기를 골랐을 때만 택배비 안내 */
+  var cn = $('#rcvCourierNote'); if(cn) cn.hidden = (m !== RCV_COURIER);   /* 택배를 골랐을 때만 택배비 안내 */
+  var qn = $('#rcvQuickNote'); if(qn) qn.hidden = (m !== RCV_QUICK);       /* 퀵 서비스를 골랐을 때만 퀵비 안내 */
   var hint = $('#rcvHint');
   if(hint){
     var txt = '', warn = false;
     if(m === ''){ txt = '수령 방법을 선택해 주세요. 택배로 받을지 매장 방문 수령할지 꼭 골라 주세요.'; warn = true; }
     else if(m === RCV_COURIER){
-      if(biz) txt = '업체 주문은 받으실 주소가 선택입니다. [주소 찾기]로 검색하거나 직접 입력해 주세요.';
+      if(biz) txt = '택배로 보내실 받으실 주소를 적어 주세요 — 업체 주문은 선택입니다. [주소 찾기]로 검색하거나 직접 입력해 주세요.';
       else txt = '<b>부품을 받으실 주소</b>를 적어 주세요. [주소 찾기]로 검색하거나 직접 입력할 수 있습니다.';
     }
-    else txt = biz ? '업체 기본값은 매장 방문 수령입니다. 택배로 받으실 때만 [택배로 받기]를 골라 주세요.'
+    else if(m === RCV_QUICK){
+      txt = '<b>퀵 서비스로 보내실 받는 곳 주소</b>를 적어 주세요. 등록 거래처는 사업장 주소가 자동으로 채워집니다.';
+    }
+    else txt = biz ? '매장으로 직접 오셔서 받으시면 됩니다. 퀵·택배로 받으실 때만 해당 방법을 골라 주세요.'
                    : '매장(울산중구점)으로 방문해 받으시면 됩니다. 주소는 필요하지 않습니다.';
     hint.className = 'rcvhint' + (warn ? ' warn' : '');
     hint.innerHTML = '<span>' + txt + '</span>';
   }
 }
 function setReceiveMethod(v){
-  S.receiveMethod = (v === RCV_COURIER || v === RCV_PICKUP) ? v : '';
+  S.receiveMethod = (v === RCV_COURIER || v === RCV_PICKUP || v === RCV_QUICK) ? v : '';
   var f = $('#fReceiveField'); if(f && S.receiveMethod) f.classList.remove('bad');
-  if(S.receiveMethod !== RCV_COURIER){ var ff = $('#fAddr1Field'); if(ff) ff.classList.remove('bad'); }
+  if(S.receiveMethod !== RCV_COURIER && S.receiveMethod !== RCV_QUICK){ var ff = $('#fAddr1Field'); if(ff) ff.classList.remove('bad'); }
   renderReceive();
   saveInfo();
   syncOrderView();
@@ -3185,15 +3217,14 @@ function stamp(){
   return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes());
 }
 function requester(){
-  var ap = addrParts(), courier = (S.receiveMethod === RCV_COURIER);
+  var ap = addrParts(), withAddr = rcvNeedsAddr();   /* v7: 택배 · v8: 퀵 서비스도 주소를 싣는다 */
   return { name:($('#fName').value||'').trim(), tel:($('#fTel').value||'').trim(),
            vin:($('#fVin').value||'').trim(), memo:($('#fMemo').value||'').trim(),
            ctype:(isBiz() ? '업체' : '일반'), company:(isBiz() ? companyName() : ''),
            companyTel:(isBiz() ? companyTel() : ''),
-           /* v7: 수령 방법 — 주소는 '택배로 받기'일 때만 싣는다 */
            receiveMethod:(S.receiveMethod||''),
-           postcode:(courier ? ap.postcode : ''), addr1:(courier ? ap.addr1 : ''), addr2:(courier ? ap.addr2 : ''),
-           address:(courier && ap.addr1 ? (ap.addr1 + (ap.addr2 ? ' ' + ap.addr2 : '')) : '') };
+           postcode:(withAddr ? ap.postcode : ''), addr1:(withAddr ? ap.addr1 : ''), addr2:(withAddr ? ap.addr2 : ''),
+           address:(withAddr && ap.addr1 ? (ap.addr1 + (ap.addr2 ? ' ' + ap.addr2 : '')) : '') };
 }
 /* 주문 품목: 화면의 주문요청서와 접수 메일 원문(orderText)이 같은 순서·같은 번호를 쓴다.
    블록(E-02 …) 순서대로 담은 부품 → 맨 뒤에 직접 추가 품목. */
@@ -3252,10 +3283,11 @@ function orderText(){
   lines.push('요청 : '+stamp());
   lines.push('주문자 : '+(info.name||'-'));
   lines.push('핸드폰 : '+(fmtTel(info.tel)||'-'));
-  lines.push('수령 방법 : '+(info.receiveMethod ? rcvLabelOf(info.receiveMethod) : '미선택'));
-  if(info.receiveMethod === RCV_COURIER){
-    lines.push('받으실 주소 : '+(info.addr1 ? ((info.postcode ? '['+info.postcode+'] ' : '') + info.addr1 + (info.addr2 ? ' '+info.addr2 : '')) : '미입력'));
-    lines.push('※ 택배비는 박스 크기와 수량에 따라 달라지며, 포장 후 실제 배송비를 안내드립니다.');
+  lines.push('수령 방법 : '+(info.receiveMethod ? rcvLabelOfFor(info.receiveMethod, info.ctype === '업체') : '미선택'));
+  if(info.receiveMethod === RCV_COURIER || info.receiveMethod === RCV_QUICK){
+    var isQ = (info.receiveMethod === RCV_QUICK);
+    lines.push((isQ ? '받는 곳 주소(퀵) : ' : '받으실 주소 : ')+(info.addr1 ? ((info.postcode ? '['+info.postcode+'] ' : '') + info.addr1 + (info.addr2 ? ' '+info.addr2 : '')) : '미입력'));
+    lines.push(isQ ? '※ 퀵비는 거리와 수량에 따라 달라지며, 실제 발송 후 안내드립니다.' : '※ 택배비는 박스 크기와 수량에 따라 달라지며, 포장 후 실제 배송비를 안내드립니다.');
   }
   /* 화면·메일 원문에는 '개인 고객'으로 표시한다(저장값 customerType 은 계속 '일반'). */
   lines.push('고객구분 : '+(info.ctype === '업체' ? '업체' : '개인 고객'));
@@ -3393,6 +3425,8 @@ function orderSubmitReady(){
     if(!S.receiveMethod) return false;
     if(S.receiveMethod === RCV_COURIER && !addrParts().addr1) return false;
   }
+  /* v8: 퀵 서비스는 업체도 받는 곳 주소 필수 */
+  if(S.receiveMethod === RCV_QUICK && !addrParts().addr1) return false;
   return true;
 }
 /* 주문하기 버튼 활성/비활성: 확인 체크 전이거나 보내는 중이면 비활성 */
@@ -3485,6 +3519,7 @@ function orderStatusDefault(){
   var inf = requester();
   if(isBiz()){
     if(!inf.company || !inf.vin) return ['업체 주문은 거래처 상호와 차대번호(VIN)를 적어 주세요.', 'warn'];
+    if(inf.receiveMethod === RCV_QUICK && !inf.addr1) return ['퀵 서비스로 보내실 받는 곳 주소를 적어 주세요.', 'warn'];
     var vs = vendorState();
     if(vs.state === 'loading' || vs.state === 'idle' || vs.key !== vendorKey()) return ['거래처 목록을 확인하는 중입니다…', ''];
     if(vendorVerified()) return ['업체 확인됨 — 금액은 소비자가(SRP)이며, 할인 적용 여부는 매장에서 확인 후 처리합니다.', 'ok'];
@@ -3507,6 +3542,8 @@ function requireRequester(){
   if(isBiz()){
     if(!(cp && cp.value.trim())) miss.push(cp);
     if(!(vn && vn.value.trim())) miss.push(vn);
+    /* v8: 업체가 퀵 서비스를 고르면 받는 곳 주소(퀵) 필수 */
+    if(S.receiveMethod === RCV_QUICK && !(a1 && a1.value.trim())) miss.push(a1);
   } else {
     if(!nm.value.trim()) miss.push(nm);
     if(!tl.value.trim()) miss.push(tl);
@@ -3532,8 +3569,10 @@ function requireRequester(){
   setTimeout(function(){ try{ first.focus(); }catch(e){} }, 50);
   var msg;
   if(isBiz()){
-    msg = miss.length>1 ? '거래처 상호와 차대번호(VIN)를 적어 주세요'
-        : (first===cp ? '거래처 상호를 적어 주세요' : '차대번호(VIN)를 입력해 주세요');
+    var baseMissB = miss.filter(function(el){ return el !== a1; });
+    msg = first===a1 ? '받는 곳 주소를 적어 주세요'
+        : (baseMissB.length>1 ? '거래처 상호와 차대번호(VIN)를 적어 주세요'
+        : (first===cp ? '거래처 상호를 적어 주세요' : '차대번호(VIN)를 입력해 주세요'));
   } else {
     var baseMiss = miss.filter(function(el){ return el !== rc && el !== a1; });
     msg = first===rc ? '수령 방법을 선택해 주세요'
@@ -3590,13 +3629,13 @@ function orderCardHtml(){
       kvHtml(info.ctype === '업체' ? '담당자 성함' : '성함', info.name ? esc(info.name) : ('<span class="miss">미입력</span>' + (info.ctype === '업체' ? '<span class="sub">상호로 접수</span>' : '')))+
       kvHtml('핸드폰번호', info.tel ? esc(fmtTel(info.tel) || info.tel) : '<span class="miss">미입력</span>')+
       kvHtml('수령 방법', info.receiveMethod
-        ? esc(rcvLabelOf(info.receiveMethod))
+        ? esc(rcvLabelOfFor(info.receiveMethod, info.ctype === '업체'))
         : '<span class="miss">미선택</span>')+
-      (info.receiveMethod === RCV_COURIER
-        ? kvHtml('받으실 주소', (info.addr1
+      ((info.receiveMethod === RCV_COURIER || info.receiveMethod === RCV_QUICK)
+        ? kvHtml(info.receiveMethod === RCV_QUICK ? '받는 곳 주소(퀵)' : '받으실 주소', (info.addr1
             ? esc((info.postcode ? '[' + info.postcode + '] ' : '') + info.addr1 + (info.addr2 ? ' ' + info.addr2 : ''))
             : '<span class="miss">미입력</span>') +
-            '<span class="sub">※ 택배비는 박스 크기와 수량에 따라 달라지며, 포장 후 실제 배송비를 안내드립니다.</span>')
+            '<span class="sub">※ ' + (info.receiveMethod === RCV_QUICK ? '퀵비는 거리와 수량에 따라 달라지며, 실제 발송 후 안내드립니다.' : '택배비는 박스 크기와 수량에 따라 달라지며, 포장 후 실제 배송비를 안내드립니다.') + '</span>')
         : '')+
     '</div>'+
     (info.ctype === '업체' && info.company
@@ -4050,8 +4089,9 @@ function init(){
   $('#fPostcode').value = S.info.postcode||'';
   $('#fAddr1').value = S.info.addr1||'';
   $('#fAddr2').value = S.info.addr2||'';
-  S.receiveMethod = (S.info.receiveMethod === RCV_COURIER || S.info.receiveMethod === RCV_PICKUP) ? S.info.receiveMethod : '';
+  S.receiveMethod = (S.info.receiveMethod === RCV_COURIER || S.info.receiveMethod === RCV_PICKUP || S.info.receiveMethod === RCV_QUICK) ? S.info.receiveMethod : '';
   if(isBiz() && !S.receiveMethod) S.receiveMethod = RCV_PICKUP;
+  if(!isBiz() && S.receiveMethod === RCV_QUICK) S.receiveMethod = '';   /* 퀵은 업체 전용 */
   renderReceive();
   renderDiscBan();
   renderCart();
