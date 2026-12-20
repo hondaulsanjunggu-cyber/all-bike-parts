@@ -735,7 +735,7 @@ body.detail #main{display:block}
 .field.bad input{border-color:var(--red);box-shadow:0 0 0 3px rgba(225,6,0,.12)}
 .field .req{color:var(--red);font-weight:700}
 
-/* ---------- 고객구분(일반/업체) · 거래처 5% 할인 ---------- */
+/* ---------- 고객구분(일반/업체) · 업체 확인(거래처 상호·전화번호) ---------- */
 .field[hidden],#discBanWrap[hidden],#fCompanyRow[hidden]{display:none}
 .ctseg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .ctbtn{
@@ -743,9 +743,7 @@ body.detail #main{display:block}
   border:1px solid var(--line-2);background:var(--panel);font-size:13px;font-weight:700;color:var(--ink-2);
   letter-spacing:-.2px;
 }
-.ctbtn small{font-size:9.5px;font-weight:700;color:var(--muted);letter-spacing:0}
 .ctbtn.on{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 1px 3px rgba(225,6,0,.28)}
-.ctbtn.on small{color:rgba(255,255,255,.85)}
 #fCompany{font-weight:700}
 .discban{margin:0 0 9px;padding:9px 11px 10px;border-radius:10px;border:1px solid var(--line-2);background:var(--panel)}
 .discban.on{border-color:var(--red);border-left-width:4px;background:var(--red-soft)}
@@ -756,16 +754,7 @@ body.detail #main{display:block}
 .discban.on .db-t{color:var(--red-dk)}
 .discban.warn .db-t{color:#7a5300}
 .discban .db-d{margin:3px 0 0;font-size:10.5px;line-height:1.5;color:var(--ink-2);word-break:keep-all}
-.discban .db-lbl{display:flex;align-items:center;gap:7px;cursor:pointer;user-select:none;-webkit-user-select:none}
-.discban .db-lbl input{
-  -webkit-appearance:none;appearance:none;flex:0 0 auto;position:relative;width:20px;height:20px;margin:0;
-  border:2px solid var(--line-2);border-radius:6px;background:var(--panel);cursor:pointer;
-}
-.discban .db-lbl input:checked{background:var(--red);border-color:var(--red)}
-.discban .db-lbl input:checked::after{
-  content:'';position:absolute;left:4px;top:1px;width:5px;height:10px;
-  border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg);
-}
+.discban .db-lbl{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .discban .db-ok{margin-left:auto;font-family:var(--f-mono);font-size:9.5px;font-weight:700;color:var(--red-dk);
   border:1px solid rgba(225,6,0,.3);border-radius:20px;padding:1px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52%}
 .discban.off .db-ok{color:var(--ink-2);border-color:var(--line-2)}
@@ -1383,7 +1372,7 @@ body.detail #main{display:block}
           <span>고객구분 <i class="req">*</i></span>
           <div class="ctseg" role="radiogroup" aria-label="고객구분">
             <button type="button" class="ctbtn on" data-ctype="일반" role="radio" aria-checked="true">일반</button>
-            <button type="button" class="ctbtn" data-ctype="업체" role="radio" aria-checked="false">업체 <small>거래처 5%</small></button>
+            <button type="button" class="ctbtn" data-ctype="업체" role="radio" aria-checked="false">업체</button>
           </div>
         </div>
         <div class="f2" id="fCompanyRow" hidden>
@@ -1855,7 +1844,7 @@ useData(D);
    차종 → 연식 → 색상까지 고르면 picked() 가 참이 되고 부품 목록·도면이 열린다. */
 var S = { tab:'ALL', block:null, q:'', cart:{}, custom:[], info:{}, koOnly:false,
           model:null, year:null, color:null, more:{}, gridY:0,
-          ctype:'일반', discOn:true, company:'', companyTel:'', vendor:null };
+          ctype:'일반', company:'', companyTel:'', vendor:null };
 function picked(){ return !!(S.model && S.year!=null && S.color) }
 function nextNeed(){ if(!S.model) return 'model'; if(S.year==null) return 'year'; if(!S.color) return 'color'; return null }
 function yearOf(m, y){ for(var i=0;i<m.years.length;i++){ if(yid(m.years[i])===y) return m.years[i] } return null }
@@ -1959,30 +1948,29 @@ function saveCart(pn,v){
 }
 function saveCustom(){ try{ LS.setItem(CKEY+curKey(), JSON.stringify(S.custom)); }catch(e){} }
 function saveInfo(){
-  S.info = { name:$('#fName').value, tel:$('#fTel').value, vin:$('#fVin').value, memo:$('#fMemo').value,
+  /* 전화번호는 숫자만 정규화해 저장한다(화면 표시는 하이픈 형태 — fmtTel) */
+  S.info = { name:$('#fName').value, tel:normTelKey($('#fTel').value), vin:$('#fVin').value, memo:$('#fMemo').value,
              ctype:S.ctype, company:($('#fCompany') ? $('#fCompany').value : ''),
-             companyTel:($('#fCompanyTel') ? $('#fCompanyTel').value : ''), discOn:S.discOn };
+             companyTel:normTelKey($('#fCompanyTel') ? $('#fCompanyTel').value : '') };
   S.company = String(S.info.company||'').trim();
-  S.companyTel = String(S.info.companyTel||'').trim();
+  S.companyTel = normTelKey(S.info.companyTel||'');
   try{ LS.setItem('info', JSON.stringify(S.info)); }catch(e){}
 }
 
-/* ---------------- 고객구분(일반/업체) · 업체 5% 할인 ----------------
+/* ---------------- 고객구분(일반/업체) · 업체 확인 ----------------
    - 일반: 소비자가(SRP) 그대로.
    - 업체: 거래처 상호 + 거래처 전화번호(둘 다 필수)를 적고, 두 값이 모두 관제 거래처 목록과
-     일치할 때만 5% 할인을 고를 수 있다.
+     일치하면 '업체 확인됨', 아니면 '업체 확인 필요'를 보여 준다.
      (목록 대조는 접수용 Apps Script 웹훅 action=vendorcheck — 일치 여부만 돌려받는다.
       전화번호는 하이픈·공백을 무시하고 숫자만 비교한다)
-   - 상호만 맞고 번호가 다르거나, 목록에 없거나, 확인하지 못하면 할인 없이 SRP 금액으로 계산하고
-     '거래처 확인 필요'를 보여 준다. */
-var DISC_PCT = 5;
+   - 금액은 언제나 소비자가(SRP)로 표시한다. 사이트에서는 5% 할인을 계산·표시·적용하지 않으며
+     할인 적용 여부는 매장(관제)에서 확인 후 처리한다. */
+var DISC_PCT = 5;   /* 업체 할인율 — 사이트에서는 계산하지 않음(서버·관제 참고용, 자동 적용 금지) */
 var VENDOR_CACHE_KEY = 'vendor.check.v2';
 var VENDOR_TTL = 5 * 60 * 1000;      /* 상호·전화번호 확인 캐시 5분 */
 function isBiz(){ return S.ctype === '업체'; }
 function companyName(){ return String(($('#fCompany') && $('#fCompany').value) || '').trim(); }
 function companyTel(){ return String(($('#fCompanyTel') && $('#fCompanyTel').value) || '').trim(); }
-/* 업체 5% 할인 단가 — SRP(부가세 포함) 기준, 원 단위 버림 */
-function discUnitOf(v){ return Math.floor(Number(v) * (100 - DISC_PCT) / 100); }
 /* 상호 정규화 — 공백·(주)·㈜·주식회사 표기 차이 무시 */
 function normCompanyKey(s){
   return String(s==null?'':s).toLowerCase().replace(/\s+/g,'')
@@ -1990,13 +1978,70 @@ function normCompanyKey(s){
 }
 /* 전화번호 정규화 — 하이픈·공백 등 기호를 모두 빼고 숫자만 비교 */
 function normTelKey(s){ return String(s==null?'':s).replace(/\D/g,''); }
+/* 전화번호 표시용 — 숫자만 뽑아 하이픈 형태로 (010-4756-2069 · 052-248-8011 · 02-1234-5678 · 1588-1234) */
+function fmtTel(s){
+  var d = normTelKey(s);
+  if(!d) return '';
+  if(d.indexOf('02') === 0){
+    if(d.length <= 2) return d;
+    if(d.length <= 5) return d.slice(0,2)+'-'+d.slice(2);
+    if(d.length <= 9) return d.slice(0,2)+'-'+d.slice(2,5)+'-'+d.slice(5);
+    return d.slice(0,2)+'-'+d.slice(2,6)+'-'+d.slice(6,10);
+  }
+  /* 휴대폰(010·011·016·017·018·019)·인터넷전화(070) — 3-4-4 */
+  if(/^01[016789]|^070/.test(d)){
+    if(d.length <= 3) return d;
+    if(d.length <= 7) return d.slice(0,3)+'-'+d.slice(3);
+    return d.slice(0,3)+'-'+d.slice(3,7)+'-'+d.slice(7,11);
+  }
+  if(d.length <= 3) return d;
+  if(d.length === 8 && d.charAt(0) === '1') return d.slice(0,4)+'-'+d.slice(4);
+  if(d.length <= 6) return d.slice(0,3)+'-'+d.slice(3);
+  if(d.length <= 7) return d.slice(0,3)+'-'+d.slice(3,6)+'-'+d.slice(6);
+  if(d.length <= 10) return d.slice(0,3)+'-'+d.slice(3,6)+'-'+d.slice(6,10);
+  return d.slice(0,3)+'-'+d.slice(3,7)+'-'+d.slice(7,11);
+}
+/* 전화번호 입력칸 자동 하이픈 — 숫자만 세어 커서 자리를 그대로 유지한다 */
+function telDigitsBefore(s, pos){ return normTelKey(String(s||'').slice(0, pos)).length; }
+function formatTelInput(el){
+  if(!el) return;
+  var raw = String(el.value||'');
+  var pos = (typeof el.selectionStart === 'number') ? el.selectionStart : raw.length;
+  var before = telDigitsBefore(raw, pos);
+  var out = fmtTel(normTelKey(raw).slice(0, 11));
+  if(out !== raw) el.value = out;
+  if(document.activeElement !== el || typeof el.setSelectionRange !== 'function') return;
+  var p = 0, cnt = 0;
+  while(p < out.length && cnt < before){ if(out.charAt(p) >= '0' && out.charAt(p) <= '9') cnt++; p++; }
+  try{ el.setSelectionRange(p, p); }catch(e){}
+}
+function bindTelInput(el){
+  if(!el) return;
+  el.addEventListener('input', function(){ formatTelInput(el); });
+  el.addEventListener('keydown', function(e){
+    if(e.key !== 'Backspace') return;
+    if(el.selectionStart !== el.selectionEnd) return;
+    var pos = el.selectionStart;
+    if(pos > 0 && el.value.charAt(pos-1) === '-'){
+      /* 하이픈 바로 뒤에서 백스페이스 → 하이픈 앞 숫자 하나를 지우고 다시 포맷(커서 튐 없음) */
+      e.preventDefault();
+      var digits = normTelKey(el.value).split('');
+      var before = telDigitsBefore(el.value, pos - 1);
+      if(before > 0) digits.splice(before - 1, 1);
+      el.value = fmtTel(digits.join(''));
+      var p = 0, cnt = 0;
+      while(p < el.value.length && cnt < before - 1){ if(el.value.charAt(p) >= '0' && el.value.charAt(p) <= '9') cnt++; p++; }
+      try{ el.setSelectionRange(p, p); }catch(err){}
+      el.dispatchEvent(new Event('input', { bubbles:true }));
+    }
+  });
+}
 function vendorState(){ return S.vendor || (S.vendor = {state:'idle', key:'', nameMatch:false, telMatch:false, match:false, name:''}); }
 function vendorKey(){ return normCompanyKey(companyName()) + '|' + normTelKey(companyTel()); }
 function vendorVerified(){
   var vs = vendorState(), nk = normCompanyKey(companyName()), tk = normTelKey(companyTel());
   return isBiz() && !!nk && !!tk && vs.state === 'ok' && vs.nameMatch === true && vs.telMatch === true && vs.key === (nk + '|' + tk);
 }
-function discountActive(){ return vendorVerified() && S.discOn === true; }
 function vendorCache(){
   try{ var v = JSON.parse(LS.getItem(VENDOR_CACHE_KEY)||'{}'); return (v && typeof v==='object') ? v : {}; }catch(e){ return {}; }
 }
@@ -2063,14 +2108,8 @@ function setCtype(v){
   if(isBiz()) lookupVendor();
   syncOrderView();
 }
-function setDiscOn(on){
-  S.discOn = !!on;
-  saveInfo();
-  renderDiscBan(); renderCart();
-  refreshOrderCard();
-  syncOrderSubmit();
-}
-/* 업체 5% 할인 배너 — 주문서(장바구니)와 최종 주문서 안에 같은 모양으로 들어간다 */
+/* 업체 확인 배너 — 주문서(장바구니)와 최종 주문서 안에 같은 모양으로 들어간다.
+   사이트는 확인 결과(업체 확인됨 / 업체 확인 필요)만 알려 주고 금액은 항상 소비자가(SRP)다. */
 function discBanHtml(inOrder){
   if(!isBiz()) return '';
   var vs = vendorState(), q = companyName(), t = companyTel();
@@ -2078,26 +2117,22 @@ function discBanHtml(inOrder){
   if(!nk && !tk) return '';
   if(!nk || !tk){
     return '<div class="discban wait"><b class="db-t">거래처 상호와 전화번호를 모두 입력해 주세요</b>'+
-      '<p class="db-d">거래처 목록에 있는 상호와 전화번호가 모두 일치해야 업체 '+DISC_PCT+'% 할인이 적용됩니다.</p></div>';
+      '<p class="db-d">거래처 목록에 있는 상호와 전화번호가 모두 일치하면 업체 확인됨으로 표시됩니다.</p></div>';
   }
   if(vs.state === 'loading' && vs.key === (nk + '|' + tk)){
     return '<div class="discban wait"><b class="db-t">거래처 목록 확인 중…</b>'+
       '<p class="db-d">입력한 상호와 전화번호가 거래처 목록에 있는지 확인하고 있습니다.</p></div>';
   }
   if(vendorVerified()){
-    var chkId = inOrder ? 'orderDiscOn' : 'discOn';
-    var on = (S.discOn === true);
-    return '<div class="discban '+(on?'on':'off')+'">'+
-      '<label class="db-lbl" for="'+chkId+'"><input type="checkbox" id="'+chkId+'"'+(on?' checked':'')+'>'+
-      '<span class="db-t">업체 '+DISC_PCT+'% 할인 '+(on?'적용':'미적용')+'</span>'+
-      '<span class="db-ok">거래처 확인됨 · '+esc(vs.name||q)+'</span></label>'+
-      '<p class="db-d">'+(on ? '소비자가(SRP)에서 '+DISC_PCT+'% 뺀 금액으로 계산합니다. 체크를 끄면 SRP 금액 그대로입니다.'
-                              : 'SRP 금액 그대로 계산합니다. 체크하면 '+DISC_PCT+'% 할인을 적용합니다.')+'</p></div>';
+    return '<div class="discban on">'+
+      '<div class="db-lbl"><b class="db-t">업체 확인됨</b>'+
+      '<span class="db-ok">'+esc(vs.name||q)+'</span></div>'+
+      '<p class="db-d">거래처 상호와 전화번호가 목록과 일치합니다. 금액은 소비자가(SRP)로 표시되며, 할인 적용 여부는 매장에서 확인 후 처리합니다.</p></div>';
   }
   var reason = (vs.state === 'fail') ? '거래처 목록을 확인하지 못했습니다.'
              : (vs.nameMatch ? '거래처 전화번호가 등록된 번호와 다릅니다.' : '입력한 상호가 거래처 목록에 없습니다.');
-  return '<div class="discban warn"><b class="db-t">거래처 확인 필요</b>'+
-    '<p class="db-d">'+reason+' '+DISC_PCT+'% 할인 없이 소비자가(SRP) 금액으로 접수되며, 매장에서 거래처 확인 후 처리합니다.</p></div>';
+  return '<div class="discban warn"><b class="db-t">업체 확인 필요</b>'+
+    '<p class="db-d">'+reason+' 금액은 소비자가(SRP)로 접수되며, 매장에서 거래처 확인 후 처리합니다.</p></div>';
 }
 function renderDiscBan(){
   var f = $('#fCompanyRow'); if(f) f.hidden = !isBiz();
@@ -2180,33 +2215,26 @@ function srpBadgeHtml(v){
   if(v===null || v===undefined) return '';
   return v>0 ? '<span class="srp">'+esc(won(v))+'</span>' : '<span class="srp off">판매중지</span>';
 }
-function priceRowHtml(v, sub, disc){
+function priceRowHtml(v, sub){
   var b = sub ? '<span class="subpn">대체품: '+esc(sub)+'</span>' : '';
-  var a = '';
-  if(v>0 && disc){
-    a = '<span class="srp srp-was">SRP '+esc(won(v))+'</span><span class="srp-arrow">→</span>'+
-        '<span class="srp srp-dc">업체 '+DISC_PCT+'% 할인 '+esc(won(discUnitOf(v)))+'</span>';
-  } else {
-    a = srpBadgeHtml(v);
-  }
+  var a = srpBadgeHtml(v);
   return (a||b) ? '<span class="prow">'+a+b+'</span>' : '';
 }
-function priceRowFor(p){ return priceRowHtml(srpOf(p), subOf(p), discountActive()); }
-/* 장바구니의 예상 소비자가 합계(SRP 기준) — 판매중지(0)는 합산에서 뺀다.
-   업체 5% 할인이 적용 중이면 품목별 단가(원 단위 버림) 기준의 할인 금액·최종 금액도 함께 돌려준다. */
+function priceRowFor(p){ return priceRowHtml(srpOf(p), subOf(p)); }
+/* 장바구니의 예상 소비자가 합계(SRP 기준) — 판매중지(0)는 합산에서 뺀다. 금액은 항상 SRP만. */
 function cartSrpTotals(){
-  var sum=0, off=0, priced=0, disc=0, act=discountActive();
+  var sum=0, off=0, priced=0;
   Object.keys(S.cart).forEach(function(pn){
     var p=findPart(pn); if(!p) return;
     var v=srpOf(p), q=parseInt(S.cart[pn],10)||1;
-    if(v>0){ sum += v*q; priced++; if(act) disc += (v - discUnitOf(v))*q; } else if(v===0){ off++; }
+    if(v>0){ sum += v*q; priced++; } else if(v===0){ off++; }
   });
   S.custom.forEach(function(c){
     if(!c || !c.p) return;
     var v=srpOf(c.p), q=Math.max(1,parseInt(c.q,10)||1);
-    if(v>0){ sum += v*q; priced++; if(act) disc += (v - discUnitOf(v))*q; } else if(v===0){ off++; }
+    if(v>0){ sum += v*q; priced++; } else if(v===0){ off++; }
   });
-  return {sum:sum, off:off, priced:priced, disc:disc, final:sum-disc};
+  return {sum:sum, off:off, priced:priced};
 }
 function qtyText(p){
   if(p.q[0]!=='-' && p.q[0]!=='') return p.q[0];
@@ -2828,7 +2856,7 @@ function renderCart(){
       return '<div class="citem">'+
         '<div class="l"><span class="bk">직접 추가</span>'+
         '<span class="pn">'+esc(c.p||'(품번 미기재)')+'</span><span class="d">'+esc(c.d||'')+'</span>'+
-        priceRowHtml(srpOf(c.p||''), subOf(c.p||''), discountActive())+'</div>'+
+        priceRowHtml(srpOf(c.p||''), subOf(c.p||''))+'</div>'+
         '<div><div class="r"><button data-cm="'+i+'">−</button><span>'+c.q+'</span><button data-cp="'+i+'">+</button></div>'+
         '<button class="rm" data-crm="'+i+'">삭제</button></div>'+
       '</div>';
@@ -2838,9 +2866,7 @@ function renderCart(){
     if(ct.priced>0 || ct.off>0){
       html += '<div class="csum" id="cartSrpSum">'+
         '<div class="csum-row"><span>예상 소비자가 합계 <i>SRP 기준</i></span><span class="csum-v">'+esc(won(ct.sum))+'</span></div>'+
-        (ct.disc>0 ? '<div class="csum-row disc"><span>업체 '+DISC_PCT+'% 할인 <i>거래처 확인</i></span><span class="csum-v">-'+esc(won(ct.disc))+'</span></div>'+
-          '<div class="csum-row tot"><span>최종 금액 <i>부가세 포함</i></span><span class="csum-v">'+esc(won(ct.final))+'</span></div>' : '')+
-        (isBiz() && !discountActive() ? '<p class="cnote">'+(vendorVerified() ? '업체 '+DISC_PCT+'% 할인 미적용 — SRP 금액 그대로 계산합니다.' : '거래처 확인 필요 — '+DISC_PCT+'% 할인 없이 SRP 금액으로 계산합니다.')+'</p>' : '')+
+        (isBiz() ? '<p class="cnote">'+(vendorVerified() ? '업체 확인됨 — 금액은 소비자가(SRP)이며, 할인 적용 여부는 매장에서 확인 후 처리합니다.' : '업체 확인 필요 — 금액은 소비자가(SRP)로 접수되며, 매장에서 확인 후 처리합니다.')+'</p>' : '')+
         (ct.off ? '<p class="cnote">판매중지 '+ct.off+'종은 금액 합계에서 제외했습니다.</p>' : '')+
       '</div>';
     }
@@ -2884,15 +2910,14 @@ function orderItems(){
   return out;
 }
 function orderTotals(items){
-  var pcs = 0, srpSum = 0, srpOff = 0, srpPriced = 0, discSum = 0, act = discountActive();
+  var pcs = 0, srpSum = 0, srpOff = 0, srpPriced = 0;
   items.forEach(function(x){
     pcs += x.q;
     var v = (x.srp===undefined || x.srp===null) ? srpOf(x.pn || '') : x.srp;
-    if(v>0){ srpSum += v*(x.q||1); srpPriced++; if(act) discSum += (v - discUnitOf(v))*(x.q||1); }
+    if(v>0){ srpSum += v*(x.q||1); srpPriced++; }
     else if(v===0){ srpOff++; }
   });
-  return { kinds:items.length, pcs:pcs, srpSum:srpSum, srpOff:srpOff, srpPriced:srpPriced,
-           discSum:discSum, finalSum:srpSum-discSum, discActive:act };
+  return { kinds:items.length, pcs:pcs, srpSum:srpSum, srpOff:srpOff, srpPriced:srpPriced };
 }
 /* 발주용 품번 블록: 하이픈(-)을 뺀 품번만, 한 줄에 하나 (발주 프로그램에 바로 붙여넣기용). 수량·뒤 공백 없음.
    직접 추가 품목도 포함하고, 품번이 비어 있는 직접 추가 품목은 품번이 없으니 뺀다. */
@@ -2918,17 +2943,16 @@ function orderText(){
   lines.push('차대번호 : '+(info.vin||'미입력'));
   lines.push('요청 : '+stamp());
   lines.push('주문자 : '+(info.name||'-'));
-  lines.push('핸드폰 : '+(info.tel||'-'));
+  lines.push('핸드폰 : '+(fmtTel(info.tel)||'-'));
   lines.push('고객구분 : '+info.ctype);
   if(info.ctype === '업체'){
     var vhit = vendorVerified();
     var vm = vendorState();
-    var vnote = vhit ? '' : (vm.state === 'fail' ? ' (거래처 목록 확인 불가 — 할인 미적용)'
-                 : (vm.nameMatch ? ' (거래처 전화번호 불일치 — 할인 미적용)' : ' (거래처 확인 필요 — 할인 미적용)'));
+    var vnote = vhit ? '' : (vm.state === 'fail' ? ' (거래처 목록 확인 불가)'
+                 : (vm.nameMatch ? ' (거래처 전화번호 불일치)' : ' (거래처 확인 필요)'));
     lines.push('거래처 상호 : '+(info.company||'-')+vnote);
-    lines.push('거래처 전화번호 : '+(info.companyTel||'-'));
-    lines.push('거래처 확인 : '+(vhit ? '확인됨' : (vm.state === 'fail' ? '목록 확인 불가' : (vm.nameMatch ? '전화번호 불일치' : '상호 미등록'))));
-    lines.push('업체 '+DISC_PCT+'% 할인 : '+(discountActive() ? '적용' : '미적용'));
+    lines.push('거래처 전화번호 : '+(fmtTel(info.companyTel)||'-'));
+    lines.push('업체 확인 : '+(vhit ? '확인됨' : (vm.state === 'fail' ? '확인 필요 (목록 확인 불가)' : (vm.nameMatch ? '확인 필요 (전화번호 불일치)' : '확인 필요 (상호 미등록)'))));
   }
   if(info.memo) lines.push('메모 : '+info.memo);
   lines.push('');
@@ -2946,10 +2970,6 @@ function orderText(){
   lines.push('합계 : '+tt.kinds+'종 / '+tt.pcs+'개');
   if(tt.srpPriced>0){
     lines.push('SRP 합계 : '+won(tt.srpSum));
-    if(info.ctype === '업체'){
-      lines.push('업체 '+DISC_PCT+'% 할인 : '+(tt.discActive ? '- '+won(tt.discSum) : '미적용'));
-      lines.push('최종 금액 : '+won(tt.finalSum));
-    }
   }
   if(tt.srpOff>0) lines.push('※ 판매중지 '+tt.srpOff+'종은 금액 합계에서 제외했습니다.');
   lines.push('');
@@ -2989,24 +3009,26 @@ function orderPayload(){
   var biz = (info.ctype === '업체');
   var vs = vendorState();
   var verified = biz && vendorVerified();
-  var applied = verified && discountActive();
   return {
-    name:info.name, tel:info.tel, vin:info.vin, memo:info.memo,
+    /* 전화번호는 숫자만 정규화해 보낸다(표시는 화면·메일에서 하이픈) */
+    name:info.name, tel:normTelKey(info.tel), vin:info.vin, memo:info.memo,
     model:m.name+(y.trim?' · '+y.trim:''), modelCode:curCode(), year:y.year, trim:(y.trim||''),
     color: sc ? sc.ko+' · '+sc.honda : '전체 색상 (미지정)',
     items: items.map(function(x){ return { pn:x.pn, d:x.d, q:x.q, block:x.block }; }),
     kinds:tt.kinds, pcs:tt.pcs, text:orderText(),
     customerType: info.ctype,
     company: biz ? info.company : '',
-    companyTel: biz ? info.companyTel : '',
+    companyTel: biz ? normTelKey(info.companyTel) : '',
     vendorVerified: verified,
     vendorNameMatch: biz ? (vs.nameMatch === true) : false,
     vendorTelMatch: biz ? (vs.telMatch === true) : false,
-    discountApplied: applied,
+    /* 5% 할인은 사이트에서 자동 적용하지 않는다 — 매장(관제)에서 확인 후 처리.
+       시트 L~S열 구조 유지용으로 금액 필드는 SRP 기준만 보낸다. */
+    discountApplied: false,
     discountRate: DISC_PCT,
     srpTotal: tt.srpSum,
-    discountAmount: applied ? tt.discSum : 0,
-    finalTotal: tt.finalSum
+    discountAmount: 0,
+    finalTotal: tt.srpSum
   };
 }
 /* 주문 내용 지문 — 같은 주문을 두 번 접수하지 않기 위한 것(시각·주문서 원문은 넣지 않는다) */
@@ -3137,8 +3159,9 @@ function orderStatusDefault(){
   if(isBiz() && !vendorVerified()){
     var vs = vendorState();
     var why = (vs.state === 'fail') ? '거래처 목록을 확인하지 못했습니다.' : (vs.nameMatch ? '거래처 전화번호가 등록된 번호와 다릅니다.' : '입력한 상호가 거래처 목록에 없습니다.');
-    return ['거래처 확인 필요 — '+why+' '+DISC_PCT+'% 할인 없이 SRP 금액으로 접수되며, 매장 확인 후 처리합니다.', 'warn'];
+    return ['업체 확인 필요 — '+why+' 금액은 소비자가(SRP)로 접수되며, 매장에서 확인 후 처리합니다.', 'warn'];
   }
+  if(isBiz() && vendorVerified()) return ['업체 확인됨 — 금액은 소비자가(SRP)이며, 할인 적용 여부는 매장에서 확인 후 처리합니다.', 'ok'];
   return [OSTATUS.idle, ''];
 }
 /* 주문자 필수값: 성함/상호 · 핸드폰번호 · 차대번호(VIN) · (업체면) 거래처 상호·전화번호.
@@ -3184,7 +3207,7 @@ function orderTableHtml(items){
         '<td class="n">'+(i+1)+'</td>'+
         '<td><span class="pn">'+esc(x.pn||'(품번 미기재)')+'</span>'+
           (x.d?'<span class="d">'+esc(x.d)+'</span>':'')+
-          priceRowHtml(x.srp, x.sub, discountActive())+
+          priceRowHtml(x.srp, x.sub)+
           '<span class="bk">'+(x.custom?'직접 추가':esc(x.block)+' · '+esc(x.bko))+'</span></td>'+
         '<td class="q">×'+x.q+'</td></tr>';
     }).join('')+'</tbody></table>';
@@ -3201,25 +3224,25 @@ function orderCardHtml(){
     '</div>'+
     '<span class="stamp">SAMPLE</span>'+
     '<div class="osec"><h5>주문자 정보</h5>'+
-      kvHtml('고객구분', info.ctype === '업체' ? '업체<span class="kvtag biz">거래처</span>' : '일반')+
+      kvHtml('고객구분', info.ctype === '업체' ? '업체' : '일반')+
       (info.ctype === '업체'
         ? kvHtml('거래처 상호', info.company
             ? esc(vendorVerified() ? (vendorState().name || info.company) : info.company) +
-              (vendorVerified() ? '<span class="kvtag ok">거래처 확인됨</span>'
-                                : '<span class="kvtag warn">'+(vendorState().state==='fail' ? '목록 확인 불가' : (vendorState().nameMatch ? '전화번호 불일치' : '거래처 확인 필요'))+'</span>')
+              (vendorVerified() ? '<span class="kvtag ok">업체 확인됨</span>'
+                                : '<span class="kvtag warn">업체 확인 필요</span>')
             : '<span class="miss">미입력</span>')
         : '')+
       (info.ctype === '업체'
         ? kvHtml('거래처 전화', info.companyTel
-            ? esc(info.companyTel) + (vendorVerified() ? '<span class="kvtag ok">일치</span>'
+            ? esc(fmtTel(info.companyTel)) + (vendorVerified() ? '<span class="kvtag ok">일치</span>'
               : (vendorState().state==='ok' && vendorState().nameMatch && !vendorState().telMatch ? '<span class="kvtag warn">불일치</span>' : ''))
             : '<span class="miss">미입력</span>')
         : '')+
       kvHtml(info.ctype === '업체' ? '주문자 성함' : '성함', info.name ? esc(info.name) : '<span class="miss">미입력</span>')+
-      kvHtml('핸드폰번호', info.tel ? esc(info.tel) : '<span class="miss">미입력</span>')+
+      kvHtml('핸드폰번호', info.tel ? esc(fmtTel(info.tel) || info.tel) : '<span class="miss">미입력</span>')+
     '</div>'+
     (info.ctype === '업체' && (info.company || info.companyTel)
-      ? '<div class="osec"><h5>업체 '+DISC_PCT+'% 할인</h5>'+discBanHtml(true)+'</div>' : '')+
+      ? '<div class="osec"><h5>업체 확인</h5>'+discBanHtml(true)+'</div>' : '')+
     '<div class="osec"><h5>차량 정보</h5>'+
       kvHtml('차종', esc(m.name)+'<i class="code">'+esc(curCode())+'</i>')+
       kvHtml('연식', esc(y.label||(y.year+'년식')))+
@@ -3236,14 +3259,10 @@ function orderCardHtml(){
     (info.memo ? '<div class="osec"><h5>비고 / 메모</h5><p class="omemo">'+esc(info.memo)+'</p></div>' : '')+
     '<div class="otot"><span>합계</span><span><b>'+tt.kinds+'</b>종 · <b>'+tt.pcs+'</b>개</span></div>'+
     ((tt.srpPriced>0 || tt.srpOff>0)
-      ? '<div class="otot srpt"><span class="lbl">'+(tt.discActive ? '소비자가 합계' : '예상 소비자가 합계')+' <i>SRP 기준</i></span><span><b>'+esc(won(tt.srpSum))+'</b></span></div>'+
-        (tt.discActive
-          ? '<div class="otot disc"><span class="lbl">업체 '+DISC_PCT+'% 할인 <i>거래처 확인</i></span><span><b>-'+esc(won(tt.discSum))+'</b></span></div>'+
-            '<div class="otot final"><span class="lbl">최종 금액 <i>부가세 포함</i></span><span><b>'+esc(won(tt.finalSum))+'</b></span></div>'
-          : '')+
-        (tt.srpOff || (info.ctype==='업체' && !tt.discActive)
+      ? '<div class="otot srpt"><span class="lbl">예상 소비자가 합계 <i>SRP 기준</i></span><span><b>'+esc(won(tt.srpSum))+'</b></span></div>'+
+        (tt.srpOff || info.ctype==='업체'
           ? '<p class="srpnote">'+[
-              (info.ctype==='업체' && !tt.discActive ? (vendorVerified() ? '업체 '+DISC_PCT+'% 할인 미적용 — SRP 금액 그대로입니다.' : '거래처 확인 필요 — '+(vendorState().state==='fail' ? '거래처 목록을 확인하지 못했습니다.' : (vendorState().nameMatch ? '거래처 전화번호가 등록된 번호와 다릅니다.' : '입력한 상호가 거래처 목록에 없습니다.'))+' '+DISC_PCT+'% 할인 없이 SRP 금액으로 접수되며, 매장에서 거래처 확인 후 처리합니다.') : ''),
+              (info.ctype==='업체' ? (vendorVerified() ? '업체 확인됨 — 금액은 소비자가(SRP)이며, 할인 적용 여부는 매장에서 확인 후 처리합니다.' : '업체 확인 필요 — '+(vendorState().state==='fail' ? '거래처 목록을 확인하지 못했습니다.' : (vendorState().nameMatch ? '거래처 전화번호가 등록된 번호와 다릅니다.' : '입력한 상호가 거래처 목록에 없습니다.'))+' 금액은 소비자가(SRP)로 접수되며, 매장에서 거래처 확인 후 처리합니다.') : ''),
               (tt.srpOff ? '판매중지 '+tt.srpOff+'종은 금액 합계에서 제외했습니다.' : '')
             ].filter(function(s){ return !!s; }).join(' ')+'</p>'
           : '')
@@ -3467,12 +3486,8 @@ $('#fCompanyTel').addEventListener('input', onCompanyInput);
 $('#fCompany').addEventListener('blur', function(){ saveInfo(); if(isBiz()) lookupVendor(); });
 $('#fCompanyTel').addEventListener('blur', function(){ saveInfo(); if(isBiz()) lookupVendor(); });
 
-/* 업체 5% 할인 배너의 체크박스(주문서·최종 주문서 둘 다) — 켜면 5% 할인, 끄면 SRP 금액 */
-document.addEventListener('change', function(e){
-  var t = e.target;
-  if(!t || !t.id) return;
-  if(t.id === 'discOn' || t.id === 'orderDiscOn') setDiscOn(t.checked);
-});
+/* 전화번호 입력칸(핸드폰번호·거래처 전화번호) — 숫자만 쳐도 하이픈을 자동으로 넣는다 */
+bindTelInput($('#fTel')); bindTelInput($('#fCompanyTel'));
 
 /* 주문 요청하기: 주문자 필수값(성함/상호·핸드폰번호·차대번호)을 먼저 확인한 뒤
    최종 주문요청서 화면을 연다. 실제 접수는 그 화면에서 경고를 확인하고
@@ -3646,15 +3661,14 @@ function init(){
   renderFit();
   syncGate();
   $('#fName').value = S.info.name||'';
-  $('#fTel').value = S.info.tel||'';
+  $('#fTel').value = fmtTel(S.info.tel||'');
   $('#fVin').value = S.info.vin||'';
   $('#fMemo').value = S.info.memo||'';
   $('#fCompany').value = S.info.company||'';
-  $('#fCompanyTel').value = S.info.companyTel||'';
+  $('#fCompanyTel').value = fmtTel(S.info.companyTel||'');
   S.ctype = (S.info.ctype === '업체') ? '업체' : '일반';
-  S.discOn = (S.info.discOn === false) ? false : true;   /* 업체 거래처는 기본 5% 할인 적용, 체크를 끄면 SRP */
   S.company = ($('#fCompany').value||'').trim();
-  S.companyTel = ($('#fCompanyTel').value||'').trim();
+  S.companyTel = normTelKey($('#fCompanyTel').value||'');
   renderDiscBan();
   renderCart();
   if(isBiz() && S.company && normTelKey(S.companyTel)) lookupVendor();
