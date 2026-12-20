@@ -2287,7 +2287,10 @@ function setCtype(v){
 var RCV_COURIER = '택배 발송';
 var RCV_PICKUP  = '방문 픽업';
 var RCV_QUICK   = '퀵 서비스 발송';   /* v8: 업체 전용 — 퀵 서비스로 보내는 받는 곳 주소가 필요하다 */
-var ADDR_API_SRC = 'https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js';
+/* 다음(카카오) 우편번호 — 카카오 공지(2026-12-20): t1.daumcdn.net 종료 예정(2027년부터 이 주소에서 불러오면 검색 불가)
+   → t1.kakaocdn.net 먼저, 실패하면 t1.daumcdn.net 로 폴백 */
+var ADDR_API_SRCS = ['https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js', 'https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js'];
+var ADDR_API_SRC = ADDR_API_SRCS[0];
 var addrApi = { state:'idle', cbs:[] };
 function rcvLabelOf(v){ return v === RCV_COURIER ? '택배로 받기' : (v === RCV_PICKUP ? '매장 방문 수령' : (v === RCV_QUICK ? '퀵 서비스 발송' : '')); }
 /* 화면 라벨 — 업체는 '방문 수령 · 택배 발송 · 퀵 서비스 발송', 개인 고객은 '택배로 받기 · 매장 방문 수령' */
@@ -2373,12 +2376,22 @@ function loadAddrApi(cb){
     var cbs = addrApi.cbs; addrApi.cbs = [];
     cbs.forEach(function(f){ try{ f(ok); }catch(e){} });
   };
-  var sc = document.createElement('script');
-  sc.src = ADDR_API_SRC; sc.async = true;
-  sc.onload = function(){ finish(!!(window.daum && window.daum.Postcode)); };
-  sc.onerror = function(){ finish(false); };
-  setTimeout(function(){ if(!done && !(window.daum && window.daum.Postcode)) finish(false); }, 6000);
-  (document.head || document.documentElement).appendChild(sc);
+  var idx = 0;
+  var tryNext = function(){
+    if(done) return;
+    if(idx >= ADDR_API_SRCS.length){ finish(false); return; }
+    var sc = document.createElement('script');
+    var settled = false;
+    var to = setTimeout(function(){ if(settled) return; settled = true; tryNext(); }, 4500);
+    sc.src = ADDR_API_SRCS[idx++]; sc.async = true;
+    sc.onload = function(){
+      if(settled) return; settled = true; clearTimeout(to);
+      if(window.daum && window.daum.Postcode) finish(true); else tryNext();
+    };
+    sc.onerror = function(){ if(settled) return; settled = true; clearTimeout(to); tryNext(); };
+    (document.head || document.documentElement).appendChild(sc);
+  };
+  tryNext();
 }
 function closeAddrLayer(){
   var v = $('#addrveil'); if(!v || !v.classList.contains('on')) return;
