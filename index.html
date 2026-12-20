@@ -1247,6 +1247,125 @@ body.detail #main{display:block}
   .dia::before{content:"도면은 인쇄·저장할 수 없습니다 — 혼다 모터사이클 울산중구점 부품팀 (052-248-8011)";font-size:12px;font-weight:600;color:#555}
   .zoom,.hero-pane{display:none !important}
 }
+/* ===== v11: 애프터마켓 제품 구매 (사제품) — 기존 '목록에 없는 부품 추가' 자리 ===== */
+:root{--am:#7a5100;--am-2:#6d5520;--am-bg:#fdf3d8;--am-line:#e2c36a}
+@media (prefers-color-scheme:dark){:root{--am:#ffd98a;--am-2:#e6cf9b;--am-bg:#2b2413;--am-line:#5c4a1c}}
+.afterform .mini b{color:var(--ink-2)}
+.afteradd{width:100%;display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:12px;border:1.5px solid var(--ink);background:var(--panel);text-align:left;box-shadow:var(--shadow);cursor:pointer;font:inherit;color:inherit}
+.afteradd:active{transform:scale(.995)}
+.afteradd .plus{flex:0 0 auto;width:34px;height:34px;border-radius:9px;background:var(--red);color:#fff;display:grid;place-items:center;font-size:21px;font-weight:800;line-height:1;padding-bottom:2px}
+.afteradd .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.afteradd .t b{font-size:13.5px;font-weight:800;letter-spacing:-.2px}
+.afteradd .t i{font-style:normal;font-size:11px;color:var(--muted);line-height:1.35}
+.afteradd .arrow{flex:0 0 auto;width:16px;height:16px;color:var(--ink-2)}
+/* 장바구니·주문서 미리보기의 사제품 표시 */
+.citem.after{background:var(--panel)}
+.citem .pn.nm{font-family:var(--f-body);font-size:13.5px;font-weight:800;letter-spacing:-.2px}
+.citem .d .spec{font-family:var(--f-mono);font-size:11.5px;font-weight:700;color:var(--ink);background:var(--panel-2);border:1px solid var(--line-2);border-radius:4px;padding:1px 5px}
+.sp-tag{display:inline-flex;align-items:center;justify-content:center;height:16px;padding:0 5px;border-radius:3px;background:var(--ink);color:var(--bg);font-family:var(--f-body);font-size:9.5px;font-weight:800;letter-spacing:.2px;line-height:1}
+.citem .cprice{display:block;margin-top:3px;font-family:var(--f-mono);font-size:11px;color:var(--ink-2);letter-spacing:-.2px}
+.citem .cprice b{color:var(--red-dk);font-weight:700}
+.citem .cprice i{font-style:normal;color:var(--muted)}
+.citem .pdnote{display:inline-flex;align-items:center;gap:4px;margin-top:4px;font-size:10px;font-weight:700;color:var(--am);background:var(--am-bg);border:1px solid var(--am-line);border-radius:4px;padding:1px 6px}
+.citem .pdnote em{font-style:normal;font-weight:900}
+.otbl .pline{display:block;font-family:var(--f-mono);font-size:10.5px;letter-spacing:-.25px;line-height:1.45;margin-top:2px;color:var(--ink-2)}
+.otbl .pline b{font-weight:700}
+.otbl .pline .dim{color:var(--muted);font-weight:500}
+.otbl .pn.dash{color:var(--muted);display:inline}
+.otbl .pnos{font-family:var(--f-body);font-size:10px;font-weight:700;color:var(--muted)}
+.amb{display:inline-block;font-family:var(--f-body);font-size:9.5px;font-weight:800;color:var(--am);background:var(--am-bg);border:1px solid var(--am-line);border-radius:3px;padding:0 4px;line-height:1.4}
+.obnote{margin:4px 0 0;font-size:10px;line-height:1.5;color:var(--muted)}
+.obnote b{color:var(--ink-2)}
+.obnone{margin:0;font-size:11px;color:var(--muted)}
+/* ---------- 애프터마켓 제품 구매 — 하단 피커(모바일) / 가운데 모달(넓은 화면) ---------- */
+.ampkveil{position:fixed;inset:0;background:rgba(10,9,8,.5);z-index:60;opacity:0;pointer-events:none;transition:opacity .2s}
+.ampkveil.on{opacity:1;pointer-events:auto}
+.ampk{position:fixed;left:0;right:0;bottom:0;z-index:61;max-height:93vh;background:var(--bg);border-radius:18px 18px 0 0;display:flex;flex-direction:column;box-shadow:0 -10px 40px -12px rgba(0,0,0,.45);transform:translateY(103%);transition:transform .26s cubic-bezier(.3,.9,.3,1);overflow:hidden;pointer-events:none;visibility:hidden}
+.ampk.on{transform:translateY(0);pointer-events:auto;visibility:visible}
+.ampk .grab{width:38px;height:4px;border-radius:2px;background:var(--line-2);margin:8px auto 0;flex:0 0 auto}
+.ampkh{display:flex;align-items:flex-start;gap:10px;padding:8px 16px 10px;background:var(--panel);border-bottom:1px solid var(--line);flex:0 0 auto}
+.ampkh .tt{min-width:0}
+.ampkh h3{margin:0;font-size:16.5px;font-weight:800;letter-spacing:-.3px;line-height:1.25}
+.ampkh .ampksub{margin:2px 0 0;font-size:11px;color:var(--muted);line-height:1.3}
+.ampkh .x{margin-left:auto;flex:0 0 auto;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--panel);border:1px solid var(--line)}
+.ampkh .x svg{width:13px;height:13px}
+.ampknote{flex:0 0 auto;display:flex;align-items:flex-start;gap:7px;padding:8px 16px 9px;background:var(--am-bg);border-bottom:1px solid var(--am-line)}
+.ampknote .ni{flex:0 0 auto;width:14px;height:14px;margin-top:1.5px;border-radius:50%;background:var(--am);color:#fff;display:grid;place-items:center;font-size:9px;font-weight:900;font-style:normal;line-height:1}
+.ampknote b{display:block;font-size:11.5px;font-weight:800;letter-spacing:-.2px;color:var(--am);line-height:1.35}
+.ampknote span{display:block;font-size:10.5px;color:var(--am-2);line-height:1.4;margin-top:1px}
+.ampknote em{font-style:normal;font-weight:900;color:var(--am);border-bottom:1.5px solid var(--am)}
+.ampktools{flex:0 0 auto;background:var(--panel);border-bottom:1px solid var(--line);padding:9px 14px 10px}
+.ampksearch{position:relative;display:flex;align-items:center}
+.ampksearch svg{position:absolute;left:10px;width:15px;height:15px;color:var(--muted);pointer-events:none}
+.ampksearch input{width:100%;padding:9px 12px 9px 31px;border-radius:9px;border:1px solid var(--line-2);background:var(--panel);font-size:13px;outline:none;appearance:none}
+.ampksearch input::placeholder{color:var(--muted)}
+.ampk .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.ampchip{padding:6px 11px;border-radius:99px;border:1px solid var(--line-2);background:var(--panel);font-size:12px;font-weight:700;letter-spacing:-.2px;color:var(--ink-2);white-space:nowrap;display:inline-flex;align-items:baseline;gap:4px}
+.ampchip b{font-family:var(--f-mono);font-size:10px;font-weight:600;color:var(--muted)}
+.ampchip.on{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 1px 3px rgba(225,6,0,.28)}
+.ampchip.on b{color:#ffd9d6}
+.ampkthead{display:none}
+.ampklist{flex:1 1 auto;min-height:0;overflow-y:auto;padding:10px 12px 12px;display:flex;flex-direction:column;gap:8px;-webkit-overflow-scrolling:touch}
+.amprow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"l p p" "l s a";column-gap:6px;row-gap:7px;align-items:center;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);box-shadow:0 1px 2px rgba(23,20,15,.05)}
+.amprow .ampl{grid-area:l;min-width:0}
+.amptop{display:flex;align-items:center;gap:5px;margin-bottom:3px}
+.ampbrand{display:inline-block;font-size:10px;font-weight:800;letter-spacing:-.1px;color:var(--ink-2);background:var(--panel-2);border:1px solid var(--line);border-radius:4px;padding:1px 5px;line-height:1.35}
+.ampcat{font-family:var(--f-mono);font-size:9.5px;color:var(--muted)}
+.ampname{font-size:13.5px;font-weight:800;letter-spacing:-.2px;line-height:1.3}
+.ampmeta{margin-top:3px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;line-height:1.3}
+.ampspec{font-family:var(--f-mono);font-size:11px;font-weight:700;letter-spacing:-.2px;color:var(--ink);background:var(--panel-2);border:1px solid var(--line-2);border-radius:4px;padding:1px 5px}
+.ampdesc{font-size:10.5px;color:var(--muted)}
+.ampprice{grid-area:p;justify-self:end;font-family:var(--f-mono);font-size:15px;font-weight:800;letter-spacing:-.4px;white-space:nowrap;line-height:1.2}
+.ampprice small{font-family:var(--f-body);font-size:10px;font-weight:600;color:var(--muted);margin-left:2px;letter-spacing:0}
+.ampstep{grid-area:s;justify-self:end;display:flex;align-items:center;border:1px solid var(--line-2);border-radius:8px;overflow:hidden;background:var(--panel)}
+.ampstep button{width:28px;height:28px;display:grid;place-items:center;font-size:15px;color:var(--ink-2);line-height:1}
+.ampstep span{min-width:24px;text-align:center;font-family:var(--f-mono);font-size:12.5px;font-weight:700}
+.ampk .addbtn{grid-area:a;height:30px;min-width:58px;padding:0 10px;border-radius:8px;background:var(--red);color:#fff;font-size:12px;font-weight:800;letter-spacing:-.2px;display:inline-flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap}
+.ampk .addbtn.on{background:var(--panel);color:var(--ok);border:1.5px solid var(--ok);height:30px}
+.ampk .addbtn svg{width:12px;height:12px}
+.ampkmore{margin:0;padding:4px 4px 0;font-size:10.5px;line-height:1.5;color:var(--muted);text-align:center}
+.ampkmore b{color:var(--ink-2)}
+.ampkex{margin:0 0 2px;padding:6px 9px;border:1px dashed var(--am-line);border-radius:8px;background:var(--am-bg);font-size:10.5px;line-height:1.45;color:var(--am);font-weight:700;letter-spacing:-.1px;word-break:keep-all}
+.ampkex b{font-weight:900}
+.ex-tag{margin-left:auto;font-family:var(--f-mono);font-size:9px;font-weight:700;letter-spacing:.2px;color:var(--am);background:var(--am-bg);border:1px solid var(--am-line);border-radius:3px;padding:1px 4px;line-height:1.3;flex:0 0 auto}
+.ampkempty{padding:30px 14px;text-align:center;font-size:12.5px;line-height:1.6;color:var(--muted)}
+.ampkfoot{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:10px 14px calc(10px + var(--safe));background:var(--panel);border-top:1px solid var(--line)}
+.ampkfoot .fc{font-size:11.5px;color:var(--ink-2);line-height:1.3}
+.ampkfoot .fc b{font-family:var(--f-mono);font-size:13px;color:var(--ink)}
+.ampkfoot .fc i{display:block;font-style:normal;font-size:10px;color:var(--muted);margin-top:1px}
+.ampkfoot .okbtn{margin-left:auto;padding:11px 15px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:13px;font-weight:800;letter-spacing:-.2px;white-space:nowrap}
+@media (min-width:760px){
+  .ampk{left:50%;right:auto;bottom:auto;top:50%;transform:translate(-50%,-46%) scale(.985);width:min(920px,calc(100vw - 56px));max-height:86vh;border-radius:18px;opacity:0;transition:opacity .18s ease,transform .18s ease}
+  .ampk.on{transform:translate(-50%,-50%) scale(1);opacity:1;pointer-events:auto;visibility:visible}
+  .ampk .grab{display:none}
+  .ampkh{padding:18px 24px 14px;border-radius:18px 18px 0 0}
+  .ampkh h3{font-size:21px}
+  .ampkh .ampksub{font-size:12.5px;margin-top:3px}
+  .ampkh .x{width:34px;height:34px}
+  .ampknote{padding:10px 24px 11px;gap:9px}
+  .ampknote b{font-size:12.5px}
+  .ampknote span{font-size:11.5px}
+  .ampktools{padding:12px 24px 12px;display:flex;align-items:center;gap:12px}
+  .ampksearch{flex:1 1 auto}
+  .ampksearch input{padding:10px 12px 10px 32px;font-size:13.5px}
+  .ampk .chips{margin-top:0;flex:0 0 auto;flex-wrap:nowrap}
+  .ampkthead{display:grid;grid-template-columns:minmax(0,1fr) 118px 104px 78px;column-gap:12px;padding:9px 24px 8px;font-family:var(--f-disp);font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line);background:var(--panel)}
+  .ampkthead .r{text-align:right}
+  .ampklist{padding:0 24px 8px;background:var(--panel);gap:0;display:block}
+  .ampklist .ampkex{margin:12px 0 4px}
+  .amprow{display:grid;grid-template-columns:minmax(0,1fr) 118px 104px 78px;grid-template-areas:"l p s a";column-gap:12px;row-gap:0;align-items:center;padding:13px 0;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;background:transparent}
+  .amprow:last-of-type{border-bottom:0}
+  .amptop{margin-bottom:2px}
+  .ampname{font-size:14.5px}
+  .ampmeta{margin-top:4px}
+  .ampprice{font-size:16px}
+  .ampstep{justify-self:end}
+  .ampk .addbtn{min-width:70px}
+  .ampkmore{text-align:left;padding:10px 24px 14px;background:var(--panel);border-top:1px dashed var(--line-2);margin:0}
+  .ampklist .ampkmore{margin:0 -24px;padding:10px 24px 12px}
+  .ampkfoot{padding:12px 24px calc(13px + var(--safe))}
+  .ampkfoot .okbtn{padding:12px 20px}
+}
 </style>
 </head>
 <body class="unselected">
@@ -1400,16 +1519,18 @@ body.detail #main{display:block}
       </div>
       <div id="cartList"></div>
 
-      <!-- ③ 목록에 없는 부품 추가 -->
-      <div class="form">
-        <h4>목록에 없는 부품 추가</h4>
-        <div class="addrow">
-          <label class="field"><span>품번</span><input id="addPn" placeholder="예: 17210-K1Y-DC0" autocomplete="off"></label>
-          <label class="field"><span>수량</span><input id="addQty" value="1" inputmode="numeric"></label>
-          <label class="field full"><span>부품명 / 비고</span><input id="addDesc" placeholder="예: 에어크리너 엘리먼트" autocomplete="off"></label>
-        </div>
-        <button class="abtn ghost" id="addBtn" style="margin-top:2px;padding:9px;font-size:12.5px">+ 직접 추가</button>
-        <p class="mini">단종·대체 품번은 비고에 적어 주세요. 확인 후 연락드립니다.</p>
+      <!-- ③ 애프터마켓 제품 구매 (v11: 기존 '목록에 없는 부품 추가' 품번 직접 입력·수량 기능 삭제) -->
+      <div class="form afterform">
+        <h4>애프터마켓 제품 구매</h4>
+        <button type="button" class="afteradd" id="amOpenBtn">
+          <span class="plus" aria-hidden="true">+</span>
+          <span class="t">
+            <b>애프터마켓 제품 구매</b>
+            <i id="amOpenSub">순정이 아닌 타이어 · 블랙박스 · 윈드스크린 · 기타 제품을 목록에서 고르세요</i>
+          </span>
+          <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+        <p class="mini">사제품 가격은 <b>매장 입력 판매가 기준</b>이며, 품번이 없어 <b>발주용 품번</b>에는 들어가지 않아요.</p>
       </div>
     </div>
     <div class="actions">
@@ -1474,6 +1595,40 @@ body.detail #main{display:block}
 </div>
 
 <div class="toast" id="toast"></div>
+
+<!-- v11: 애프터마켓 제품 구매 — 하단 피커(모바일) / 가운데 모달(넓은 화면).
+     시트 `사제품 단가표` 의 사용(노출)=Y 행을 접수 웹훅 GET ?action=aftermarket 으로 받아 5분 캐시한다. -->
+<div class="ampkveil" id="ampkveil"></div>
+<div class="ampk" id="ampk" role="dialog" aria-modal="true" aria-labelledby="ampkTitle">
+  <div class="grab"></div>
+  <div class="ampkh">
+    <div class="tt">
+      <h3 id="ampkTitle">애프터마켓 제품 구매</h3>
+      <p class="ampksub">큰 섹션으로만 나눈 목록 — 품목은 관제 <b>사제품 단가표</b>에서 관리합니다</p>
+    </div>
+    <button class="x" id="ampkX" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+  </div>
+  <div class="ampknote" role="note">
+    <i class="ni" aria-hidden="true">i</i>
+    <div>
+      <b>사제품 가격은 매장 입력 판매가 기준</b>
+      <span>금액은 매장이 입력한 판매가 기준 · 업체 할인 적용 여부: <em>미정</em> · 품번 없음</span>
+    </div>
+  </div>
+  <div class="ampktools">
+    <div class="ampksearch">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+      <input id="ampkQ" type="text" inputmode="search" autocomplete="off" placeholder="사제품 검색 (예: 120/70-17, 블랙박스)">
+    </div>
+    <div class="chips" id="ampkChips"></div>
+  </div>
+  <div class="ampkthead"><span>브랜드 · 제품명 / 규격</span><span class="r">가격</span><span class="r">수량</span><span class="r">담기</span></div>
+  <div class="ampklist" id="ampkList"></div>
+  <div class="ampkfoot">
+    <div class="fc">담은 사제품 <b id="ampkFootCnt">0종</b><i id="ampkFootSum">사제품 금액 0원</i></div>
+    <button class="okbtn" id="ampkDone" type="button">주문서로 돌아가기</button>
+  </div>
+</div>
 
 <div class="orderveil" id="orderveil">
   <div class="orderbox" role="dialog" aria-modal="true" aria-labelledby="orderTitle">
@@ -1858,15 +2013,17 @@ useData(D);
 /* ---------------- state ----------------
    첫 접속은 model·year·color 모두 null(미선택) → 대표 이미지.
    차종 → 연식 → 색상까지 고르면 picked() 가 참이 되고 부품 목록·도면이 열린다. */
-var S = { tab:'ALL', block:null, cart:{}, custom:[], info:{}, koOnly:false,
+var S = { tab:'ALL', block:null, cart:{}, info:{}, koOnly:false,
           model:null, year:null, color:null, more:{}, gridY:0,
           ctype:'일반', company:'', vendor:null, auto:null,
           receiveMethod:'' };   /* v7: '택배 발송' | '방문 픽업' | ''(미선택) */
+/* v11: 애프터마켓 제품 구매(사제품) — 담은 사제품(AFTER)은 차종과 무관하게 유지된다.
+   기존 '목록에 없는 부품 추가'(품번 직접 입력·수량, custom.*)는 삭제했다. */
+var AFTER = [];
 function picked(){ return !!(S.model && S.year!=null && S.color) }
 function nextNeed(){ if(!S.model) return 'model'; if(S.year==null) return 'year'; if(!S.color) return 'color'; return null }
 function yearOf(m, y){ for(var i=0;i<m.years.length;i++){ if(yid(m.years[i])===y) return m.years[i] } return null }
 var PKEY = 'cart.';          /* 장바구니: cart.<차종id>.<품번> — 차종을 바꿔도 서로 섮이지 않는다 */
-var CKEY = 'custom.';        /* 직접 추가 품목도 차종별로 */
 var LS = window.localStorage, SS = window.sessionStorage;
 
 /* 예전 버전은 cart.<품번> / custom 한 갯짝만 썠다 → PCX125 것으로 옮긴다 */
@@ -1911,8 +2068,6 @@ function migrateLegacy(){
       }
       LS.removeItem(k);
     });
-    var oc = LS.getItem(CKEY + 'supercub-2018-2020');
-    if(oc!==null){ if(!LS.getItem(CKEY+'supercub-2020')) LS.setItem(CKEY+'supercub-2020', oc); LS.removeItem(CKEY+'supercub-2018-2020'); }
     /* VISION 110 이 2025·2026 두 연식으로 나뉘기 전에 담긴 장바구니는 그때의 유일한 연식인
        2026년식(vision110-2026) 칸으로 옮긴다. */
     var vk = PKEY + 'vision110.';
@@ -1923,8 +2078,6 @@ function migrateLegacy(){
       if(!LS.getItem(PKEY+'vision110-2026.'+pn)) LS.setItem(PKEY+'vision110-2026.'+pn, v);
       LS.removeItem(k);
     });
-    var vc = LS.getItem(CKEY + 'vision110');
-    if(vc!==null){ if(!LS.getItem(CKEY+'vision110-2026')) LS.setItem(CKEY+'vision110-2026', vc); LS.removeItem(CKEY+'vision110'); }
     var nss = [];
     CATALOG.forEach(function(m){ nss.push(m.id); (m.years||[]).forEach(function(y){ if(y.key) nss.push(y.key); }); });
     var keys = []; for(var i=0;i<LS.length;i++) keys.push(LS.key(i));
@@ -1934,12 +2087,13 @@ function migrateLegacy(){
       for(var j=0;j<nss.length;j++){ if(rest.indexOf(nss[j]+'.')===0) return; }
       LS.setItem(PKEY+'pcx125.'+rest, LS.getItem(k)); LS.removeItem(k);
     });
-    var c = LS.getItem('custom');
-    if(c!==null){ if(!LS.getItem(CKEY+'pcx125')) LS.setItem(CKEY+'pcx125', c); LS.removeItem('custom'); }
+    /* v11: 삭제한 '목록에 없는 부품 추가'(custom.*) 저장값이 남아 있으면 지운다 */
+    var cks = []; for(var ci=0;ci<LS.length;ci++) cks.push(LS.key(ci));
+    cks.forEach(function(k){ if(k && (k === 'custom' || k.indexOf('custom.')===0)) LS.removeItem(k); });
   }catch(e){}
 }
 function loadCart(){
-  S.cart = {}; S.custom = [];
+  S.cart = {};
   try{
     var pre = PKEY + curKey() + '.';
     var keys = []; for(var i=0;i<LS.length;i++) keys.push(LS.key(i));
@@ -1949,7 +2103,6 @@ function loadCart(){
       var v = parseInt(LS.getItem(k),10);
       if(pn && v>0) S.cart[pn]=v;
     });
-    var c = LS.getItem(CKEY + curKey()); if(c) S.custom = JSON.parse(c)||[];
   }catch(e){}
 }
 
@@ -1973,7 +2126,6 @@ function loadState(){
 function saveCart(pn,v){
   try{ var k=PKEY+curKey()+'.'+pn; if(v>0) LS.setItem(k, String(v)); else LS.removeItem(k); }catch(e){}
 }
-function saveCustom(){ try{ LS.setItem(CKEY+curKey(), JSON.stringify(S.custom)); }catch(e){} }
 function saveInfo(){
   /* 전화번호는 숫자만 정규화해 저장한다(화면 표시는 하이픈 형태 — fmtTel).
      v10: 거래처 전화번호(뒤 4자리·전체 번호)는 localStorage에 저장하지 않는다.
@@ -2579,7 +2731,7 @@ function syncOrderView(){
 
 /* ---------------- helpers ---------------- */
 function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}) }
-function cartCount(){ var n=0,c=0; for(var k in S.cart){ n++; c+=S.cart[k]; } c += S.custom.reduce(function(a,x){return a+(x.q||1)},0); n+=S.custom.length; return {lines:n, pcs:c}; }
+function cartCount(){ var n=0,c=0; for(var k in S.cart){ n++; c+=S.cart[k]; } AFTER.forEach(function(x){ n++; c+=Math.max(1,parseInt(x.q,10)||1); }); return {lines:n, pcs:c}; }
 function toast(msg){ var t=$('#toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(t._h); t._h=setTimeout(function(){t.classList.remove('on')},1700); }
 function partKey(p){ return p.p }
 /* 색상은 키 하나이거나, 한 품번을 여러 색이 함께 쓰는 경우 쉼표로 여러 개(FORZA의 MARK, ABS 등) */
@@ -2648,12 +2800,14 @@ function cartSrpTotals(){
     var v=srpOf(p), q=parseInt(S.cart[pn],10)||1;
     if(v>0){ sum += v*q; priced++; if(act) disc += bizDiscUnit(v)*q; } else if(v===0){ off++; }
   });
-  S.custom.forEach(function(c){
-    if(!c || !c.p) return;
-    var v=srpOf(c.p), q=Math.max(1,parseInt(c.q,10)||1);
-    if(v>0){ sum += v*q; priced++; if(act) disc += bizDiscUnit(v)*q; } else if(v===0){ off++; }
+  /* v11: 애프터마켓(사제품) 합계 — 업체 5% 할인 대상 아님(기본값). 예상 합계 = 순정 − 할인 + 애프터마켓 */
+  var afterSum=0, afterKinds=AFTER.length, afterPcs=0;
+  AFTER.forEach(function(a){
+    var q=Math.max(1, parseInt(a.q,10)||1);
+    afterSum += (Number(a.price)||0)*q; afterPcs += q;
   });
-  return {sum:sum, off:off, priced:priced, disc:disc, final:sum-disc, active:act};
+  return {sum:sum, off:off, priced:priced, disc:disc, final:sum-disc+afterSum, active:act,
+          afterSum:afterSum, afterKinds:afterKinds, afterPcs:afterPcs};
 }
 function qtyText(p){
   if(p.q[0]!=='-' && p.q[0]!=='') return p.q[0];
@@ -3233,7 +3387,7 @@ function renderCart(){
     rows.push({pn:pn, q:S.cart[pn], p:p, b:b});
   });
   var html = '';
-  if(!rows.length && !S.custom.length){
+  if(!rows.length && !AFTER.length){
     html = '<div class="cart-empty">아직 담은 부품이 없습니다.<br>부품 목록에서 <b>+</b> 를 눌러 담아 주세요.</div>';
   } else {
     html = rows.map(function(r){
@@ -3249,25 +3403,34 @@ function renderCart(){
         '<button class="rm" data-rm="'+esc(r.pn)+'">삭제</button></div>'+
       '</div>';
     }).join('');
-    html += S.custom.map(function(c,i){
-      return '<div class="citem">'+
-        '<div class="l"><span class="bk">직접 추가</span>'+
-        '<span class="pn">'+esc(c.p||'(품번 미기재)')+'</span><span class="d">'+esc(c.d||'')+'</span>'+
-        priceRowHtml(srpOf(c.p||''), subOf(c.p||''), discountActive(), c.q)+'</div>'+
-        '<div><div class="r"><button data-cm="'+i+'">−</button><span>'+c.q+'</span><button data-cp="'+i+'">+</button></div>'+
-        '<button class="rm" data-crm="'+i+'">삭제</button></div>'+
+    /* v11: 애프터마켓(사제품) — 순정부품과 구분해 `사제` 태그로 표시. 업체 5% 할인 대상 아님(미정) */
+    html += AFTER.map(function(a,i){
+      return '<div class="citem after">'+
+        '<div class="l"><span class="bk">사제품 · '+esc(a.cat||'기타')+' <span class="sp-tag">사제</span></span>'+
+        '<span class="pn nm">'+esc((a.brand?a.brand+' ':'')+a.name)+'</span>'+
+        '<span class="d">'+(a.spec?'<span class="spec">'+esc(a.spec)+'</span>':'')+(a.note?(a.spec?' · ':'')+esc(a.note):'')+'</span>'+
+        '<span class="cprice"><b>'+esc(won(a.price))+'</b> <i>매장 입력 판매가 기준</i> ×'+Math.max(1,parseInt(a.q,10)||1)+' = '+esc(won((Number(a.price)||0)*Math.max(1,parseInt(a.q,10)||1)))+'</span>'+
+        '<span class="pdnote">업체 할인 적용 여부 <em>미정</em></span></div>'+
+        '<div><div class="r"><button data-amc="'+i+'">−</button><span>'+Math.max(1,parseInt(a.q,10)||1)+'</span><button data-amp="'+i+'">+</button></div>'+
+        '<button class="rm" data-amrm="'+i+'">삭제</button></div>'+
       '</div>';
     }).join('');
-    /* 선택 품목의 예상 소비자가 합계(SRP 기준) — 판매중지 품목은 금액 합산에서 뺀다.
-       업체 확인됨이면 거래처 5% 할인 금액과 예상 합계를 바로 함께 보여 준다. */
+    /* 합계 — 순정부품 소비자가 / 애프터마켓 합계 / 거래처 5% 할인(순정부품만) / 예상 합계.
+       판매중지 품목은 금액 합산에서 뺀다. 사제품이 없으면 기존 문구 그대로. */
     var ct = cartSrpTotals();
-    if(ct.priced>0 || ct.off>0){
+    if(ct.priced>0 || ct.off>0 || ct.afterKinds>0){
+      var hasA = ct.afterKinds>0;
+      var srpLbl = hasA ? '순정부품 소비자가' : (ct.active ? '소비자가 합계' : '예상 소비자가 합계');
       html += '<div class="csum" id="cartSrpSum">'+
-        '<div class="csum-row"><span>'+(ct.active ? '소비자가 합계' : '예상 소비자가 합계')+' <i>SRP 기준</i></span><span class="csum-v">'+esc(won(ct.sum))+'</span></div>'+
-        (ct.active ? '<div class="csum-row disc" id="cartDiscRow"><span>거래처 할인 <i>업체 확인</i></span><span class="csum-v">-'+esc(won(ct.disc))+'</span></div>'+
-          '<div class="csum-row tot" id="cartFinalRow"><span>예상 합계 <i>업체 할인 적용</i></span><span class="csum-v">'+esc(won(ct.final))+'</span></div>' : '')+
+        ((ct.priced>0 || ct.off>0 || !hasA)
+          ? '<div class="csum-row"><span>'+srpLbl+' <i>SRP 기준</i></span><span class="csum-v">'+esc(won(ct.sum))+'</span></div>' : '')+
+        (hasA ? '<div class="csum-row" id="cartAfterRow"><span>애프터마켓 합계 <i>사제품 · 매장 입력 판매가 기준</i></span><span class="csum-v">'+esc(won(ct.afterSum))+'</span></div>' : '')+
+        (ct.active ? '<div class="csum-row disc" id="cartDiscRow"><span>거래처 할인 <i>업체 확인'+(hasA?' · 순정부품만':'')+'</i></span><span class="csum-v">-'+esc(won(ct.disc))+'</span></div>'+
+          '<div class="csum-row tot" id="cartFinalRow"><span>예상 합계 <i>업체 할인 적용'+(hasA?' · 사제품 할인 미정':'')+'</i></span><span class="csum-v">'+esc(won(ct.final))+'</span></div>'
+          : (hasA ? '<div class="csum-row tot" id="cartFinalRow"><span>예상 합계 <i>애프터마켓 합계 포함 · 사제품 할인 미정</i></span><span class="csum-v">'+esc(won(ct.final))+'</span></div>' : ''))+
         (isBiz() && !ct.active ? '<p class="cnote">업체 확인 전 — 금액은 소비자가(SRP)로 접수되며, 업체 할인은 적용되지 않습니다. 거래처 전화번호 칸에 담당자 핸드폰 뒤 4자리를 넣으면 업체 확인이 됩니다.</p>' : '')+
-        (ct.active ? '<p class="cnote">등록 거래처 확인 완료 — 주문서 미리보기에서 업체 할인 금액이 바로 적용됩니다.</p>' : '')+
+        (ct.active ? '<p class="cnote">등록 거래처 확인 완료 — 주문서 미리보기에서 업체 할인 금액이 바로 적용됩니다.'+(hasA?' 사제품(애프터마켓) 합계에는 업체 할인이 적용되지 않습니다(미정).':'')+'</p>' : '')+
+        (hasA ? '<p class="cnote">애프터마켓 제품 '+ct.afterKinds+'종 '+esc(won(ct.afterSum))+'은 매장 입력 판매가 기준이며, 품번이 없어 발주용 품번에서 제외됩니다.</p>' : '')+
         (ct.off ? '<p class="cnote">판매중지 '+ct.off+'종은 금액 합계에서 제외했습니다.</p>' : '')+
       '</div>';
     }
@@ -3275,6 +3438,196 @@ function renderCart(){
   $('#cartList').innerHTML = html;
   syncAllBadges();
 }
+
+
+/* ---------------- v11: 애프터마켓 제품 구매 (사제품) ----------------
+   - 데이터: 접수 웹훅 GET ?action=aftermarket → 관제 마스터 `사제품 단가표` 사용(노출)=Y 행.
+     사이트는 localStorage 에 5분 캐시. 실패·빈 목록이면 조용히 빈 목록 + '매장 문의' 안내(화면 안 깨짐).
+   - 섹션(탭): 시트 `카테고리` 값이 그대로 탭이 된다 — 이름만 추가하면 탭이 늘어난다.
+   - 담은 사제품(AFTER)은 차종과 무관하게 유지. `사제` 태그로 순정부품과 구분,
+     발주용 품번에서 제외, 업체 5% 할인은 순정부품에만 적용(사제품 기본값 = 미적용). */
+var AM_KEY = 'aftermarket.cart.v1';         /* 담은 사제품 [{id, cat, brand, name, spec, price, note, example, q}] */
+var AM_CAT_KEY = 'aftermarket.catalog.v1';  /* 목록 캐시 {t, items, cats} — 5분 */
+var AM_TTL = 5 * 60 * 1000;
+var AM_CATS_DEFAULT = ['타이어','블랙박스','윈드스크린','기타'];
+var AM_STATE = { state:'idle', items:[], cats:[], q:'', cat:'', draft:{}, at:0 };   /* state: idle | loading | ok | fail */
+var amPickerOpen_ = false;
+function amNumFmt(n){ return String(Math.round(Number(n)||0)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+function amEsc(s){ return esc(s); }
+function loadAfterCart(){
+  AFTER = [];
+  try{
+    var v = JSON.parse(LS.getItem(AM_KEY)||'[]');
+    if(Array.isArray(v)) AFTER = v.filter(function(x){ return x && x.id && x.name && (Number(x.price)||0) >= 0 && Number(x.q) > 0; }).map(function(x){
+      return { id:String(x.id), cat:x.cat||'기타', brand:x.brand||'', name:String(x.name), spec:x.spec||'', price:Number(x.price)||0, note:x.note||'', example:!!x.example, q:Math.max(1, parseInt(x.q,10)||1) };
+    });
+  }catch(e){ AFTER = []; }
+}
+function saveAfterCart(){ try{ LS.setItem(AM_KEY, JSON.stringify(AFTER)); }catch(e){} }
+function afterSum(){ var s=0; AFTER.forEach(function(a){ s += (Number(a.price)||0) * Math.max(1, parseInt(a.q,10)||1); }); return s; }
+function amFindItem_(id){ for(var i=0;i<AM_STATE.items.length;i++){ if(String(AM_STATE.items[i].id)===String(id)) return AM_STATE.items[i]; } return null; }
+function amFindCart_(id){ for(var i=0;i<AFTER.length;i++){ if(String(AFTER[i].id)===String(id)) return AFTER[i]; } return null; }
+function amApplyCatalog_(items, cats){
+  var list = [];
+  (items||[]).forEach(function(x, i){
+    if(!x || !x.name || !(Number(x.price) > 0)) return;
+    list.push({ id:String(x.id!=null && x.id!=='' ? x.id : (i+1)), cat:x.cat||'기타', brand:x.brand||'', name:String(x.name), spec:x.spec||'', price:Number(x.price)||0, stock:Number(x.stock)||0, note:x.note||'', example:!!x.example });
+  });
+  AM_STATE.items = list;
+  var cs = (cats && cats.length) ? cats.slice() : AM_CATS_DEFAULT.slice();
+  list.forEach(function(x){ if(x.cat && cs.indexOf(x.cat) < 0) cs.push(x.cat); });
+  AM_STATE.cats = cs.filter(function(c, i, a){ return c && a.indexOf(c) === i; });
+  /* 담아 둔 사제품 중 아직 목록에 있는 항목은 최신 가격·이름으로 맞춘다(목록에서 빠진 항목은 장바구니에 남은 그대로 둔다) */
+  AFTER.forEach(function(a){ var x = amFindItem_(a.id); if(x){ a.price = x.price; a.name = x.name; a.brand = x.brand; a.spec = x.spec; a.cat = x.cat; a.note = x.note; a.example = x.example; } });
+  saveAfterCart();
+  if(!AM_STATE.cat || AM_STATE.cats.indexOf(AM_STATE.cat) < 0) AM_STATE.cat = AM_STATE.cats[0] || '';
+}
+function renderAmEntry_(){
+  var sub = $('#amOpenSub'); if(!sub) return;
+  if(AM_STATE.state === 'ok' && AM_STATE.items.length){
+    sub.textContent = '순정이 아닌 타이어 · 블랙박스 · 윈드스크린 · 기타 제품을 목록에서 고르세요';
+  } else if(AM_STATE.state === 'ok' || AM_STATE.state === 'fail'){
+    sub.textContent = '등록된 애프터마켓 제품이 없습니다 · 매장 문의 052-248-8011 (내선 3번 부품팀)';
+  } else {
+    sub.textContent = '애프터마켓 제품 목록을 불러오는 중…';
+  }
+}
+function amRefreshCatalog_(force){
+  if(typeof fetch !== 'function'){ AM_STATE.state = 'fail'; renderAmEntry_(); amRefreshPicker_(); return; }
+  var now = Date.now();
+  if(!force && AM_STATE.state === 'ok' && (now - AM_STATE.at) < AM_TTL) return;
+  if(!force){
+    try{
+      var c = JSON.parse(LS.getItem(AM_CAT_KEY)||'null');
+      if(c && c.t && (now - c.t) < AM_TTL && Array.isArray(c.items)){
+        amApplyCatalog_(c.items, c.cats || []);
+        AM_STATE.at = c.t; AM_STATE.state = 'ok';
+        renderAmEntry_(); amRefreshPicker_();
+        return;
+      }
+    }catch(e){}
+  }
+  AM_STATE.state = 'loading'; renderAmEntry_(); amRefreshPicker_();
+  var sep = ORDER_WEBHOOK_URL.indexOf('?') >= 0 ? '&' : '?';
+  fetch(ORDER_WEBHOOK_URL + sep + 'action=aftermarket', { method:'GET' })
+    .then(function(r){ return r.json(); })
+    .then(function(j){
+      if(j && j.ok && Array.isArray(j.items)){
+        amApplyCatalog_(j.items, j.categories || []);
+        AM_STATE.at = Date.now(); AM_STATE.state = 'ok';
+        try{ LS.setItem(AM_CAT_KEY, JSON.stringify({ t: AM_STATE.at, items: AM_STATE.items, cats: AM_STATE.cats })); }catch(e){}
+      } else { AM_STATE.state = 'fail'; }
+      renderAmEntry_(); amRefreshPicker_(); renderCart();
+    })
+    .catch(function(){ AM_STATE.state = 'fail'; renderAmEntry_(); amRefreshPicker_(); });
+}
+function amRefreshPicker_(){
+  if(!amPickerOpen_) return;
+  renderAmChips_(); renderAmList_(); renderAmFoot_();
+}
+function renderAmChips_(){
+  var box = $('#ampkChips'); if(!box) return;
+  var h = '';
+  AM_STATE.cats.forEach(function(c){
+    var n = 0; AM_STATE.items.forEach(function(x){ if(x.cat === c) n++; });
+    h += '<button type="button" class="ampchip'+(AM_STATE.cat===c?' on':'')+'" data-amcat="'+esc(c)+'">'+esc(c)+' <b>'+n+'</b></button>';
+  });
+  box.innerHTML = h;
+}
+function amRowHtml_(x){
+  var c = amFindCart_(x.id), inCart = c ? c.q : 0;
+  var qty = inCart > 0 ? inCart : (AM_STATE.draft[x.id] || 1);
+  return '<article class="amprow" data-amid="'+esc(x.id)+'">'+
+    '<div class="ampl">'+
+      '<div class="amptop">'+(x.brand?'<span class="ampbrand">'+esc(x.brand)+'</span>':'')+'<span class="ampcat">'+esc(x.cat)+'</span>'+(x.example?'<span class="ex-tag">예시</span>':'')+'</div>'+
+      '<div class="ampname">'+esc(x.name)+'</div>'+
+      '<div class="ampmeta">'+(x.spec?'<span class="ampspec">'+esc(x.spec)+'</span>':'')+(x.note?'<span class="ampdesc">'+esc(x.note)+'</span>':'')+'</div>'+
+    '</div>'+
+    '<div class="ampprice">'+amNumFmt(x.price)+'<small>원</small></div>'+
+    '<div class="ampstep"><button type="button" data-amrow="dec" data-amid="'+esc(x.id)+'" aria-label="수량 줄이기">−</button><span>'+qty+'</span><button type="button" data-amrow="inc" data-amid="'+esc(x.id)+'" aria-label="수량 늘리기">+</button></div>'+
+    '<button type="button" class="addbtn'+(inCart>0?' on':'')+'" data-amrow="add" data-amid="'+esc(x.id)+'">'+(inCart>0 ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>담김' : '담기')+'</button>'+
+  '</article>';
+}
+function renderAmList_(){
+  var box = $('#ampkList'); if(!box) return;
+  if(AM_STATE.state === 'loading' && !AM_STATE.items.length){
+    box.innerHTML = '<p class="ampkempty">사제품 목록을 불러오는 중…</p>'; return;
+  }
+  if(!AM_STATE.items.length){
+    box.innerHTML = '<p class="ampkempty">등록된 애프터마켓 제품이 없거나 목록을 불러오지 못했습니다.<br><b>매장 문의 052-248-8011 (내선 3번 부품팀)</b>로 부탁드립니다.</p>'; return;
+  }
+  var q = (AM_STATE.q || '').trim().toLowerCase();
+  var arr = AM_STATE.items.filter(function(x){
+    if(!q) return x.cat === AM_STATE.cat;
+    return (x.brand+' '+x.name+' '+x.spec+' '+x.note+' '+x.cat).toLowerCase().indexOf(q) >= 0;
+  });
+  var h = '<p class="ampkex">예시 품목 · 실제 품목과 브랜드는 관제 <b>사제품 단가표</b>에서 추가합니다</p>';
+  arr.forEach(function(x){ h += amRowHtml_(x); });
+  if(!arr.length){
+    h += '<p class="ampkempty">검색 결과가 없습니다.<br>목록에 없는 사제품은 관제 <b>사제품 단가표</b>에 행을 추가하면 여기에 나타납니다.</p>';
+  } else if(q){
+    h += '<p class="ampkmore">전체 카테고리에서 ‘<b>'+esc(AM_STATE.q.trim())+'</b>’ 검색 결과 <b>'+arr.length+'개</b></p>';
+  } else {
+    h += '<p class="ampkmore">관제 <b>사제품 단가표</b> 시트에 행을 추가하면 이 목록에 나타납니다. (사용(노출) = Y만 표시)</p>';
+  }
+  box.innerHTML = h;
+}
+function renderAmFoot_(){
+  var cnt = $('#ampkFootCnt'), sum = $('#ampkFootSum');
+  if(cnt) cnt.textContent = AFTER.length + '종';
+  if(sum) sum.textContent = '사제품 금액 ' + won(afterSum()) + (AFTER.length ? ' · 매장 입력 판매가 기준' : '');
+}
+function openAmPicker_(){
+  if(!picked()){ qGate(); return; }
+  if(!AM_STATE.cat) AM_STATE.cat = AM_STATE.cats[0] || '타이어';
+  amPickerOpen_ = true;
+  $('#ampkveil').classList.add('on'); $('#ampk').classList.add('on');
+  renderAmChips_(); renderAmList_(); renderAmFoot_();
+  amRefreshCatalog_(false);
+}
+function closeAmPicker_(){
+  amPickerOpen_ = false;
+  $('#ampkveil').classList.remove('on'); $('#ampk').classList.remove('on');
+  renderCart();
+}
+function amRowAction_(id, act){
+  var x = amFindItem_(id); if(!x) return;
+  var c = amFindCart_(id);
+  if(act === 'inc'){ if(c){ c.q++; } else { AM_STATE.draft[id] = (AM_STATE.draft[id]||1) + 1; } }
+  if(act === 'dec'){
+    if(c){ c.q--; if(c.q <= 0) AFTER.splice(AFTER.indexOf(c), 1); }
+    else { AM_STATE.draft[id] = Math.max(1, (AM_STATE.draft[id]||1) - 1); }
+  }
+  if(act === 'add'){
+    if(c){ AFTER.splice(AFTER.indexOf(c), 1); AM_STATE.draft[id] = 1; toast(x.name + ' 사제품을 뺐습니다'); }
+    else {
+      AFTER.push({ id:x.id, cat:x.cat, brand:x.brand, name:x.name, spec:x.spec, price:x.price, note:x.note, example:x.example, q: AM_STATE.draft[id]||1 });
+      toast(x.name + ' 담았습니다 · 사제품');
+    }
+  }
+  saveAfterCart(); renderAmList_(); renderAmFoot_(); renderCart(); syncAllBadges();
+}
+function amCartStep_(i, d){
+  var a = AFTER[i]; if(!a) return;
+  a.q = (parseInt(a.q,10)||1) + d;
+  if(a.q <= 0) AFTER.splice(i, 1);
+  saveAfterCart(); renderCart(); syncAllBadges();
+}
+function amCartRemove_(i){ if(!AFTER[i]) return; AFTER.splice(i, 1); saveAfterCart(); renderCart(); syncAllBadges(); }
+/* 애프터마켓 제품 구매 피커 이벤트 */
+$('#amOpenBtn').addEventListener('click', function(){ openAmPicker_(); });
+$('#ampkX').addEventListener('click', closeAmPicker_);
+$('#ampkveil').addEventListener('click', closeAmPicker_);
+$('#ampkDone').addEventListener('click', closeAmPicker_);
+$('#ampkChips').addEventListener('click', function(e){
+  var b = e.target.closest ? e.target.closest('.ampchip') : null; if(!b) return;
+  AM_STATE.cat = b.getAttribute('data-amcat'); renderAmChips_(); renderAmList_();
+});
+$('#ampkQ').addEventListener('input', function(e){ AM_STATE.q = e.target.value; renderAmList_(); });
+$('#ampkList').addEventListener('click', function(e){
+  var b = e.target.closest ? e.target.closest('button[data-amrow]') : null; if(!b) return;
+  amRowAction_(b.getAttribute('data-amid'), b.getAttribute('data-amrow'));
+});
 
 /* ---------------- order text ---------------- */
 function pad(n){ return (n<10?'0':'')+n }
@@ -3297,7 +3650,9 @@ function requester(){
            address:(withAddr && ap.addr1 ? (ap.addr1 + (ap.addr2 ? ' ' + ap.addr2 : '')) : '') };
 }
 /* 주문 품목: 화면의 주문요청서와 접수 메일 원문(orderText)이 같은 순서·같은 번호를 쓴다.
-   블록(E-02 …) 순서대로 담은 부품 → 맨 뒤에 직접 추가 품목. */
+   블록(E-02 …) 순서대로 담은 부품 → 맨 뒤에 애프터마켓(사제품) 품목. */
+function amTitle(a){ return (a.brand?a.brand+' ':'') + a.name + (a.spec?' ('+a.spec+')':''); }
+function amLineOf(x){ return '[사제] '+(x.amBrand?x.amBrand+' ':'')+x.amName+(x.amSpec?' ('+x.amSpec+')':''); }
 function orderItems(){
   var out = [], byBlock = {};
   Object.keys(S.cart).forEach(function(pn){
@@ -3312,29 +3667,38 @@ function orderItems(){
                  col:colorOf(p)?colorOf(p).ko:'', srp:srpOf(p), sub:subOf(p) });
     });
   });
-  S.custom.forEach(function(c){
-    out.push({ pn:c.p||'', d:c.d||'', q:Math.max(1,parseInt(c.q,10)||1), block:'', bko:'직접 추가 (목록 외)', bt:'', col:'', custom:true,
-               srp:srpOf(c.p||''), sub:subOf(c.p||'') });
+  /* v11: 애프터마켓(사제품) — 품번 없음. d = '[사제] 브랜드 제품명 (규격)', srp 자리에 매장 입력 판매가 */
+  AFTER.forEach(function(a){
+    var q = Math.max(1, parseInt(a.q,10)||1);
+    var x = { pn:'', q:q, block:'', bko:'애프터마켓 제품 (사제품)', bt:'', col:'', after:true, amId:a.id,
+              amBrand:a.brand||'', amName:a.name||'', amSpec:a.spec||'', amNote:a.note||'',
+              srp:Number(a.price)||0, sub:'', cat:a.cat||'기타' };
+    x.d = '[사제] ' + amTitle(a);
+    out.push(x);
   });
   return out;
 }
 function orderTotals(items){
-  var pcs = 0, srpSum = 0, srpOff = 0, srpPriced = 0, discSum = 0;
+  var pcs = 0, srpSum = 0, srpOff = 0, srpPriced = 0, discSum = 0, afterSum = 0, afterKinds = 0, afterPcs = 0;
   var act = discountActive();
   items.forEach(function(x){
-    pcs += x.q;
+    var q = Math.max(1, parseInt(x.q,10)||1);
+    pcs += q;
+    if(x.after){ afterSum += (Number(x.srp)||0)*q; afterKinds++; afterPcs += q; return; }   /* 사제품: 5% 할인 대상 아님 */
     var v = (x.srp===undefined || x.srp===null) ? srpOf(x.pn || '') : x.srp;
-    if(v>0){ srpSum += v*(x.q||1); srpPriced++; if(act) discSum += bizDiscUnit(v)*(x.q||1); }
+    if(v>0){ srpSum += v*q; srpPriced++; if(act) discSum += bizDiscUnit(v)*q; }
     else if(v===0){ srpOff++; }
   });
   return { kinds:items.length, pcs:pcs, srpSum:srpSum, srpOff:srpOff, srpPriced:srpPriced,
-           discSum:discSum, finalSum:srpSum-discSum, discActive:act };
+           discSum:discSum, afterSum:afterSum, afterKinds:afterKinds, afterPcs:afterPcs,
+           finalSum:srpSum-discSum+afterSum, discActive:act };
 }
 /* 발주용 품번 블록: 하이픈(-)을 뺀 품번만, 한 줄에 하나 (발주 프로그램에 바로 붙여넣기용). 수량·뒤 공백 없음.
-   직접 추가 품목도 포함하고, 품번이 비어 있는 직접 추가 품목은 품번이 없으니 뺀다. */
+   애프터마켓(사제품)은 품번이 없어 빠진다. */
 function orderCodes(items){
   var out = [];
   (items || orderItems()).forEach(function(x){
+    if(x.after) return;
     var code = String(x.pn||'').replace(/-/g,'').trim();
     if(code) out.push(code);
   });
@@ -3378,22 +3742,32 @@ function orderText(){
   lines.push('');
   var last = null;
   items.forEach(function(x, i){
-    var head = x.custom ? '__custom' : x.block;
+    var head = x.after ? '__after' : (x.block || '');
     if(head && head!==last){
       if(last!==null) lines.push('');
-      lines.push(x.custom ? '■ '+x.bko : '■ '+x.block+' '+x.bko+' ('+x.bt+')');
+      lines.push(x.after ? '■ 애프터마켓 제품 (사제품 · 매장 입력 판매가 기준)' : '■ '+x.block+' '+x.bko+' ('+x.bt+')');
       last = head;
     }
-    lines.push('  '+(i+1)+'. '+(x.pn||'(품번 미기재)')+'  '+(x.d||'')+(x.col?'  〔'+x.col+'〕':'')+'  × '+x.q);
+    if(x.after){
+      /* v11: [사제] 브랜드 제품명 (규격) x수량 */
+      lines.push('  '+(i+1)+'. '+x.d+' x'+x.q);
+    } else {
+      lines.push('  '+(i+1)+'. '+(x.pn||'(품번 미기재)')+'  '+(x.d||'')+(x.col?'  〔'+x.col+'〕':'')+'  × '+x.q);
+    }
   });
   if(items.length) lines.push('');
   lines.push('합계 : '+tt.kinds+'종 / '+tt.pcs+'개');
   if(tt.srpPriced>0){
-    lines.push('SRP 합계 : '+won(tt.srpSum));
+    lines.push((tt.afterKinds>0 ? '순정부품 소비자가 합계' : 'SRP 합계')+' : '+won(tt.srpSum));
     if(tt.discActive){
-      lines.push('거래처 '+DISC_PCT+'% 할인 : - '+won(tt.discSum));
+      lines.push('거래처 '+DISC_PCT+'% 할인 : - '+won(tt.discSum)+(tt.afterKinds>0 ? ' (순정부품만)' : ''));
       lines.push('예상 합계 (업체 '+DISC_PCT+'% 할인 적용) : '+won(tt.finalSum));
     }
+  }
+  if(tt.afterKinds>0){
+    lines.push('애프터마켓 합계 : '+won(tt.afterSum)+' (사제품 '+tt.afterKinds+'종 · 매장 입력 판매가 기준 · 업체 '+DISC_PCT+'% 할인 미적용)');
+    if(!tt.discActive) lines.push('예상 합계 : '+won(tt.finalSum));
+    lines.push('※ 애프터마켓 제품 '+tt.afterKinds+'종은 품번이 없어 발주용 품번에서 제외했습니다.');
   }
   if(tt.srpOff>0) lines.push('※ 판매중지 '+tt.srpOff+'종은 금액 합계에서 제외했습니다.');
   lines.push('');
@@ -3438,8 +3812,11 @@ function orderPayload(){
     name:info.name, tel:normTelKey(info.tel), vin:info.vin, memo:info.memo,
     model:m.name+(y.trim?' · '+y.trim:''), modelCode:curCode(), year:y.year, trim:(y.trim||''),
     color: sc ? sc.ko+' · '+sc.honda : '전체 색상 (미지정)',
-    /* srp: 품목별 SRP — 웹훅이 관제 마스터 '부품단가표'에서 SRP를 직접 읽어 계산하고, 단가표에 없는 품번만 보조로 쓴다 */
-    items: items.map(function(x){ return { pn:x.pn, d:x.d, q:x.q, block:x.block, srp:x.srp||0 }; }),
+    /* srp: 품목별 SRP — 웹훅이 관제 마스터 '부품단가표'에서 SRP를 직접 읽어 계산하고, 단가표에 없는 품번만 보조로 쓴다.
+       v11: 애프터마켓(사제품)은 after:true · pn 없음 · srp 자리에 매장 입력 판매가. 서버는 5% 할인·SRP 합계에서 뺀다. */
+    items: items.map(function(x){ return x.after
+      ? { pn:'', d:x.d, q:x.q, block:'', srp:x.srp||0, after:true, brand:x.amBrand, name:x.amName, spec:x.amSpec }
+      : { pn:x.pn, d:x.d, q:x.q, block:x.block, srp:x.srp||0 }; }),
     kinds:tt.kinds, pcs:tt.pcs, text:orderText(),
     customerType: info.ctype,
     company: biz ? info.company : '',
@@ -3459,16 +3836,18 @@ function orderPayload(){
     discountApplied: verified,
     discountRate: DISC_PCT,
     srpTotal: tt.srpSum,
+    afterTotal: tt.afterSum,                  /* v11: 애프터마켓 합계(사제품 · 업체 5% 할인 제외) → 주문내역 W열 */
     discountAmount: verified ? tt.discSum : 0,
-    finalTotal: verified ? tt.finalSum : tt.srpSum
+    finalTotal: tt.finalSum                    /* (순정 SRP − 업체 5% 할인) + 애프터마켓 합계 */
   };
 }
 /* 주문 내용 지문 — 같은 주문을 두 번 접수하지 않기 위한 것(시각·주문서 원문은 넣지 않는다) */
 function orderHash(p){
   var s = [p.name,p.tel,p.vin,p.memo,p.model,p.modelCode,p.year,p.color,
            p.customerType||'', p.company||'', p.companyTel4||'', p.discountApplied?'1':'0', String(p.finalTotal==null?'':p.finalTotal),
+           'A'+(p.afterTotal||0),
            p.receiveMethod||'', p.postcode||'', p.address||'',
-           p.items.map(function(x){ return x.pn+'x'+x.q }).join(',')].join('|');
+           p.items.map(function(x){ return (x.after ? (x.d||'') : (x.pn||''))+'x'+x.q }).join(',')].join('|');
   var h = 5381;
   for(var i=0;i<s.length;i++){ h = ((h<<5)+h+s.charCodeAt(i))|0; }
   return (h>>>0).toString(16);
@@ -3666,12 +4045,22 @@ function kvHtml(k, v){
 function orderTableHtml(items){
   return '<table class="otbl"><thead><tr><th>#</th><th>품번 / 부품명</th><th class="q">수량</th></tr></thead><tbody>'+
     items.map(function(x, i){
-      return '<tr'+(x.custom?' class="cu"':'')+'>'+
+      if(x.after){
+        /* v11: 애프터마켓(사제품) — 품번 없음 · `사제` 태그 · 매장 입력 판매가 기준 */
+        return '<tr class="cu af">'+
+          '<td class="n">'+(i+1)+'</td>'+
+          '<td><span class="pn dash">—</span> <span class="sp-tag">사제</span> <span class="pnos">품번 없음</span>'+
+            '<span class="d"><b>'+esc((x.amBrand?x.amBrand+' ':'')+x.amName)+'</b>'+(x.amSpec?' · '+esc(x.amSpec):'')+'</span>'+
+            '<span class="pline"><b>'+esc(won(x.srp))+'</b> <span class="dim">×'+x.q+' = '+esc(won((Number(x.srp)||0)*x.q))+' · 매장 입력 판매가 기준</span></span>'+
+            '<span class="bk">사제품 · '+esc(x.cat||'기타')+' <span class="amb">업체 할인 미정</span></span></td>'+
+          '<td class="q">×'+x.q+'</td></tr>';
+      }
+      return '<tr>'+
         '<td class="n">'+(i+1)+'</td>'+
         '<td><span class="pn">'+esc(x.pn||'(품번 미기재)')+'</span>'+
           (x.d?'<span class="d">'+esc(x.d)+'</span>':'')+
           priceRowHtml(x.srp, x.sub, discountActive(), x.q)+
-          '<span class="bk">'+(x.custom?'직접 추가':esc(x.block)+' · '+esc(x.bko))+'</span></td>'+
+          '<span class="bk">'+esc(x.block)+' · '+esc(x.bko)+'</span></td>'+
         '<td class="q">×'+x.q+'</td></tr>';
     }).join('')+'</tbody></table>';
 }
@@ -3735,20 +4124,40 @@ function orderCardHtml(){
     '</div>'+
     (info.memo ? '<div class="osec"><h5>비고 / 메모</h5><p class="omemo">'+esc(info.memo)+'</p></div>' : '')+
     '<div class="otot"><span>합계</span><span><b>'+tt.kinds+'</b>종 · <b>'+tt.pcs+'</b>개</span></div>'+
-    ((tt.srpPriced>0 || tt.srpOff>0)
-      ? '<div class="otot srpt"><span class="lbl">'+(tt.discActive ? '소비자가 합계' : '예상 소비자가 합계')+' <i>SRP 기준</i></span><span><b>'+esc(won(tt.srpSum))+'</b></span></div>'+
-        (tt.discActive
-          ? '<div class="otot disc" id="orderDiscRow"><span class="lbl">거래처 할인 <i>업체 확인</i></span><span><b>-'+esc(won(tt.discSum))+'</b></span></div>'+
-            '<div class="otot final" id="orderFinalRow"><span class="lbl">예상 합계 <i>업체 할인 적용 · 부가세 포함</i></span><span><b>'+esc(won(tt.finalSum))+'</b></span></div>'
-          : '')+
-        (tt.srpOff || info.ctype==='업체'
-          ? '<p class="srpnote">'+[
+    ((tt.srpPriced>0 || tt.srpOff>0 || tt.afterKinds>0)
+      ? (function(){
+          /* v11: 합계 행 — 순정부품 소비자가 / 애프터마켓 합계 / 거래처 5% 할인(순정부품만) / 예상 합계.
+             사제품이 없으면 기존 문구 그대로 둔다. */
+          var hasA = tt.afterKinds>0;
+          var h = '';
+          if(tt.srpPriced>0 || tt.srpOff>0 || !hasA){
+            h += '<div class="otot srpt"><span class="lbl">'+(hasA ? '순정부품 소비자가' : (tt.discActive ? '소비자가 합계' : '예상 소비자가 합계'))+' <i>SRP 기준</i></span><span><b>'+esc(won(tt.srpSum))+'</b></span></div>';
+          }
+          if(hasA){
+            h += '<div class="otot srpt" id="orderAfterRow"><span class="lbl">애프터마켓 합계 <i>사제품 · 매장 입력 판매가 기준</i></span><span><b>'+esc(won(tt.afterSum))+'</b></span></div>';
+          }
+          if(tt.discActive){
+            h += '<div class="otot disc" id="orderDiscRow"><span class="lbl">거래처 할인 <i>업체 확인'+(hasA?' · 순정부품만':'')+'</i></span><span><b>-'+esc(won(tt.discSum))+'</b></span></div>'+
+              '<div class="otot final" id="orderFinalRow"><span class="lbl">예상 합계 <i>업체 할인 적용'+(hasA?' · 사제품 할인 미정':'')+' · 부가세 포함</i></span><span><b>'+esc(won(tt.finalSum))+'</b></span></div>';
+          } else if(hasA){
+            h += '<div class="otot final" id="orderFinalRow"><span class="lbl">예상 합계 <i>애프터마켓 합계 포함 · 사제품 할인 미정</i></span><span><b>'+esc(won(tt.finalSum))+'</b></span></div>';
+          }
+          if(tt.srpOff || info.ctype==='업체' || hasA){
+            h += '<p class="srpnote">'+[
               (info.ctype==='업체' ? (tt.discActive ? '등록 거래처 확인 완료 — 업체 할인 금액이 적용되었습니다.' : '업체 미확인 — '+vendorCheckReason()+' 금액은 소비자가(SRP)로 접수되며, 업체 할인은 적용되지 않습니다. 매장에서 거래처 확인 후 처리합니다.') : ''),
+              (hasA ? '사제품 '+esc(won(tt.afterSum))+'은 매장 입력 판매가 기준(품번 없음)이며, 업체 할인 적용 여부는 미정입니다(현재 합계에는 할인을 적용하지 않았습니다).' : ''),
               (tt.srpOff ? '판매중지 '+tt.srpOff+'종은 금액 합계에서 제외했습니다.' : '')
-            ].filter(function(s){ return !!s; }).join(' ')+'</p>'
-          : '')
+            ].filter(function(s){ return !!s; }).join(' ')+'</p>';
+          }
+          return h;
+        })()
       : '')+
-    (codes.length ? '<div class="osec oreq"><h5>발주용 품번</h5><div class="oblock">'+esc(codes.join('\n'))+'</div></div>' : '')+
+    ((codes.length || tt.afterKinds>0)
+      ? '<div class="osec oreq"><h5>발주용 품번</h5>'+
+        (codes.length ? '<div class="oblock">'+esc(codes.join('\n'))+'</div>' : '<p class="obnone">순정부품 품번이 없습니다.</p>')+
+        (tt.afterKinds>0 ? '<p class="obnote">사제품 '+tt.afterKinds+'종은 품번이 없어 발주용 품번에서 제외했습니다. 관제 주문서에는 <b>사제</b>로 따로 표시됩니다.</p>' : '')+
+        '</div>'
+      : '')+
   '</div>';
 }
 function openOrderSheet(){
@@ -3816,9 +4225,10 @@ document.addEventListener('click', function(e){
   var rm = t.closest('[data-rm]'); if(rm){ setQty(rm.getAttribute('data-rm'),0); return; }
   var mi = t.closest('[data-m]'); if(mi){ var pn=mi.getAttribute('data-m'); setQty(pn,(S.cart[pn]||1)-1); return; }
   var pl = t.closest('[data-pl]'); if(pl){ var pn2=pl.getAttribute('data-pl'); setQty(pn2,(S.cart[pn2]||0)+1); return; }
-  var cm = t.closest('[data-cm]'); if(cm){ var i=+cm.getAttribute('data-cm'); S.custom[i].q=Math.max(0,S.custom[i].q-1); if(!S.custom[i].q) S.custom.splice(i,1); saveCustom(); renderCart(); return; }
-  var cp = t.closest('[data-cp]'); if(cp){ var j=+cp.getAttribute('data-cp'); S.custom[j].q++; saveCustom(); renderCart(); return; }
-  var crm = t.closest('[data-crm]'); if(crm){ S.custom.splice(+crm.getAttribute('data-crm'),1); saveCustom(); renderCart(); return; }
+  /* v11: 장바구니의 애프터마켓(사제품) 수량 조절·삭제 */
+  var amc = t.closest('[data-amc]'); if(amc){ amCartStep_(+amc.getAttribute('data-amc'), -1); return; }
+  var amp = t.closest('[data-amp]'); if(amp){ amCartStep_(+amp.getAttribute('data-amp'), 1); return; }
+  var amrm = t.closest('[data-amrm]'); if(amrm){ amCartRemove_(+amrm.getAttribute('data-amrm')); return; }
 
   if(t.closest('#backBtn')){ closeBlock(); return; }
   if(t.closest('#koToggle')){
@@ -3832,25 +4242,17 @@ document.addEventListener('click', function(e){
   if(t.closest('#tabF')){ S.tab='FRAME'; renderTabs(); renderBlocks(); return; }
   if(t.closest('#openCart')){ if(!picked()){ qGate(); return; } openSheet(); return; }
   if(t.closest('#sheetX') || t.closest('#veil')){ closeSheet(); return; }
-  if(t.closest('#addBtn')){
-    if(!picked()){ qGate(); return; }
-    var pn3=$('#addPn').value.trim(), d3=$('#addDesc').value.trim(), q3=Math.max(1,parseInt($('#addQty').value,10)||1);
-    if(!pn3 && !d3){ toast('품번이나 부품명을 적어 주세요'); return; }
-    S.custom.push({p:pn3, d:d3, q:q3}); saveCustom(); renderCart();
-    $('#addPn').value=''; $('#addDesc').value=''; $('#addQty').value='1';
-    toast('직접 추가했습니다'); return;
-  }
   if(t.closest('#btnCopy')){ openOrderSheet(); return; }
   if(t.closest('#orderX') || (t.target && t.target.id==='orderveil')){ closeOrderSheet(); return; }
   if(t.closest('#orderSubmit')){ submitOrder(); return; }
   if(t.closest('#btnClear')){
     if(!confirmClear) { confirmClear = true; t.closest('#btnClear').textContent='한 번 더 누르면 비웁니다'; setTimeout(function(){ confirmClear=false; var b=$('#btnClear'); if(b) b.textContent='장바구니 비우기'; },2600); return; }
-    S.cart={}; S.custom=[];
+    S.cart={}; AFTER=[]; saveAfterCart();
     try{
       var keys=[]; for(var i=0;i<LS.length;i++){ keys.push(LS.key(i)); }
       keys.forEach(function(k){ if(k && k.indexOf(PKEY)===0) LS.removeItem(k); });
     }catch(e){}
-    saveCustom(); renderCart(); confirmClear=false; $('#btnClear').textContent='장바구니 비우기'; toast('장바구니를 비웠습니다'); return;
+    renderCart(); confirmClear=false; $('#btnClear').textContent='장바구니 비우기'; toast('장바구니를 비웠습니다'); return;
   }
 });
 var confirmClear = false;
@@ -3861,6 +4263,7 @@ document.addEventListener('keydown', function(e){
     if($('#addrveil').classList.contains('on')){ closeAddrLayer(); return; }
     if($('#hsSheet').classList.contains('on')){ closeHotSheet(); return; }
     if($('#orderveil').classList.contains('on')){ closeOrderSheet(); return; }
+    if($('#ampk').classList.contains('on')){ closeAmPicker_(); return; }   /* v11: 애프터마켓 제품 구매 피커 */
     if($('#pk').classList.contains('on')){ closePicker(); return; }
     if($('#sheet').classList.contains('on')){ closeSheet(); return; }
     return;
@@ -4127,7 +4530,9 @@ function init(){
   renderReceive();
   syncVendorField();
   renderDiscBan();
+  loadAfterCart();                 /* v11: 담은 애프터마켓(사제품) 복원 */
   renderCart();
+  renderAmEntry_(); amRefreshCatalog_(false);   /* v11: 애프터마켓 제품 목록(5분 캐시) */
   if(isBiz() && normCompanyKey(S.company)) lookupVendor();
   layout();
   window.addEventListener('resize', layout);
