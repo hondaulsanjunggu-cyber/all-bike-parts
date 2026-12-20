@@ -65,23 +65,6 @@ header.bar{
 .model b em{font-style:normal;color:var(--red);font-size:12px;margin-left:3px}
 .model small{font-family:var(--f-mono);font-size:9px;color:#a8a29a;letter-spacing:.2px;white-space:nowrap}
 
-/* ---------- search ---------- */
-.searchwrap{
-  background:var(--bg);
-  padding:9px 14px 8px; border-bottom:1px solid var(--line);
-}
-.search{position:relative;display:flex;align-items:center;gap:8px}
-.search svg{position:absolute;left:11px;width:16px;height:16px;color:var(--muted);pointer-events:none}
-.search input{
-  width:100%;padding:10px 36px 10px 33px;border-radius:9px;border:1px solid var(--line-2);
-  background:var(--panel);font-size:14.5px;outline:none;appearance:none;
-}
-.search input::placeholder{color:var(--muted)}
-.search input:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(225,6,0,.15)}
-.search .clr{position:absolute;right:6px;width:26px;height:26px;border-radius:50%;display:none;place-items:center;color:var(--muted)}
-.search .clr.on{display:grid}
-.search .clr svg{position:static;width:13px;height:13px}
-
 /* ---------- vehicle selector (차종 · 연식 · 색상) ---------- */
 /* ---------- 첫 화면: 저작권 · 무단 도용 금지 안내 ---------- */
 .legalwrap{background:var(--red-soft);border-bottom:1px solid var(--red)}
@@ -194,18 +177,6 @@ body.unselected .model{visibility:hidden}
 .fitbar .pick.next .k{color:var(--red-dk)}
 .fitbar .pick.next b{color:var(--red-dk);font-weight:700}
 .fitbar .pick.next .ch{color:var(--red)}
-/* 미선택 상태에서 검색창을 누르면 나오는 안내 */
-.qnotice{
-  display:flex;align-items:center;gap:6px;width:100%;margin:7px 0 0;padding:7px 10px;
-  border-radius:8px;border:1px solid var(--red);background:var(--red-soft);color:var(--red-dk);
-  font-size:12px;font-weight:700;letter-spacing:-.2px;line-height:1.4;
-}
-.qnotice[hidden]{display:none}
-.qnotice::before{
-  content:'!';flex:0 0 auto;display:inline-grid;place-items:center;width:16px;height:16px;
-  border-radius:50%;background:var(--red);color:#fff;font-size:11px;font-weight:800;font-family:var(--f-mono);
-}
-
 /* ---------- colour picker sheet ---------- */
 .pkveil{position:fixed;inset:0;background:rgba(10,9,8,.42);z-index:55;display:none}
 .pkveil.on{display:block}
@@ -263,7 +234,6 @@ body.unselected .model{visibility:hidden}
   padding:11px 4px 3px;font-size:10.5px;letter-spacing:.4px;color:var(--muted);
   font-family:var(--f-disp);text-transform:uppercase;border-top:1px dashed var(--line-2);margin-top:8px;
 }
-.sres .hit.dim{opacity:.5}
 
 /* ---------- layout ---------- */
 .app{max-width:1400px;margin:0 auto;display:block;min-height:60vh}
@@ -283,14 +253,6 @@ body.detail #main{display:block}
 .tab.on{background:var(--red);border-color:var(--red);color:#fff}
 .tab.on b{color:rgba(255,255,255,.8)}
 
-/* chips */
-.chips{display:flex;gap:6px;padding:8px 14px 2px;overflow-x:auto;scrollbar-width:none}
-.chips::-webkit-scrollbar{display:none}
-.chip{
-  flex:0 0 auto;padding:6px 10px;border-radius:7px;font-size:12.5px;color:var(--ink-2);
-  background:transparent;border:1px dashed var(--line-2);
-}
-.chip:active{background:var(--panel-2)}
 .howto{padding:8px 14px 0;font-size:11.5px;line-height:1.5;color:var(--muted)}
 .howto b{color:var(--red);font-weight:700}
 
@@ -301,7 +263,7 @@ body.detail #main{display:block}
 }
 .sec-h span{font-size:11.5px;color:var(--muted)}
 .blocks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:0 10px 10px;align-items:stretch}
-#blockList[hidden],#chips[hidden],#howto[hidden]{display:none}
+#blockList[hidden],#howto[hidden]{display:none}
 .blk{
   display:flex;flex-direction:column;min-width:0;width:100%;text-align:left;padding:0;
   background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;
@@ -420,7 +382,6 @@ body.detail #main{display:block}
   font-family:var(--f-mono);font-size:10px;font-weight:600;color:var(--ink-2);
   background:var(--panel-2);border:1px dashed var(--line-2);border-radius:4px;padding:0 5px;white-space:nowrap;
 }
-.sres .hit .prow{margin-top:2px}
 .citem .prow{margin-top:3px}
 .otbl td .prow{margin-top:1px}
 .otbl td .srp{font-size:10.5px}
@@ -454,31 +415,16 @@ body.detail #main{display:block}
   min-width:26px;display:grid;place-items:center;font-family:var(--f-mono);
   font-size:11.5px;font-weight:600;color:var(--red-dk);
 }
-.part.flash,.hit.flash{animation:flash .5s ease}
+.part.flash{animation:flash .5s ease}
 @keyframes flash{0%{background:rgba(225,6,0,.15)}100%{background:transparent}}
 .pfoot{padding:14px 12px 120px;font-size:11px;color:var(--muted);line-height:1.5}
 @media (hover:hover){
-  .blk:hover,.part:hover,.hit:hover,.citem .r button:hover{background:var(--panel-2)}
+  .blk:hover,.part:hover,.citem .r button:hover{background:var(--panel-2)}
   .blk:hover .thumb{border-color:var(--line-2)}
-  .chip:hover,.abtn.ghost:hover,.back:hover{background:var(--panel-2)}
+  .abtn.ghost:hover,.back:hover{background:var(--panel-2)}
   .blk.on:hover{background:var(--panel)}
   .blk.on:hover .thumb{border-color:var(--line)}
 }
-
-/* ---------- search results ---------- */
-.sres{padding:2px 8px 100px}
-.sres .hit{
-  display:grid;grid-template-columns:26px minmax(0,1fr) 76px;gap:8px;padding:9px 8px;
-  border-bottom:1px solid var(--line);width:100%;text-align:left;align-items:start;cursor:pointer;
-  user-select:none;-webkit-user-select:none;
-}
-.sres .hit:active{background:var(--panel-2)}
-.sres .hit .b{font-family:var(--f-mono);font-size:9.5px;color:var(--red);border:1px solid var(--line);
-  border-radius:4px;text-align:center;padding:2px 0;background:var(--panel);align-self:start;margin-top:2px}
-.sres .hit .pn{font-family:var(--f-mono);font-size:12.5px;font-weight:600}
-.sres .hit .d{display:block;font-size:12px;color:var(--ink-2)}
-.sres .hit .k{display:block;font-size:10.5px;color:var(--muted);margin-top:2px}
-.sres .empty{padding:34px 16px;text-align:center;color:var(--muted);font-size:13px}
 
 /* ---------- cart bar ---------- */
 .cartbar{
@@ -873,8 +819,6 @@ body.detail #main{display:block}
   /* PC 좌측 300px 칸: 2열 카드는 너무 좁아 글자가 잘려 — 도면 썸네일을 왼쪽에 둔 한 줄 카드로 */
   .tabs{padding:8px 10px 2px;gap:4px}
   .tab{padding:6px 10px;font-size:12px}
-  .chips{padding:6px 10px 2px}
-  .chip{font-size:11px;padding:5px 8px}
   .howto{padding:5px 12px 0;font-size:10.5px}
   .sec-h{padding:9px 12px 5px}
   .blocks{grid-template-columns:1fr;gap:6px;padding:0 8px 8px}
@@ -913,7 +857,7 @@ body.detail #main{display:block}
 
 /* ---------- PC(데스크톱) 한 화면 맞춤 ----------
    모바일 비율(<=1023px)은 그대로 두고, PC에서만
-   ① 상단을 3줄(머리글 / 검색+차종·연식·색상 / 저작권)로 눌러 세로를 비우고
+   ① 상단을 3줄(머리글 / 차종·연식·색상 / 저작권)로 눌러 세로를 비우고
    ② 3단 본문이 화면 높이를 꽉 채워 좌·중·우가 각자 스크롤되게 한다. */
 @media (min-width:1024px){
   /* ① 상단 컴팩트 */
@@ -926,12 +870,7 @@ body.detail #main{display:block}
   .model{padding-left:9px}
   .model b{font-size:15px}
   .model small{font-size:8.5px;line-height:1.15}
-  .searchwrap{flex:1 1 34%;min-width:300px;display:flex;align-items:center;flex-wrap:wrap;align-content:center;row-gap:0;padding:5px 12px 5px 16px}
-  .search{width:100%;flex:1 1 100%}
-  .searchwrap .qnotice{margin-top:4px;padding:5px 9px;font-size:11px}
-  .search svg{left:10px;width:15px;height:15px}
-  .search input{padding:6px 32px 6px 30px;font-size:13.5px}
-  .fitwrap{flex:1 1 62%;min-width:520px;border-left:1px solid var(--line-2)}
+  .fitwrap{flex:1 1 100%;min-width:0}
   .legalwrap{flex:1 0 100%;min-width:0}
   .fitbar{max-width:1560px;height:100%;grid-template-columns:1.78fr .58fr .86fr}
   .fitbar .pickseg{flex-direction:row;align-items:center;gap:6px;padding:7px 12px}
@@ -1311,15 +1250,6 @@ body.detail #main{display:block}
   </div>
 </header>
 
-<div class="searchwrap">
-  <div class="search">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
-    <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="품번 · 부품명 검색  (예: 95701, 볼트, 에어필터)">
-    <button class="clr" id="qclr" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
-  </div>
-  <p class="qnotice" id="qnotice" role="status" hidden>먼저 위에서 차종 · 연식 · 색상을 선택해 주세요</p>
-</div>
-
 <div class="fitwrap">
 <div class="fitbar" role="group" aria-label="차종·연식·색상 선택">
   <div class="pickseg" id="pickModel">
@@ -1357,18 +1287,16 @@ body.detail #main{display:block}
       <button class="tab" id="tabE" role="tab">엔진 <b>ENGINE</b></button>
       <button class="tab" id="tabF" role="tab">프레임 <b>FRAME</b></button>
     </div>
-    <div class="chips" id="chips"></div>
     <div class="howto" id="howto">① 차종·연식·색상 확인 → ② 부위(블록) 선택 → ③ 도면에서 번호 확인 → ④ <b>+</b> 로 1개씩 담기, 수량은 <b>− +</b> 로 조절 → <b>주문서 보내기</b></div>
     <div class="sec-h"><h2 id="secTitle">Engine group</h2><span id="secCount"></span></div>
     <div class="blocks" id="blockList"></div>
-    <div id="searchPane" class="sres" hidden></div>
     <div class="pfoot" id="navFoot"></div>
   </aside>
 
   <main id="main">
     <div class="empty-state" id="emptyState">
       <h2>Parts counter</h2>
-      <p>위에서 차종·연식·색상을 확인하고, 정비 부위(블록)를 고르면 도면과 부품 목록이 열립니다.<br>품번·부품명으로 바로 찾아도 됩니다.</p>
+      <p>위에서 차종·연식·색상을 확인하고, 정비 부위(블록)를 고르면 도면과 부품 목록이 열립니다.</p>
       <div class="stats" id="stats"></div>
     </div>
     <div id="blockView" hidden></div>
@@ -1913,7 +1841,7 @@ useData(D);
 /* ---------------- state ----------------
    첫 접속은 model·year·color 모두 null(미선택) → 대표 이미지.
    차종 → 연식 → 색상까지 고르면 picked() 가 참이 되고 부품 목록·도면이 열린다. */
-var S = { tab:'ALL', block:null, q:'', cart:{}, custom:[], info:{}, koOnly:false,
+var S = { tab:'ALL', block:null, cart:{}, custom:[], info:{}, koOnly:false,
           model:null, year:null, color:null, more:{}, gridY:0,
           ctype:'일반', company:'', companyTel:'', vendor:null, auto:null,
           receiveMethod:'' };   /* v7: '택배 발송' | '방문 픽업' | ''(미선택) */
@@ -2744,19 +2672,11 @@ function closePicker(){
 /* ---------------- 미선택 게이트(대표 이미지 ↔ 부품 목록) ---------------- */
 function qGate(){
   if(picked()) return;
-  var n = $('#qnotice'); if(n){ n.textContent = '먼저 위에서 차종 · 연식 · 색상을 선택해 주세요'; n.hidden = false; }
   toast('먼저 위에서 차종 · 연식 · 색상을 선택해 주세요');
 }
 function syncGate(){
   var up = !picked();
   document.body.classList.toggle('unselected', up);
-  var q = $('#q');
-  if(q){
-    if(up) q.setAttribute('readonly','readonly'); else q.removeAttribute('readonly');
-    q.placeholder = up ? '차종 · 연식 · 색상을 선택한 뒤 검색할 수 있습니다'
-                       : '품번 · 부품명 검색  (예: 95701, 볼트, 에어필터)';
-  }
-  var n = $('#qnotice'); if(n && !up) n.hidden = true;
   var h = $('#heroPane'); if(h) h.setAttribute('aria-hidden', up?'false':'true');
 }
 /* 차종·연식 전환(이미 부품을 보던 중) 재렌더 */
@@ -2772,7 +2692,6 @@ function rerenderBrowse(){
     $('#blockView').hidden = true; $('#emptyState').hidden = false;
     if(isWide() && D.blocks.length) openBlock(D.blocks[0].id);
   }
-  if(S.q) renderSearch(S.q);
 }
 function applyPick(kind, val){
   var was = picked();
@@ -2830,7 +2749,6 @@ function applyPick(kind, val){
       if(val===S.color){ closePicker(); return; }
       S.color = val;
       closePicker(); renderFit(); renderBlocks(); refreshPlist(); renderCart();
-      if(S.q) renderSearch(S.q);
       toast(S.color==='all' ? '전체 색상으로 표시합니다' : '색상 · '+COLBY[S.color].ko+' 기준');
       return;
     }
@@ -2884,19 +2802,6 @@ function syncCardBadges(){
     bg.classList.toggle('on', n>0);
   });
 }
-function renderChips(){
-  var chips = [
-    ['엔진오일 · 스트레이너','STRAINER'],
-    ['에어필터 엘리먼트','ELEMENT'],
-    ['브레이크 패드','PAD'],
-    ['배터리','BATTERY'],
-    ['스파크플러그','SPARK'],
-    ['벨트','BELT'],
-    ['오일씰','OIL SEAL']
-  ];
-  $('#chips').innerHTML = chips.map(function(c){ return '<button class="chip" data-q="'+c[1]+'">'+c[0]+'</button>' }).join('');
-}
-
 /* ---------------- block view ---------------- */
 function partRow(p, dim){
   var na = (p.q[0]==='-'||p.q[0]==='');
@@ -3154,7 +3059,7 @@ function addPart(pn, fromEl){
 }
 function flashRow(el){
   if(!el || !el.closest) return;
-  var row = el.closest('.part') || el.closest('.hit');
+  var row = el.closest('.part');
   if(!row) return;
   row.classList.remove('flash'); void row.offsetWidth; row.classList.add('flash');
 }
@@ -3176,7 +3081,7 @@ function setQty(pn, v){
   syncAllBadges(); renderCart();
 }
 function syncAllBadges(){
-  $$('.part, .hit').forEach(function(row){
+  $$('.part').forEach(function(row){
     var el = row.querySelector('.ctrl');
     if(el) el.innerHTML = ctrlHtml(row.getAttribute('data-p'));
   });
@@ -3733,67 +3638,6 @@ function closeOrderSheet(){
   if(!sheetOn && !pkOn && !isWide()) document.body.style.overflow = '';
 }
 
-/* ---------------- search ---------------- */
-function norm(s){ return String(s||'').toLowerCase().replace(/[\s\-\.]/g,'') }
-function searchHits(q){
-  var qs = q.trim();
-  if(!qs) return [];
-  var nq = norm(qs), up = qs.toUpperCase();
-  var res = [];
-  D.blocks.forEach(function(b){
-    var blockHit = norm(b.ko).indexOf(nq)>=0 || norm(b.t).indexOf(nq)>=0 || norm(b.id).indexOf(nq)>=0 || norm(b.tag).indexOf(nq)>=0;
-    b.parts.forEach(function(p){
-      var s1 = norm(p.p), s2 = p.d.toUpperCase(), s3 = (p.g||''), s4 = (p.cn||'').toUpperCase();
-      var score = 0;
-      if(s1.indexOf(nq)>=0) score += s1===nq?100:60;
-      if(s2.indexOf(up)>=0) score += 30;
-      if(s4.indexOf(up)>=0) score += 20;
-      if(s3 && s3.indexOf(qs)>=0) score += 25;
-      if(blockHit) score += 4;
-      if(score>0) res.push({b:b, p:p, score:score});
-    });
-  });
-  res.sort(function(a,b){ return b.score-a.score });
-  return res.slice(0,80);
-}
-function renderSearch(q){
-  if(!picked()){
-    $('#q').value = ''; S.q = '';
-    qGate();
-    return;
-  }
-  var pane = $('#searchPane');
-  var on = !!q.trim();
-  $('#blockList').hidden = on; $('#chips').hidden = on; $('#howto').hidden = on;
-  document.querySelector('.sec-h').style.display = on?'none':'flex';
-  pane.hidden = !on;
-  if(!on) return;
-  var hits = searchHits(q);
-  if(!hits.length){
-    pane.innerHTML = '<div class="empty">‘'+esc(q)+'’ 에 맞는 부품이 없습니다.<br>품번 5자리(예: 95701)나 영문 부품명으로 다시 찾아보세요.</div>';
-    return;
-  }
-  var selC = S.color!=='all' ? (COLBY[S.color]||null) : null;
-  if(selC){
-    var on2 = [], off2 = [];
-    hits.forEach(function(h){ (h.p.ck && !colorMatch(h.p) ? off2 : on2).push(h) });
-    hits = on2.concat(off2);
-  }
-  var offN = selC ? hits.filter(function(h){ return h.p.ck && !colorMatch(h.p) }).length : 0;
-  pane.innerHTML = '<div class="sec-h" style="padding-left:8px"><h2>검색 결과</h2><span>'+hits.length+'건'+(hits.length>=80?' (상위 80)':'')+(offN?' · 다른 색상 '+offN+'건 흐리게':'')+'</span></div>'+
-    hits.map(function(h){
-      var c = colorOf(h.p);
-      var dim = !!(selC && h.p.ck && !colorMatch(h.p));
-      return '<div class="hit'+(dim?' dim':'')+'" data-b="'+h.b.id+'" data-p="'+esc(h.p.p)+'" role="button" tabindex="0">'+
-        '<span class="b">'+h.b.id+'</span>'+
-        '<span><span class="pn">'+esc(h.p.p)+'</span><span class="d">'+esc(h.p.d)+'</span>'+
-        priceRowFor(h.p)+
-        '<span class="k">'+esc(h.b.ko)+(h.p.g?' · '+esc(h.p.g):'')+(c?' · '+esc(c.ko):'')+
-          ' <span class="plq">'+esc(plQty(h.p))+'</span></span></span>'+
-        '<span class="ctrl">'+ctrlHtml(h.p.p)+'</span></div>';
-    }).join('');
-}
-
 /* ---------------- events ---------------- */
 document.addEventListener('click', function(e){
   var t = e.target;
@@ -3827,14 +3671,8 @@ document.addEventListener('click', function(e){
   var part = t.closest('.part');
   if(part){ addPart(part.getAttribute('data-p'), part); if(t.closest('#hsBody')) closeHotSheetSoon(); return; }
 
-  var hit = t.closest('.hit');
-  if(hit){ openBlock(hit.getAttribute('data-b'), hit.getAttribute('data-p')); return; }
-
   var blk = t.closest('.blk');
   if(blk){ openBlock(blk.getAttribute('data-b')); return; }
-
-  var chip = t.closest('.chip');
-  if(chip){ $('#q').value = chip.getAttribute('data-q'); S.q = chip.getAttribute('data-q'); renderSearch(S.q); $('#qclr').classList.add('on'); return; }
 
   var rm = t.closest('[data-rm]'); if(rm){ setQty(rm.getAttribute('data-rm'),0); return; }
   var mi = t.closest('[data-m]'); if(mi){ var pn=mi.getAttribute('data-m'); setQty(pn,(S.cart[pn]||1)-1); return; }
@@ -3853,7 +3691,6 @@ document.addEventListener('click', function(e){
   if(t.closest('#tabA')){ S.tab='ALL'; renderTabs(); renderBlocks(); return; }
   if(t.closest('#tabE')){ S.tab='ENGINE'; renderTabs(); renderBlocks(); return; }
   if(t.closest('#tabF')){ S.tab='FRAME'; renderTabs(); renderBlocks(); return; }
-  if(t.closest('#qclr')){ $('#q').value=''; S.q=''; if(picked()) renderSearch(''); $('#qclr').classList.remove('on'); if(picked()) $('#q').focus(); return; }
   if(t.closest('#openCart')){ if(!picked()){ qGate(); return; } openSheet(); return; }
   if(t.closest('#sheetX') || t.closest('#veil')){ closeSheet(); return; }
   if(t.closest('#addBtn')){
@@ -3894,21 +3731,7 @@ document.addEventListener('keydown', function(e){
   if(!t || !t.closest || t.closest('.ctrl')) return;
   var part = t.closest('.part');
   if(part){ e.preventDefault(); addPart(part.getAttribute('data-p'), part); return; }
-  var hit = t.closest('.hit');
-  if(hit){ e.preventDefault(); openBlock(hit.getAttribute('data-b'), hit.getAttribute('data-p')); }
 });
-
-var qTimer;
-$('#q').addEventListener('focus', function(){ if(!picked()) qGate(); });
-$('#q').addEventListener('click', function(){ if(!picked()) qGate(); });
-$('#q').addEventListener('input', function(e){
-  if(!picked()){ e.target.value = ''; S.q = ''; $('#qclr').classList.remove('on'); qGate(); return; }
-  S.q = e.target.value;
-  $('#qclr').classList.toggle('on', !!S.q);
-  clearTimeout(qTimer);
-  qTimer = setTimeout(function(){ renderSearch(S.q) }, 90);
-});
-$('#q').addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.target.blur(); } });
 
 ['fName','fTel','fVin','fMemo','fCompany','fCompanyTel','fPostcode','fAddr1','fAddr2'].forEach(function(id){
   var el = $('#'+id);
@@ -4125,7 +3948,6 @@ function renderFoot(){
 
 function init(){
   loadState();
-  renderChips();
   renderFit();
   syncGate();
   $('#fName').value = S.info.name||'';
