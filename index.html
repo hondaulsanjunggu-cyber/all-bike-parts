@@ -3211,7 +3211,7 @@ function orderCardHtml(){
       (info.ctype === '업체'
         ? kvHtml('거래처 전화', info.companyTel
             ? esc(info.companyTel) + (vendorVerified() ? '<span class="kvtag ok">일치</span>'
-              : (vendorState().state==='ok' && !vendorState().telMatch ? '<span class="kvtag warn">불일치</span>' : ''))
+              : (vendorState().state==='ok' && vendorState().nameMatch && !vendorState().telMatch ? '<span class="kvtag warn">불일치</span>' : ''))
             : '<span class="miss">미입력</span>')
         : '')+
       kvHtml(info.ctype === '업체' ? '주문자 성함' : '성함', info.name ? esc(info.name) : '<span class="miss">미입력</span>')+
