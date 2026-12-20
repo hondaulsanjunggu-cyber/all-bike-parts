@@ -2396,7 +2396,9 @@ function loadAddrApi(cb){
 function closeAddrLayer(){
   var v = $('#addrveil'); if(!v || !v.classList.contains('on')) return;
   v.classList.remove('on');
-  var fr = $('#addrFrame'); if(fr) fr.innerHTML = '';
+  /* 다음 우편번호가 주소 선택 직후 자기 DOM을 정리하는 중이라 즉시 innerHTML='' 하면 removeChild 오류가 난다 → 한 박자 뒤 비운다 */
+  var fr = $('#addrFrame');
+  if(fr) setTimeout(function(){ try{ fr.innerHTML = ''; }catch(e){} }, 150);
   var sheetOn = $('#sheet').classList.contains('on'), pkOn = $('#pk').classList.contains('on');
   if(!sheetOn && !pkOn && !isWide()) document.body.style.overflow = '';
 }
