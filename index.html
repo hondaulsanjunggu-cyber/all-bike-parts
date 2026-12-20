@@ -759,6 +759,9 @@ body.detail #main{display:block}
 .rcvbtn.on{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 1px 3px rgba(225,6,0,.28)}
 .rcvbtn.on .rd{border-color:#fff;background:#fff;box-shadow:inset 0 0 0 3.5px var(--red)}
 .field .optt{color:var(--muted);font-weight:600;font-size:9.5px;letter-spacing:0;margin-left:2px}
+.rcvcost{display:flex;align-items:flex-start;gap:5px;margin:5px 0 0;font-size:10.5px;line-height:1.45;letter-spacing:-.1px;color:var(--muted);word-break:keep-all}
+.rcvcost[hidden]{display:none}
+.rcvcost .ih{flex:0 0 auto;width:11px;height:11px;margin-top:1.5px;border-radius:50%;border:1px solid var(--line-2);color:var(--muted);display:grid;place-items:center;font-size:7.5px;font-weight:800;font-style:normal;line-height:1}
 .field.bad .rcvbtn{border-color:var(--red)}
 .field.bad .rcvseg{box-shadow:0 0 0 3px rgba(225,6,0,.12);border-radius:12px}
 .rcvhint{display:flex;align-items:flex-start;gap:5px;margin:6px 0 0;font-size:10.5px;line-height:1.45;letter-spacing:-.1px;color:var(--muted);word-break:keep-all}
@@ -1428,6 +1431,7 @@ body.detail #main{display:block}
             <button type="button" class="rcvbtn" data-rcv="택배 발송" role="radio" aria-checked="false" aria-label="택배로 받기"><span class="rd" aria-hidden="true"></span>택배로 받기</button>
             <button type="button" class="rcvbtn" data-rcv="방문 픽업" role="radio" aria-checked="false" aria-label="매장 방문 수령"><span class="rd" aria-hidden="true"></span>매장 방문 수령</button>
           </div>
+          <p class="rcvcost" id="rcvCourierNote" hidden><span class="ih" aria-hidden="true">i</span><span>택배비는 박스 크기와 수량에 따라 달라지며, 포장 후 실제 배송비를 안내드립니다.</span></p>
           <p class="rcvhint warn" id="rcvHint"><span>수령 방법을 선택해 주세요.</span></p>
           <div class="addrwrap" id="fAddrWrap" hidden>
             <div class="addrline">
@@ -2300,6 +2304,7 @@ function renderReceive(){
   var a1l = $('#fAddr1Lbl');
   if(a1l) a1l.innerHTML = '받으실 주소 ' + (req ? '<i class="req">*</i>' : '<span class="optt">(선택)</span>');
   var a1 = $('#fAddr1'); if(a1) a1.setAttribute('aria-required', req ? 'true' : 'false');
+  var cn = $('#rcvCourierNote'); if(cn) cn.hidden = (m !== RCV_COURIER);   /* 택배로 받기를 골랐을 때만 택배비 안내 */
   var hint = $('#rcvHint');
   if(hint){
     var txt = '', warn = false;
@@ -3250,6 +3255,7 @@ function orderText(){
   lines.push('수령 방법 : '+(info.receiveMethod ? rcvLabelOf(info.receiveMethod) : '미선택'));
   if(info.receiveMethod === RCV_COURIER){
     lines.push('받으실 주소 : '+(info.addr1 ? ((info.postcode ? '['+info.postcode+'] ' : '') + info.addr1 + (info.addr2 ? ' '+info.addr2 : '')) : '미입력'));
+    lines.push('※ 택배비는 박스 크기와 수량에 따라 달라지며, 포장 후 실제 배송비를 안내드립니다.');
   }
   /* 화면·메일 원문에는 '개인 고객'으로 표시한다(저장값 customerType 은 계속 '일반'). */
   lines.push('고객구분 : '+(info.ctype === '업체' ? '업체' : '개인 고객'));
@@ -3587,9 +3593,10 @@ function orderCardHtml(){
         ? esc(rcvLabelOf(info.receiveMethod))
         : '<span class="miss">미선택</span>')+
       (info.receiveMethod === RCV_COURIER
-        ? kvHtml('받으실 주소', info.addr1
+        ? kvHtml('받으실 주소', (info.addr1
             ? esc((info.postcode ? '[' + info.postcode + '] ' : '') + info.addr1 + (info.addr2 ? ' ' + info.addr2 : ''))
-            : '<span class="miss">미입력</span>')
+            : '<span class="miss">미입력</span>') +
+            '<span class="sub">※ 택배비는 박스 크기와 수량에 따라 달라지며, 포장 후 실제 배송비를 안내드립니다.</span>')
         : '')+
     '</div>'+
     (info.ctype === '업체' && info.company
