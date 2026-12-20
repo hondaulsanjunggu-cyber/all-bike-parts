@@ -685,6 +685,19 @@ body.detail #main{display:block}
 .field.bad input{border-color:var(--red);box-shadow:0 0 0 3px rgba(225,6,0,.12)}
 .field .req{color:var(--red);font-weight:700}
 .field .opt{color:var(--muted);font-weight:600;font-size:9.5px;letter-spacing:0;margin-left:2px}
+/* ---------- v10: 거래처 전화번호 — 확인 전에는 비밀번호처럼 가림(뒤 4자리 입력), 확인 후 전체 번호 노출 ---------- */
+.field > span.pwdwrap{display:block;font-size:inherit;color:inherit;margin:0;letter-spacing:normal}
+.pwdwrap{position:relative;display:block}
+.pwdwrap .pwdic{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:12px;line-height:1;opacity:.6;pointer-events:none}
+#fCompanyTel{padding-left:30px;letter-spacing:.22em;font-family:var(--f-mono);font-weight:700}
+#fCompanyTel::placeholder{letter-spacing:.05em;color:var(--muted);font-weight:600;opacity:1}
+.field.verified #fCompanyTel{letter-spacing:.02em;background:var(--red-soft);border-color:rgba(225,6,0,.35);color:var(--ink)}
+.field.verified .pwdwrap .pwdic{opacity:1}
+.field.locked #fCompanyTel{opacity:.55}
+.maskp{font-family:var(--f-mono);letter-spacing:.05em;color:var(--ink-2)}
+.discban.pre{border-color:var(--line-2);background:var(--panel-2)}
+.discban.pre .db-t{color:var(--ink-2)}
+.discban.pre .db-d b{color:var(--ink);font-weight:800}
 
 /* ---------- 고객구분(개인 고객/업체) · 업체 확인(거래처 상호·전화번호) ---------- */
 .field[hidden],#discBanWrap[hidden],#fCompanyRow[hidden]{display:none}
@@ -1350,7 +1363,7 @@ body.detail #main{display:block}
         </div>
         <div class="f2" id="fCompanyRow" hidden>
           <label class="field" id="fCompanyField"><span id="fCompanyLbl">거래처 상호 <i class="req">*</i></span><input id="fCompany" placeholder="예: 올바이크" autocomplete="off" aria-required="true"></label>
-          <label class="field" id="fCompanyTelField"><span id="fCompanyTelLbl">거래처 전화번호 <span class="opt">(선택)</span></span><input id="fCompanyTel" placeholder="예: 052-000-0000" inputmode="tel" autocomplete="off" aria-required="false"></label>
+          <label class="field" id="fCompanyTelField"><span id="fCompanyTelLbl">거래처 전화번호 <span class="opt">담당자 핸드폰 뒤 4자리</span></span><span class="pwdwrap"><span class="pwdic" id="fCompanyTelIc" aria-hidden="true">🔒</span><input id="fCompanyTel" type="password" placeholder="010-••••-••••" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" autocapitalize="off" spellcheck="false" aria-required="false"></span></label>
         </div>
         <div id="discBanWrap" hidden></div>
         <div class="f2">
@@ -1409,7 +1422,7 @@ body.detail #main{display:block}
           주문 요청하기
         </button>
       </div>
-      <p class="note" id="sendNote">개인 고객은 성함·핸드폰번호·차대번호·수령 방법(택배로 받기면 받으실 주소), 업체는 거래처 상호·차대번호와 담은 부품이 <b>최종 주문요청서</b> 한 장으로 정리됩니다.<br>최종 주문서에서 내용을 확인한 뒤 <b>혼다 모터사이클 울산중구점 부품팀에게 주문하기</b>를 눌러 주세요.</p>
+      <p class="note" id="sendNote">개인 고객은 성함·핸드폰번호·차대번호·수령 방법(택배로 받기면 받으실 주소), 업체는 거래처 상호·차대번호와 담은 부품이 <b>최종 주문요청서</b> 한 장으로 정리됩니다. 등록 거래처는 거래처 전화번호 칸에 담당자 핸드폰 <b>뒤 4자리</b>를 넣으면 업체 확인(5% 할인)이 됩니다.<br>최종 주문서에서 내용을 확인한 뒤 <b>혼다 모터사이클 울산중구점 부품팀에게 주문하기</b>를 눌러 주세요.</p>
       <button class="clear" id="btnClear">장바구니 비우기</button>
     </div>
   </section>
@@ -1847,7 +1860,7 @@ useData(D);
    차종 → 연식 → 색상까지 고르면 picked() 가 참이 되고 부품 목록·도면이 열린다. */
 var S = { tab:'ALL', block:null, cart:{}, custom:[], info:{}, koOnly:false,
           model:null, year:null, color:null, more:{}, gridY:0,
-          ctype:'일반', company:'', companyTel:'', vendor:null, auto:null,
+          ctype:'일반', company:'', vendor:null, auto:null,
           receiveMethod:'' };   /* v7: '택배 발송' | '방문 픽업' | ''(미선택) */
 function picked(){ return !!(S.model && S.year!=null && S.color) }
 function nextNeed(){ if(!S.model) return 'model'; if(S.year==null) return 'year'; if(!S.color) return 'color'; return null }
@@ -1943,7 +1956,17 @@ function loadCart(){
 function loadState(){
   migrateLegacy();
   try{
-    var inf = LS.getItem('info'); if(inf) S.info = JSON.parse(inf)||{};
+    /* v10: 예전 vendor.check.v3 캐시에는 담당자·연락처가 들어 있으므로 지운다 */
+    try{ LS.removeItem(VENDOR_LEGACY_KEY); }catch(e0){}
+    var inf = LS.getItem('info');
+    if(inf){
+      S.info = JSON.parse(inf)||{};
+      /* v10: 예전에 저장된 거래처 전화번호(companyTel)가 있으면 지운다 — 번호는 남기지 않는다 */
+      if(S.info && Object.prototype.hasOwnProperty.call(S.info, 'companyTel')){
+        delete S.info.companyTel;
+        try{ LS.setItem('info', JSON.stringify(S.info)); }catch(e1){}
+      }
+    }
     /* 처음 열면 언제나 미선택(대표 이미지)으로 시작한다. 장바구니만 차종·연식별로 남는다. */
   }catch(e){}
 }
@@ -1952,41 +1975,55 @@ function saveCart(pn,v){
 }
 function saveCustom(){ try{ LS.setItem(CKEY+curKey(), JSON.stringify(S.custom)); }catch(e){} }
 function saveInfo(){
-  /* 전화번호는 숫자만 정규화해 저장한다(화면 표시는 하이픈 형태 — fmtTel) */
+  /* 전화번호는 숫자만 정규화해 저장한다(화면 표시는 하이픈 형태 — fmtTel).
+     v10: 거래처 전화번호(뒤 4자리·전체 번호)는 localStorage에 저장하지 않는다.
+     업체에서 자동으로 채운 담당자 성함·핸드폰번호도 저장하지 않는다(새로고침 뒤 다시 가린 상태로 시작). */
   var ap = addrParts();   /* v7: 우편번호·기본주소·상세주소 */
-  S.info = { name:$('#fName').value, tel:normTelKey($('#fTel').value), vin:$('#fVin').value, memo:$('#fMemo').value,
+  var nmVal = $('#fName').value, tlVal = normTelKey($('#fTel').value);
+  if(isBiz()){
+    var a = autoState();
+    if(a.vals.fName && String(nmVal||'').trim() === a.vals.fName) nmVal = '';
+    if(a.vals.fTel && tlVal === a.vals.fTel) tlVal = '';
+  }
+  S.info = { name:nmVal, tel:tlVal, vin:$('#fVin').value, memo:$('#fMemo').value,
              ctype:S.ctype, company:($('#fCompany') ? $('#fCompany').value : ''),
-             companyTel:normTelKey($('#fCompanyTel') ? $('#fCompanyTel').value : ''),
              /* v7: 수령 방법·받으실 주소 — 관제 주문내역 T 받으실 주소 · U 우편번호 · V 수령 방법 */
              receiveMethod:S.receiveMethod||'', postcode:ap.postcode, addr1:ap.addr1, addr2:ap.addr2 };
+  if(S.info && Object.prototype.hasOwnProperty.call(S.info, 'companyTel')) delete S.info.companyTel;
   S.company = String(S.info.company||'').trim();
-  S.companyTel = normTelKey(S.info.companyTel||'');
   try{ LS.setItem('info', JSON.stringify(S.info)); }catch(e){}
 }
 
 /* ---------------- 고객구분(개인 고객/업체) · 업체 확인 ----------------
    - 개인 고객(저장값은 '일반'): 소비자가(SRP) 그대로. 성함·핸드폰번호·차대번호(VIN) 필수.
-   - 업체: 거래처 상호 + 차대번호(VIN)만 필수. 성함·핸드폰번호·거래처 전화번호는 선택.
-     상호가 관제 거래처 목록(판매처)과 정규화 후 완전 일치하면 웹훅 action=vendorcheck 가
-     담당자(manager)·등록 연락처(phone)를 돌려주고, 사이트는 빈 칸만 자동으로 채운다.
-     거래처 상호 + 거래처 전화번호가 둘 다 일치하면 '업체 확인됨', 아니면 '업체 확인 필요'를 보여 준다.
-     전화번호가 비어 있으면 '거래처 확인 필요 (전화번호 미입력)'만 보여 주고 확인됨으로 올리지 않는다.
-     (전화번호는 하이픈·공백을 무시하고 숫자만 비교한다. manager/phone 이 없는 예전 응답도 그대로 동작)
-   - 금액: 업체 확인됨(거래처 상호+전화번호 일치)이면 품목별 SRP의 5%를 원 단위 버림한 금액을
-     주문서 미리보기·장바구니에 바로 적용한다. 업체 확인 필요·개인 고객이면 소비자가(SRP)만 표시하고
+   - 업체: 거래처 상호 + 차대번호(VIN)만 필수. 성함·핸드폰번호는 선택.
+     v10: 거래처 상호만 적으면 거래처 전화번호 칸은 비밀번호처럼 가림(마스크, placeholder 010-••••-••••) 상태다.
+     거래처 전화번호 칸에 등록된 담당자 핸드폰 '뒤 4자리'만 넣는다 — 4자리를 다 채우면 별도 버튼 없이
+     자동으로 웹훅 action=vendorcheck(name=상호, last4=뒤4자리)가 거래처 탭(판매처)의 연락처 열과 대조한다.
+     - 맞으면: '업체 확인됨 · 5% 할인' — 전화번호 칸이 전체 번호(010-0000-0000)로 열리고, 담당자 성함·
+       핸드폰번호·사업장 주소 빈 칸을 채우며, 장바구니·주문서 미리보기에 업체 5% 할인이 바로 적용된다.
+     - 틀리면: '등록된 번호와 다릅니다' — 전화번호는 가림 상태 그대로, 금액은 소비자가(SRP).
+     - 상호만 있고 뒤 4자리가 비면: '업체 확인 전 · 소비자가(SRP) 적용'.
+     - 연속 실패하면 잠시 입력을 제한한다(1.5초 → 3초 → 6초 → 10초).
+     뒤 4자리·전체 번호는 localStorage에 저장하지 않는다. vendor.check.v4 에는 '이 기기에서 확인했던
+     거래처' 표시만 남기고, 새로고침 뒤에는 다시 가린 상태로 시작해 필요할 때 재확인한다.
+     (예전 vendor.check.v3 캐시에는 담당자·연락처가 들어 있으므로 시작할 때 지운다.)
+   - 금액: 업체 확인됨(상호 + 담당자 번호 뒤 4자리 일치)이면 품목별 SRP의 5%를 원 단위 버림한 금액을
+     주문서 미리보기·장바구니에 바로 적용한다. 업체 확인 전·개인 고객이면 소비자가(SRP)만 표시하고
      5% 할인 금액은 보여 주지 않는다.
      계산식은 관제 Code.gs bizDiscountCalc_ 와 동일: 할인 단가 = floor(SRP × 95 / 100), 할인액 = (SRP − 할인 단가) × 수량. */
 var DISC_PCT = 5;   /* 업체 할인율 — 업체 확인됨일 때만 자동 적용 */
 /* 업체 5% 할인 단가 — SRP × 95% 원 단위 버림 (관제 bizDiscountCalc_ 와 같은 식) */
 function bizUnitAfter(v){ return Math.floor(Number(v) * (100 - DISC_PCT) / 100); }
 function bizDiscUnit(v){ return Number(v) - bizUnitAfter(v); }
-/* 업체 5% 할인 자동 적용 여부 — 거래처 상호+전화번호가 목록과 일치한 '업체 확인됨'일 때만 */
+/* 업체 5% 할인 자동 적용 여부 — 상호 + 담당자 번호 뒤 4자리가 서버 대조로 일치한 '업체 확인됨'일 때만 */
 function discountActive(){ return vendorVerified(); }
-var VENDOR_CACHE_KEY = 'vendor.check.v3';   /* v5: manager·phone 추가 — 예전 캐시와 섞이지 않게 키 변경 */
-var VENDOR_TTL = 5 * 60 * 1000;      /* 상호·전화번호 확인 캐시 5분 */
+var VENDOR_SEEN_KEY = 'vendor.check.v4';    /* v10: 이 기기에서 확인했던 거래처 표시만 { 정규화상호: 시각 } — 번호·담당자 저장 안 함 */
+var VENDOR_LEGACY_KEY = 'vendor.check.v3';  /* v9 이하: 담당자·연락처가 들어 있던 예전 캐시 — 시작할 때 지운다 */
+var VENDOR_LOCK_STEPS = [0, 1500, 3000, 6000, 10000];   /* 연속 실패 횟수별 입력 제한(ms) */
 function isBiz(){ return S.ctype === '업체'; }
 function companyName(){ return String(($('#fCompany') && $('#fCompany').value) || '').trim(); }
-function companyTel(){ return String(($('#fCompanyTel') && $('#fCompanyTel').value) || '').trim(); }
+function companyTelInput(){ return String(($('#fCompanyTel') && $('#fCompanyTel').value) || ''); }
 /* 상호 정규화 — 공백·(주)·㈜·주식회사 표기 차이 무시 */
 function normCompanyKey(s){
   return String(s==null?'':s).toLowerCase().replace(/\s+/g,'')
@@ -2052,37 +2089,49 @@ function bindTelInput(el){
     }
   });
 }
-function vendorState(){ return S.vendor || (S.vendor = {state:'idle', key:'', nameMatch:false, telMatch:false, match:false, name:'', manager:'', phone:'', address:'', infoLoaded:false, limited:false, autoFilled:false, autoFields:[]}); }
+function vendorState(){ return S.vendor || (S.vendor = {state:'idle', key:'', nameMatch:false, last4Match:false, match:false, name:'', manager:'', phone:'', address:'', last4:'', limited:false, fails:0, lockUntil:0, autoFilled:false, autoFields:[]}); }
 function resetVendorState(){
   var vs = vendorState();
-  vs.state='idle'; vs.key=''; vs.nameMatch=false; vs.telMatch=false; vs.match=false; vs.name='';
-  vs.manager=''; vs.phone=''; vs.address=''; vs.infoLoaded=false; vs.limited=false; vs.autoFilled=false; vs.autoFields=[];
+  vs.state='idle'; vs.key=''; vs.nameMatch=false; vs.last4Match=false; vs.match=false; vs.name='';
+  vs.manager=''; vs.phone=''; vs.address=''; vs.last4=''; vs.limited=false;
+  vs.autoFilled=false; vs.autoFields=[];
+  /* fails · lockUntil 은 남겨 둔다 — 상호를 바꿔도 연속 실패 지연은 이어진다 */
 }
-function vendorKey(){ return normCompanyKey(companyName()) + '|' + normTelKey(companyTel()); }
+function last4Input(){
+  var vs = vendorState();
+  if(vendorVerified()) return vs.last4 || '';
+  return normTelKey(companyTelInput()).slice(0, 4);
+}
+function vendorKey(){
+  var vs = vendorState(), nk = normCompanyKey(companyName());
+  if(vendorVerified()) return nk + '|' + (vs.last4 || '');
+  return nk + '|' + normTelKey(companyTelInput()).slice(0, 4);
+}
+function vendorLocked(){ var vs = vendorState(); return !!(vs.lockUntil && Date.now() < vs.lockUntil); }
+function vendorLockSec(){ var vs = vendorState(); return Math.max(0, Math.ceil((vs.lockUntil - Date.now()) / 1000)); }
 function vendorCheckReason(){
-  var vm = vendorState(), tn = normTelKey(companyTel());
+  var vm = vendorState();
   if(vm.state === 'fail' || vm.limited) return '거래처 목록을 확인하지 못했습니다.';
-  if(!tn) return vm.nameMatch ? '거래처 전화번호가 비어 있어 업체 확인을 할 수 없습니다.' : '입력한 상호가 거래처 목록에 없습니다.';
-  if(vm.nameMatch && !vm.telMatch) return '거래처 전화번호가 등록된 번호와 다릅니다.';
-  return '입력한 상호가 거래처 목록에 없습니다.';
+  if(vm.state === 'ok' && vm.nameMatch && !vm.last4Match) return '등록된 번호와 다릅니다.';
+  if(vm.state === 'ok' && !vm.nameMatch) return '입력한 상호가 거래처 목록에 없습니다.';
+  return '업체 확인 전입니다.';
 }
-/* 자동 채움 — 상호가 등록 거래처와 일치하면 담당자(성함)·등록 연락처를 빈 칸에만 채운다.
+/* 자동 채움 — 업체 확인됨일 때만 담당자(성함)·등록 연락처·사업장 주소를 빈 칸에만 채운다.
    사용자가 직접 입력했거나 자동 채움 값을 고친 칸은 건드리지 않는다(jQuery 없음). */
-function autoState(){ return S.auto || (S.auto = { vals:{ fName:'', fTel:'', fCompanyTel:'' }, companyKey:'', lastToast:'' }); }
+function autoState(){ return S.auto || (S.auto = { vals:{ fName:'', fTel:'', fAddr1:'' }, companyKey:'', lastToast:'' }); }
 function clearStaleAutoFill(){
   var a = autoState(), nk = normCompanyKey(companyName());
-  if(a.companyKey && nk !== a.companyKey){ applyAutoFill(null); a.companyKey = ''; }
+  if(a.companyKey && nk !== a.companyKey && !normCompanyKey(vendorState().name || '')){ applyAutoFill(null); a.companyKey = ''; }
 }
 function applyAutoFill(vs){
   var a = autoState();
-  var matched = !!(vs && vs.state === 'ok' && vs.nameMatch === true);
+  var matched = !!(vs && vs.state === 'ok' && vs.match === true && vs.nameMatch === true && vs.last4Match === true);
   var nm = matched ? String(vs.manager || '').trim() : '';
   var ph = matched ? fmtTel(normTelKey(vs.phone || '')) : '';
   var ad = matched ? String(vs.address || '').trim() : '';   /* v8: 사업장 주소 → 받는 곳 주소(퀵/택배) 빈 칸에 자동 채움 */
   var targets = [
     { id:'fName', want:nm, norm:function(v){ return String(v==null?'':v).trim(); } },
     { id:'fTel', want:ph, norm:normTelKey },
-    { id:'fCompanyTel', want:ph, norm:normTelKey },
     { id:'fAddr1', want:ad, norm:function(v){ return String(v==null?'':v).trim(); } }
   ];
   var changed = [], filled = [];
@@ -2105,115 +2154,170 @@ function applyAutoFill(vs){
   if(matched && vs){ a.companyKey = normCompanyKey(vs.name || companyName()); }
   if(changed.length) saveInfo();
   if(vs && changed.length && vs.name){
-    var tKey = vs.name + '|' + (vs.manager||'') + '|' + (vs.phone||'');
-    if(a.lastToast !== tKey){ a.lastToast = tKey; toast(vs.name + ' (등록 거래처) 정보를 불러왔습니다'); }
+    var tKey = vs.name + '|' + (vs.manager||'') + '|' + (vs.last4||'');
+    if(a.lastToast !== tKey){ a.lastToast = tKey; toast(vs.name + ' (등록 거래처) 업체 확인됨'); }
   }
   return { changed:changed, filled:filled };
 }
 function vendorVerified(){
-  var vs = vendorState(), nk = normCompanyKey(companyName()), tk = normTelKey(companyTel());
-  return isBiz() && !!nk && !!tk && vs.state === 'ok' && vs.nameMatch === true && vs.telMatch === true && vs.key === (nk + '|' + tk);
+  var vs = vendorState(), nk = normCompanyKey(companyName());
+  return isBiz() && !!nk && vs.state === 'ok' && vs.nameMatch === true && vs.last4Match === true && vs.match === true
+      && !!vs.last4 && vs.key === (nk + '|' + vs.last4);
 }
-function vendorCache(){
-  try{ var v = JSON.parse(LS.getItem(VENDOR_CACHE_KEY)||'{}'); return (v && typeof v==='object') ? v : {}; }catch(e){ return {}; }
+function vendorSeen(){
+  try{ var v = JSON.parse(LS.getItem(VENDOR_SEEN_KEY)||'{}'); return (v && typeof v==='object') ? v : {}; }catch(e){ return {}; }
 }
-function vendorCacheSave(k, rec){
+function vendorSeenMark(nk){
+  if(!nk) return;
   try{
-    var m = vendorCache();
-    m[k] = rec;
+    var m = vendorSeen(); m[nk] = Date.now();
     var ks = Object.keys(m);
     while(ks.length > 40){ delete m[ks[0]]; ks = Object.keys(m); }
-    LS.setItem(VENDOR_CACHE_KEY, JSON.stringify(m));
+    LS.setItem(VENDOR_SEEN_KEY, JSON.stringify(m));
   }catch(e){}
 }
-function vendorCheckUrl(q, t){
+function vendorSeenHas(nk){ var m = vendorSeen(); return !!(nk && m && m[nk]); }
+function vendorCheckUrl(q, last4){
   var sep = ORDER_WEBHOOK_URL.indexOf('?') >= 0 ? '&' : '?';
-  return ORDER_WEBHOOK_URL + sep + 'action=vendorcheck&name=' + encodeURIComponent(q) + '&tel=' + encodeURIComponent(normTelKey(t));
+  return ORDER_WEBHOOK_URL + sep + 'action=vendorcheck&name=' + encodeURIComponent(q) + '&last4=' + encodeURIComponent(last4);
+}
+/* 거래처 전화번호 칸(확인 전 비밀번호 방식 ↔ 확인 후 전체 번호) 모드 전환 */
+var vendorLockTimer = null;
+function syncVendorField(){
+  var el = $('#fCompanyTel'), fld = $('#fCompanyTelField'), ic = $('#fCompanyTelIc');
+  if(!el) return;
+  var vs = vendorState();
+  var ver = vendorVerified();
+  if(ver){
+    clearTimeout(vendorLockTimer);
+    if(el.type !== 'text') el.type = 'text';
+    el.readOnly = true; el.disabled = false;
+    el.removeAttribute('maxlength'); el.removeAttribute('inputmode'); el.removeAttribute('pattern');
+    el.placeholder = '';
+    var full = fmtTel(normTelKey(vs.phone || ''));
+    if(el.value !== full) el.value = full;
+    if(fld){ fld.classList.add('verified'); fld.classList.remove('locked'); fld.classList.remove('bad'); }
+    if(ic) ic.textContent = '🔓';
+    return;
+  }
+  var wasVerified = (el.type === 'text' || el.readOnly);
+  if(el.type !== 'password') el.type = 'password';
+  el.readOnly = false;
+  el.setAttribute('maxlength', '4'); el.setAttribute('inputmode', 'numeric'); el.setAttribute('pattern', '[0-9]*');
+  if(wasVerified){
+    /* 확인 상태가 풀리면(상호 변경·고객구분 전환·초기화) 전체 번호를 지우고 가림 상태로 되돌린다 */
+    el.value = '';
+  } else {
+    var cur = normTelKey(el.value).slice(0, 4);
+    if(el.value !== cur) el.value = cur;
+  }
+  el.placeholder = '010-••••-••••';
+  if(fld){ fld.classList.remove('verified'); }
+  if(ic) ic.textContent = '🔒';
+  var lk = vendorLocked();
+  el.disabled = lk;
+  if(fld) fld.classList.toggle('locked', !!lk);
+  clearTimeout(vendorLockTimer);
+  if(lk){
+    var remain = vs.lockUntil - Date.now();
+    vendorLockTimer = setTimeout(function(){
+      var v2 = vendorState();
+      if(v2.lockUntil && Date.now() >= v2.lockUntil) v2.lockUntil = 0;
+      syncVendorField(); renderDiscBan(); renderCart(); syncOrderView();
+    }, Math.max(60, remain + 40));
+  }
 }
 var vendorTimer = null;
-/* 업체 거래처 확인(vendorcheck) — 상호만 있어도 호출해서 등록 담당자·연락처를 받아 온다.
-   전화번호까지 일치할 때만 '업체 확인됨'(vendorVerified). 전화번호가 비면 확인됨으로 올리지 않는다. */
+/* 업체 거래처 확인(vendorcheck) — 상호 + 담당자 핸드폰 뒤 4자리를 서버에서 대조한다.
+   뒤 4자리를 4자리 다 채우면 별도 버튼 없이 자동으로 부른다. 서버가 맞다고 한 경우에만 '업체 확인됨'.
+   응답의 담당자·전체 번호·사업장 주소는 일치할 때만 오고, 화면에는 그때만 표시한다. */
 function lookupVendor(){
   clearTimeout(vendorTimer);
   var vs = vendorState();
   var q = isBiz() ? companyName() : '';
   var nk = normCompanyKey(q);
   if(!isBiz() || !nk){
-    applyAutoFill(null);      /* 상호를 지우면 우리가 채웠던 칸(그대로인 것만)을 비운다 */
-    if(vs.state !== 'idle' || vs.key !== '' || vs.nameMatch || vs.telMatch || vs.name || vs.infoLoaded) resetVendorState();
-    renderDiscBan(); renderCart(); syncOrderView(); return;
+    applyAutoFill(null);
+    if(vs.state !== 'idle' || vs.key !== '' || vs.match || vs.name || vs.phone) resetVendorState();
+    syncVendorField(); renderDiscBan(); renderCart(); syncOrderView(); return;
   }
-  var t = companyTel();
-  var tk = normTelKey(t), key = nk + '|' + tk;
+  var l4 = last4Input();
+  /* 연속 실패로 잠긴 동안(입력칸 비활성)은 표시한 실패 상태를 그대로 둔다 — blur 로 상태가 지워지지 않게 */
+  if(vendorLocked()){
+    syncVendorField(); renderDiscBan(); renderCart(); syncOrderView(); return;
+  }
+  /* 4자리를 다 채우지 않았으면 서버를 부르지 않는다 — 확인 전(가림) 상태로 소비자가(SRP) */
+  if(l4.length !== 4){
+    if(vs.state !== 'idle' && vs.state !== 'need4'){ resetVendorState(); }
+    vs.state = 'need4'; vs.key = ''; vs.nameMatch=false; vs.last4Match=false; vs.match=false;
+    vs.name=''; vs.manager=''; vs.phone=''; vs.address=''; vs.last4=''; vs.limited=false;
+    applyAutoFill(null);
+    syncVendorField(); renderDiscBan(); renderCart(); syncOrderView(); return;
+  }
+  var key = nk + '|' + l4;
   if(vs.key === key && (vs.state === 'loading' || vs.state === 'ok')) return;
-  var hit = vendorCache()[key];
-  if(hit && (Date.now() - (hit.t||0)) < VENDOR_TTL){
-    vs.key = key; vs.state = 'ok'; vs.nameMatch = !!hit.nameMatch; vs.telMatch = !!hit.telMatch;
-    vs.match = !!(vs.nameMatch && vs.telMatch); vs.name = hit.name || '';
-    vs.manager = hit.manager || ''; vs.phone = hit.phone || ''; vs.address = hit.address || '';
-    vs.limited = false; vs.infoLoaded = !!vs.nameMatch;
-    var rc = applyAutoFill(vs);
-    renderDiscBan(); renderCart();
-    if(rc.changed.length && normTelKey(companyTel()) && vs.nameMatch) lookupVendor(); else syncOrderView();
-    return;
-  }
-  vs.key = key; vs.state = 'loading'; vs.nameMatch = false; vs.telMatch = false; vs.match = false; vs.name = '';
-  vs.manager = ''; vs.phone = ''; vs.limited = false; vs.infoLoaded = false; vs.autoFilled = false; vs.autoFields = [];
-  renderDiscBan(); renderCart(); syncOrderView();
+  vs.key = key; vs.state = 'loading'; vs.nameMatch=false; vs.last4Match=false; vs.match=false; vs.name='';
+  vs.manager=''; vs.phone=''; vs.address=''; vs.last4=''; vs.limited=false; vs.autoFilled=false; vs.autoFields=[];
+  syncVendorField(); renderDiscBan(); renderCart(); syncOrderView();
   if(typeof fetch !== 'function'){ vs.state='fail'; renderDiscBan(); renderCart(); syncOrderView(); return; }
-  fetch(vendorCheckUrl(q, t), { method:'GET' })
+  fetch(vendorCheckUrl(q, l4), { method:'GET' })
     .then(function(r){ return r.json(); })
     .then(function(j){
-      var cur = vendorState(); if(cur.key !== key) return;   /* 그사이 상호·번호가 바뀜 */
+      var cur = vendorState(); if(cur.key !== key) return;   /* 그사이 상호·뒤 4자리가 바뀜 */
       if(j && j.ok && j.limited){
         /* 하루 호출 한도 초과 — '거래처 목록을 확인하지 못했습니다'로 처리 */
-        cur.state = 'fail'; cur.limited = true; cur.nameMatch = false; cur.telMatch = false; cur.match = false;
-        cur.name = ''; cur.manager = ''; cur.phone = ''; cur.infoLoaded = false; cur.autoFilled = false; cur.autoFields = [];
-        renderDiscBan(); renderCart(); syncOrderView(); return;
+        cur.state='fail'; cur.limited=true; cur.nameMatch=false; cur.last4Match=false; cur.match=false;
+        cur.name=''; cur.manager=''; cur.phone=''; cur.address=''; cur.last4=''; cur.autoFilled=false; cur.autoFields=[];
+        applyAutoFill(null); syncVendorField(); renderDiscBan(); renderCart(); syncOrderView(); return;
       }
-      if(j && j.ok && typeof j.nameMatch !== 'undefined'){
-        cur.state = 'ok'; cur.nameMatch = !!j.nameMatch; cur.telMatch = !!j.telMatch;
-        cur.match = !!(cur.nameMatch && cur.telMatch);
+      if(j && j.ok && (typeof j.last4Match !== 'undefined' || typeof j.telMatch !== 'undefined' || typeof j.nameMatch !== 'undefined')){
+        cur.state = 'ok';
+        cur.nameMatch = !!j.nameMatch;
+        cur.last4Match = !!(j.last4Match || j.telMatch);
+        cur.match = !!(cur.nameMatch && cur.last4Match);
         cur.name = cur.nameMatch ? (j.name || '') : '';
-        /* v5 웹훅: 상호가 정확히 일치할 때만 manager·phone 이 온다(예전 응답이면 빈 값 — 하위 호환) */
-        cur.manager = cur.nameMatch ? String(j.manager || '') : '';
-        cur.phone   = cur.nameMatch ? String(j.phone || '') : '';
-        cur.address = cur.nameMatch ? String(j.address || '') : '';   /* v8: 등록 거래처 사업장 주소(퀵 주소 자동 채움) */
-        cur.limited = false; cur.infoLoaded = !!cur.nameMatch;
-        vendorCacheSave(key, { nameMatch: cur.nameMatch, telMatch: cur.telMatch, name: cur.name,
-          manager: cur.manager, phone: cur.phone, address: cur.address, t: Date.now() });
-        var r1 = applyAutoFill(cur);
-        renderDiscBan(); renderCart();
-        if(r1.changed.length && normTelKey(companyTel()) && cur.nameMatch) lookupVendor(); else syncOrderView();
-      } else if(j && j.ok && typeof j.match !== 'undefined'){
-        /* 예전 응답 호환(상호 일치 여부만) — 전화번호 일치를 알 수 없으므로 확인됨으로 올리지 않는다 */
-        cur.state = 'ok'; cur.nameMatch = !!j.match; cur.telMatch = false; cur.match = false; cur.name = j.name || '';
-        cur.manager = ''; cur.phone = ''; cur.limited = false; cur.infoLoaded = !!cur.nameMatch;
-        applyAutoFill(cur);
-        renderDiscBan(); renderCart(); syncOrderView();
+        cur.last4 = cur.match ? l4 : '';
+        /* 서버는 일치할 때만 담당자·전체 번호·사업장 주소를 준다(없으면 빈 값 — 하위 호환) */
+        cur.manager = cur.match ? String(j.manager || '') : '';
+        cur.phone   = cur.match ? String(j.phone || '') : '';
+        cur.address = cur.match ? String(j.address || '') : '';
+        cur.limited = false;
+        if(cur.match){
+          cur.fails = 0; cur.lockUntil = 0;
+          vendorSeenMark(nk);
+          applyAutoFill(cur);
+        } else {
+          cur.autoFilled=false; cur.autoFields=[]; applyAutoFill(null);
+          /* 상호·뒤 4자리가 맞지 않음 → 연속 실패 지연(잠시 입력 제한) */
+          cur.fails = (cur.fails || 0) + 1;
+          var wait = VENDOR_LOCK_STEPS[Math.min(cur.fails, VENDOR_LOCK_STEPS.length - 1)] || 0;
+          if(wait > 0) cur.lockUntil = Date.now() + wait;
+        }
+        syncVendorField(); renderDiscBan(); renderCart(); syncOrderView();
       } else {
-        cur.state = 'fail'; cur.nameMatch = false; cur.telMatch = false; cur.match = false; cur.name = '';
-        cur.manager = ''; cur.phone = ''; cur.limited = false; cur.infoLoaded = false; cur.autoFilled = false; cur.autoFields = [];
-        renderDiscBan(); renderCart(); syncOrderView();
+        cur.state='fail'; cur.nameMatch=false; cur.last4Match=false; cur.match=false; cur.name='';
+        cur.manager=''; cur.phone=''; cur.address=''; cur.last4=''; cur.limited=false; cur.autoFilled=false; cur.autoFields=[];
+        applyAutoFill(null); syncVendorField(); renderDiscBan(); renderCart(); syncOrderView();
       }
     })
     .catch(function(){
       var cur = vendorState(); if(cur.key !== key) return;
-      cur.state = 'fail'; cur.nameMatch = false; cur.telMatch = false; cur.match = false; cur.name = '';
-      cur.manager = ''; cur.phone = ''; cur.limited = false; cur.infoLoaded = false; cur.autoFilled = false; cur.autoFields = [];
-      renderDiscBan(); renderCart(); syncOrderView();
+      cur.state='fail'; cur.nameMatch=false; cur.last4Match=false; cur.match=false; cur.name='';
+      cur.manager=''; cur.phone=''; cur.address=''; cur.last4=''; cur.limited=false; cur.autoFilled=false; cur.autoFields=[];
+      applyAutoFill(null); syncVendorField(); renderDiscBan(); renderCart(); syncOrderView();
     });
 }
+
 function setCtype(v){
   var nv = (v === '업체') ? '업체' : '일반';
   if(S.ctype === nv) return;
   S.ctype = nv;
-  if(nv !== '업체'){ resetVendorState(); }
+  if(nv !== '업체'){ resetVendorState(); applyAutoFill(null); }
   /* v7: 업체는 기본 '매장 방문 수령', 개인 고객은 기본 미선택(고객이 직접 고르게) */
   if(nv === '업체'){ if(!S.receiveMethod) S.receiveMethod = RCV_PICKUP; }
   else { S.receiveMethod = ''; }
   saveInfo();
-  renderDiscBan(); renderCart(); renderReceive();
+  syncVendorField(); renderDiscBan(); renderCart(); renderReceive();
   if(isBiz()) lookupVendor();
   syncOrderView();
 }
@@ -2378,56 +2482,70 @@ function openAddrLayer(){
   });
 }
 /* 업체 확인 배너 — 주문서(장바구니)와 최종 주문서 안에 같은 모양으로 들어간다.
-   업체 확인됨이면 업체 5% 할인 금액이 바로 적용되고, 업체 확인 필요·개인 고객이면 소비자가(SRP)만 표시한다. */
+   확인 전: 가림(마스크) 상태 안내 · 소비자가(SRP) / 틀린 뒤 4자리: '등록된 번호와 다릅니다' · SRP /
+   맞으면: '업체 확인됨 · 5% 할인' — 그때만 담당자 이름과 전체 전화번호를 보여 준다. */
 function discBanHtml(inOrder){
   if(!isBiz()) return '';
-  var vs = vendorState(), q = companyName(), t = companyTel();
-  var nk = normCompanyKey(q), tk = normTelKey(t);
+  var vs = vendorState(), q = companyName(), nk = normCompanyKey(q);
   if(!nk) return '';
-  var curKey = nk + '|' + tk;
-  var loadingTxt = '<div class="discban wait"><b class="db-t">거래처 목록 확인 중…</b>'+
-    '<p class="db-d">입력한 상호'+(tk?'와 전화번호':'')+'가 거래처 목록에 있는지 확인하고 있습니다.</p></div>';
-  if(vs.state === 'loading' && vs.key === curKey) return loadingTxt;
-  if(vs.state === 'idle' || ((vs.state === 'loading' || vs.state === 'ok') && vs.key !== curKey)) return loadingTxt;
-  var who = esc(vs.name || q);
-  var loadedTxt = who + ' (등록 거래처) 정보를 불러왔습니다.';
+  var curKey = vendorKey();
+  if(vs.state === 'loading' && vs.key === curKey){
+    return '<div class="discban wait"><b class="db-t">거래처 확인 중…</b>'+
+      '<p class="db-d">입력한 상호와 담당자 핸드폰 뒤 4자리를 등록된 거래처 정보와 대조하고 있습니다.</p></div>';
+  }
   if(vendorVerified()){
+    var who = esc(vs.name || q);
     var extra = '';
     if(vs.autoFilled){
       var got = [];
-      if(vs.autoFields && vs.autoFields.indexOf('fName') >= 0) got.push('담당자');
-      if(vs.autoFields && (vs.autoFields.indexOf('fTel') >= 0 || vs.autoFields.indexOf('fCompanyTel') >= 0)) got.push('연락처');
+      if(vs.autoFields && vs.autoFields.indexOf('fName') >= 0) got.push('담당자 성함');
+      if(vs.autoFields && vs.autoFields.indexOf('fTel') >= 0) got.push('핸드폰번호');
+      if(vs.autoFields && vs.autoFields.indexOf('fAddr1') >= 0) got.push('사업장 주소');
       if(got.length) extra += ' ' + got.join('·') + '를 자동으로 채웠습니다.';
     }
-    var nmEl = $('#fName');
-    if(!vs.manager && !(nmEl && nmEl.value.trim())) extra += ' 등록된 담당자 이름이 없어 상호로 접수됩니다.';
+    var mgr = String(vs.manager || '').trim();
+    var ph = fmtTel(normTelKey(vs.phone || ''));
     return '<div class="discban on">'+
-      '<div class="db-lbl"><b class="db-t">업체 확인됨</b>'+
-      '<span class="db-ok">'+who+'</span></div>'+
-      '<p class="db-d">'+loadedTxt+extra+' 거래처 상호와 전화번호가 목록과 일치합니다. 등록 거래처 확인 완료 — 주문서 미리보기에서 업체 '+DISC_PCT+'% 할인 금액이 바로 적용됩니다.</p></div>';
+      '<div class="db-lbl"><b class="db-t">업체 확인됨 · '+DISC_PCT+'% 할인</b><span class="db-ok">'+who+'</span></div>'+
+      '<p class="db-d">'+(mgr ? '담당자 '+esc(mgr)+(ph ? ' · '+esc(ph) : '')+'. ' : (ph ? esc(ph)+'. ' : ''))+
+      '등록 거래처 확인 완료 — 전화번호 칸에 전체 번호가 표시되고 주문서 미리보기에서 업체 '+DISC_PCT+'% 할인 금액이 바로 적용됩니다.'+esc(extra)+'</p></div>';
   }
-  if(vs.state === 'ok' && vs.nameMatch && !tk){
-    return '<div class="discban warn"><b class="db-t">거래처 확인 필요 (전화번호 미입력)</b>'+
-      '<p class="db-d">'+loadedTxt+' 거래처 전화번호가 비어 있어 업체 확인을 할 수 없습니다. 금액은 소비자가(SRP)로 접수되며, 업체 '+DISC_PCT+'% 할인은 적용되지 않습니다. 매장에서 거래처 확인 후 처리합니다.</p></div>';
+  if(vs.state === 'ok' && vs.nameMatch && !vs.last4Match){
+    var lk = vendorLocked() ? ' '+vendorLockSec()+'초 후 다시 시도해 주세요.' : '';
+    return '<div class="discban warn"><b class="db-t">등록된 번호와 다릅니다</b>'+
+      '<p class="db-d">거래처 전화번호 뒤 4자리가 등록된 담당자 번호와 다릅니다.'+lk+' 금액은 소비자가(SRP)로 적용되며, 업체 '+DISC_PCT+'% 할인은 적용되지 않습니다.</p></div>';
   }
-  var reason = vendorCheckReason();
-  return '<div class="discban warn"><b class="db-t">업체 확인 필요</b>'+
-    '<p class="db-d">'+reason+' 금액은 소비자가(SRP)로 접수되며, 업체 '+DISC_PCT+'% 할인은 적용되지 않습니다. 매장에서 거래처 확인 후 처리합니다.</p></div>';
+  if(vs.state === 'ok' && !vs.nameMatch){
+    return '<div class="discban warn"><b class="db-t">업체 확인 전 · 소비자가(SRP) 적용</b>'+
+      '<p class="db-d">입력한 상호가 거래처 목록에 없습니다. 금액은 소비자가(SRP)로 접수되며, 업체 '+DISC_PCT+'% 할인은 적용되지 않습니다. 매장에서 거래처 확인 후 처리합니다.</p></div>';
+  }
+  if(vs.state === 'fail' || vs.limited){
+    return '<div class="discban warn"><b class="db-t">업체 확인 전 · 소비자가(SRP) 적용</b>'+
+      '<p class="db-d">거래처 목록을 확인하지 못했습니다. 금액은 소비자가(SRP)로 접수되며, 업체 '+DISC_PCT+'% 할인은 적용되지 않습니다. 매장에서 거래처 확인 후 처리합니다.</p></div>';
+  }
+  /* 확인 전(뒤 4자리 비어 있음) — 가림 상태 · 소비자가(SRP) */
+  var seen = vendorSeenHas(nk) ? ' 이 기기에서 확인했던 거래처입니다.' : '';
+  return '<div class="discban pre"><b class="db-t">업체 확인 전 · 소비자가(SRP) 적용</b>'+
+    '<p class="db-d">거래처 전화번호 칸에 <b>담당자 핸드폰 뒤 4자리</b>를 넣으면 업체 확인이 됩니다.'+seen+' 확인 전에는 전화번호가 가려지고 금액은 소비자가(SRP)로 적용됩니다.</p></div>';
 }
 function renderDiscBan(){
   var f = $('#fCompanyRow'); if(f) f.hidden = !isBiz();
   var nm = $('#fNameLbl'); if(nm) nm.innerHTML = isBiz() ? '담당자 성함 <span class="opt">(선택)</span>' : '성함 <i class="req">*</i>';
   var tl = $('#fTelLbl'); if(tl) tl.innerHTML = isBiz() ? '핸드폰번호 <span class="opt">(선택)</span>' : '핸드폰번호 <i class="req">*</i>';
   var cl = $('#fCompanyLbl'); if(cl) cl.innerHTML = '거래처 상호 <i class="req">*</i>';
-  var ctl = $('#fCompanyTelLbl'); if(ctl) ctl.innerHTML = '거래처 전화번호 <span class="opt">(선택)</span>';
+  var ctl = $('#fCompanyTelLbl');
+  if(ctl) ctl.innerHTML = vendorVerified()
+    ? '거래처 전화번호 <span class="opt">확인된 담당자 번호</span>'
+    : '거래처 전화번호 <span class="opt">담당자 핸드폰 뒤 4자리</span>';
   var rn = $('#reqNoteTx');
   if(rn) rn.textContent = isBiz()
-    ? '업체: 거래처 상호 · 차대번호(VIN)만 있으면 됩니다 (성함·전화번호는 선택)'
+    ? '업체: 거래처 상호 · 차대번호(VIN)와 담당자 핸드폰 뒤 4자리(일치하면 업체 확인 · 5% 할인) — 성함·핸드폰번호는 선택'
     : '개인 고객: 성함 · 핸드폰번호 · 차대번호(VIN) · 수령 방법은 필수 입력입니다';
   var arN = $('#fName'); if(arN) arN.setAttribute('aria-required', isBiz() ? 'false' : 'true');
   var arT = $('#fTel'); if(arT) arT.setAttribute('aria-required', isBiz() ? 'false' : 'true');
   var arC = $('#fCompany'); if(arC) arC.setAttribute('aria-required', 'true');
   var arCT = $('#fCompanyTel'); if(arCT) arCT.setAttribute('aria-required', 'false');
+  syncVendorField();
   var el = $('#discBanWrap');
   if(el){ var bh = discBanHtml(false); el.innerHTML = bh; el.hidden = (!isBiz() || !bh); }
   var btns = document.querySelectorAll('[data-ctype]');
@@ -3029,7 +3147,7 @@ function openBlock(id, focusPn){
       '오른쪽 <b>+</b> 를 누르면 1개부터 담기고, 담은 뒤에는 <b>− n +</b> 로 주문 수량을 바로 조절할 수 있습니다.<br>'+
       '도면의 <b>번호</b>를 누르면(확대 화면 포함) 바로 장바구니에 담기고 도면 위에 빨간 체크로 표시됩니다. 빨간 체크를 다시 누르면 빠지고, 같은 번호에 품번이 여럿이면 선택 창이 열립니다.<br>'+
       '금액은 혼다코리아 공개 소비자가(SRP) 기준이며, 금액이 없는 품번은 <b>판매중지</b>로 표시됩니다. 대체품이 있으면 함께 안내합니다.<br>'+
-      '업체 확인됨(등록 거래처)이면 업체 '+DISC_PCT+'% 할인 금액이 바로 적용되고, 업체 확인 필요·개인 고객은 소비자가(SRP)로 표시됩니다.<br>'+
+      '업체 확인됨(등록 거래처 — 거래처 상호 + 담당자 핸드폰 뒤 4자리 일치)이면 업체 '+DISC_PCT+'% 할인 금액이 바로 적용되고, 업체 확인 전·개인 고객은 소비자가(SRP)로 표시됩니다.<br>'+
       '도면과 품번은 Honda '+esc(curCode())+' '+curYear().year+' 파츠리스트('+esc(D.catalog)+') '+esc(D.srcLabel||'국내 정식 사양')+'에서 추출했습니다. 실제 형상·재고는 다를 수 있습니다.</div>';
   var bv = $('#blockView'); bv.innerHTML = html; bv.hidden = false;
   $('#emptyState').hidden = true;
@@ -3148,7 +3266,7 @@ function renderCart(){
         '<div class="csum-row"><span>'+(ct.active ? '소비자가 합계' : '예상 소비자가 합계')+' <i>SRP 기준</i></span><span class="csum-v">'+esc(won(ct.sum))+'</span></div>'+
         (ct.active ? '<div class="csum-row disc" id="cartDiscRow"><span>거래처 '+DISC_PCT+'% 할인 <i>업체 확인</i></span><span class="csum-v">-'+esc(won(ct.disc))+'</span></div>'+
           '<div class="csum-row tot" id="cartFinalRow"><span>예상 합계 <i>업체 '+DISC_PCT+'% 할인 적용</i></span><span class="csum-v">'+esc(won(ct.final))+'</span></div>' : '')+
-        (isBiz() && !ct.active ? '<p class="cnote">업체 확인 필요 — 금액은 소비자가(SRP)로 접수되며, 업체 '+DISC_PCT+'% 할인은 적용되지 않습니다. 매장에서 확인 후 처리합니다.</p>' : '')+
+        (isBiz() && !ct.active ? '<p class="cnote">업체 확인 전 — 금액은 소비자가(SRP)로 접수되며, 업체 '+DISC_PCT+'% 할인은 적용되지 않습니다. 거래처 전화번호 칸에 담당자 핸드폰 뒤 4자리를 넣으면 업체 확인이 됩니다.</p>' : '')+
         (ct.active ? '<p class="cnote">등록 거래처 확인 완료 — 주문서 미리보기에서 업체 '+DISC_PCT+'% 할인 금액이 바로 적용됩니다.</p>' : '')+
         (ct.off ? '<p class="cnote">판매중지 '+ct.off+'종은 금액 합계에서 제외했습니다.</p>' : '')+
       '</div>';
@@ -3166,10 +3284,14 @@ function stamp(){
 }
 function requester(){
   var ap = addrParts(), withAddr = rcvNeedsAddr();   /* v7: 택배 · v8: 퀵 서비스도 주소를 싣는다 */
+  var vv = isBiz() && vendorVerified(), vs = vendorState();
   return { name:($('#fName').value||'').trim(), tel:($('#fTel').value||'').trim(),
            vin:($('#fVin').value||'').trim(), memo:($('#fMemo').value||'').trim(),
            ctype:(isBiz() ? '업체' : '일반'), company:(isBiz() ? companyName() : ''),
-           companyTel:(isBiz() ? companyTel() : ''),
+           /* v10: 전체 번호는 서버가 확인해 준 경우에만(화면에 열린 값). 확인 전에는 빈 값 + 뒤 4자리만 보낸다 */
+           companyTel:(vv ? fmtTel(normTelKey(vs.phone||'')) : ''),
+           companyTel4:(isBiz() ? (vv ? (vs.last4||'') : last4Input()) : ''),
+           vendorVerified:vv,
            receiveMethod:(S.receiveMethod||''),
            postcode:(withAddr ? ap.postcode : ''), addr1:(withAddr ? ap.addr1 : ''), addr2:(withAddr ? ap.addr2 : ''),
            address:(withAddr && ap.addr1 ? (ap.addr1 + (ap.addr2 ? ' ' + ap.addr2 : '')) : '') };
@@ -3242,18 +3364,15 @@ function orderText(){
   /* 화면·메일 원문에는 '개인 고객'으로 표시한다(저장값 customerType 은 계속 '일반'). */
   lines.push('고객구분 : '+(info.ctype === '업체' ? '업체' : '개인 고객'));
   if(info.ctype === '업체'){
-    var vhit = vendorVerified();
+    var vhit = info.vendorVerified;
     var vm = vendorState();
-    var tn = normTelKey(info.companyTel);
-    var vnote = vhit ? '' : ((vm.state === 'fail' || vm.limited) ? ' (거래처 목록 확인 불가)'
-                 : (!tn ? (vm.nameMatch ? ' (거래처 전화번호 미입력)' : ' (업체 확인 필요)')
-                 : (vm.nameMatch ? ' (거래처 전화번호 불일치)' : ' (업체 확인 필요)')));
+    var vnote = vhit ? ''
+                 : ((vm.state === 'fail' || vm.limited) ? ' (업체 미확인)'
+                 : ((vm.state === 'ok' && vm.nameMatch && !vm.last4Match) ? ' (등록된 번호와 다름)'
+                 : ((vm.state === 'ok' && !vm.nameMatch) ? ' (상호 미등록)' : ' (뒤 4자리 미입력)')));
     lines.push('거래처 상호 : '+(info.company||'-')+vnote);
-    lines.push('거래처 전화번호 : '+(fmtTel(info.companyTel)||'-'));
-    lines.push('업체 확인 : '+(vhit ? '확인됨'
-                 : ((vm.state === 'fail' || vm.limited) ? '확인 필요 (목록 확인 불가)'
-                 : (!tn ? (vm.nameMatch ? '확인 필요 (전화번호 미입력)' : '확인 필요 (상호 미등록)')
-                 : (vm.nameMatch ? '확인 필요 (전화번호 불일치)' : '확인 필요 (상호 미등록)')))));
+    lines.push('거래처 전화번호 : '+(vhit ? (fmtTel(info.companyTel)||'-') : '-'));
+    lines.push('업체 확인 : '+(vhit ? '확인됨' : '업체 미확인'));
   }
   if(info.memo) lines.push('메모 : '+info.memo);
   lines.push('');
@@ -3324,7 +3443,8 @@ function orderPayload(){
     kinds:tt.kinds, pcs:tt.pcs, text:orderText(),
     customerType: info.ctype,
     company: biz ? info.company : '',
-    companyTel: biz ? normTelKey(info.companyTel) : '',
+    /* v10: 전체 전화번호가 아니라 '담당자 핸드폰 뒤 4자리'만 보낸다 — 서버가 거래처 탭 연락처 열과 대조한다 */
+    companyTel4: biz ? info.companyTel4 : '',
     /* v7: 수령 방법 · 받으실 주소 → 주문내역 T 받으실 주소 · U 우편번호 · V 수령 방법 */
     receiveMethod: info.receiveMethod,
     postcode: info.postcode,
@@ -3333,7 +3453,7 @@ function orderPayload(){
     address: info.address,
     vendorVerified: verified,
     vendorNameMatch: biz ? (vs.nameMatch === true) : false,
-    vendorTelMatch: biz ? (vs.telMatch === true) : false,
+    vendorLast4Match: biz ? (vs.last4Match === true) : false,
     /* v9: 업체 확인됨이면 5% 할인 금액이 사이트에서 바로 적용된다.
        웹훅(서버)이 거래처 탭 대조 결과로 다시 판정해 시트 P~S열에 같은 식으로 기록한다. */
     discountApplied: verified,
@@ -3346,7 +3466,7 @@ function orderPayload(){
 /* 주문 내용 지문 — 같은 주문을 두 번 접수하지 않기 위한 것(시각·주문서 원문은 넣지 않는다) */
 function orderHash(p){
   var s = [p.name,p.tel,p.vin,p.memo,p.model,p.modelCode,p.year,p.color,
-           p.customerType||'', p.company||'', p.companyTel||'', p.discountApplied?'1':'0', String(p.finalTotal==null?'':p.finalTotal),
+           p.customerType||'', p.company||'', p.companyTel4||'', p.discountApplied?'1':'0', String(p.finalTotal==null?'':p.finalTotal),
            p.receiveMethod||'', p.postcode||'', p.address||'',
            p.items.map(function(x){ return x.pn+'x'+x.q }).join(',')].join('|');
   var h = 5381;
@@ -3373,8 +3493,8 @@ function orderSubmitReady(){
   if(!(c && c.checked)) return false;
   if(isBiz()){
     if(!companyName()) return false;
-    var vs = vendorState(), curKey = vendorKey();
-    if(vs.key !== curKey || vs.state === 'loading' || vs.state === 'idle') return false;
+    /* v10: 뒤 4자리 확인 중일 때만 잠시 막는다 — 확인 전(뒤 4자리 미입력)·틀림은 소비자가(SRP)로 주문 가능 */
+    if(vendorState().state === 'loading') return false;
   } else {
     /* v7: 개인 고객은 수령 방법 필수 · '택배로 받기'면 받으실 주소 필수 */
     if(!S.receiveMethod) return false;
@@ -3476,11 +3596,12 @@ function orderStatusDefault(){
     if(!inf.company || !inf.vin) return ['업체 주문은 거래처 상호와 차대번호(VIN)를 적어 주세요.', 'warn'];
     if(inf.receiveMethod === RCV_QUICK && !inf.addr1) return ['퀵 서비스로 보내실 받는 곳 주소를 적어 주세요.', 'warn'];
     var vs = vendorState();
-    if(vs.state === 'loading' || vs.state === 'idle' || vs.key !== vendorKey()) return ['거래처 목록을 확인하는 중입니다…', ''];
+    if(vs.state === 'loading') return ['거래처 확인 중입니다…', ''];
     if(vendorVerified()) return ['등록 거래처 확인 완료 — 업체 '+DISC_PCT+'% 할인 금액이 적용되었습니다.', 'ok'];
-    if(vs.state === 'fail' || vs.limited) return ['업체 확인 필요 — 거래처 목록을 확인하지 못했습니다. 금액은 소비자가(SRP)로 접수되며, 업체 '+DISC_PCT+'% 할인은 적용되지 않습니다.', 'warn'];
-    if(!normTelKey(inf.companyTel) && vs.nameMatch) return ['거래처 확인 필요 (전화번호 미입력) — 거래처 전화번호 없이 접수됩니다. 금액은 소비자가(SRP)이며 업체 '+DISC_PCT+'% 할인은 적용되지 않습니다.', 'warn'];
-    return ['업체 확인 필요 — '+vendorCheckReason()+' 금액은 소비자가(SRP)로 접수되며, 업체 '+DISC_PCT+'% 할인은 적용되지 않습니다.', 'warn'];
+    if(vs.state === 'fail' || vs.limited) return ['업체 미확인 — 거래처 목록을 확인하지 못했습니다. 금액은 소비자가(SRP)로 접수되며, 업체 '+DISC_PCT+'% 할인은 적용되지 않습니다.', 'warn'];
+    if(vs.state === 'ok' && vs.nameMatch && !vs.last4Match) return ['업체 미확인 — 등록된 번호와 다릅니다. 금액은 소비자가(SRP)로 접수되며, 업체 '+DISC_PCT+'% 할인은 적용되지 않습니다.', 'warn'];
+    if(vs.state === 'ok' && !vs.nameMatch) return ['업체 미확인 — 입력한 상호가 거래처 목록에 없습니다. 금액은 소비자가(SRP)로 접수되며, 업체 '+DISC_PCT+'% 할인은 적용되지 않습니다.', 'warn'];
+    return ['업체 확인 전 — 소비자가(SRP)로 접수됩니다. 거래처 전화번호 칸에 담당자 핸드폰 뒤 4자리를 입력하면 업체 확인('+DISC_PCT+'% 할인)이 됩니다.', 'warn'];
   }
   if(!inf.name || !inf.tel || !inf.vin) return ['개인 고객 주문은 성함·핸드폰번호·차대번호(VIN)가 필요합니다. 보내기 전에 장바구니에서 채워 주세요.', 'warn'];
   if(!inf.receiveMethod) return ['수령 방법을 선택해 주세요 — 택배로 받기 또는 매장 방문 수령.', 'warn'];
@@ -3570,16 +3691,20 @@ function orderCardHtml(){
       kvHtml('고객구분', info.ctype === '업체' ? '업체' : '개인 고객')+
       (info.ctype === '업체'
         ? kvHtml('거래처 상호', info.company
-            ? esc(vendorVerified() ? (vendorState().name || info.company) : info.company) +
-              (vendorVerified() ? '<span class="kvtag ok">업체 확인됨</span>'
-                                : '<span class="kvtag warn">업체 확인 필요</span>')
+            ? esc(info.vendorVerified ? (vendorState().name || info.company) : info.company) +
+              (info.vendorVerified ? '<span class="kvtag ok">업체 확인됨 · '+DISC_PCT+'% 할인</span>'
+                : ((vst.state==='ok' && vst.nameMatch && !vst.last4Match) ? '<span class="kvtag warn">등록된 번호와 다름</span>'
+                : (vst.state==='ok' && !vst.nameMatch) ? '<span class="kvtag warn">상호 미등록</span>'
+                : '<span class="kvtag warn">업체 확인 전</span>'))
             : '<span class="miss">미입력</span>')
         : '')+
       (info.ctype === '업체'
-        ? kvHtml('거래처 전화', info.companyTel
-            ? esc(fmtTel(info.companyTel)) + (vendorVerified() ? '<span class="kvtag ok">일치</span>'
-              : (vst.state==='ok' && vst.nameMatch && !vst.telMatch ? '<span class="kvtag warn">불일치</span>' : ''))
-            : '<span class="miss">미입력</span>' + (vst.state==='ok' && vst.nameMatch ? ' <span class="kvtag warn">전화번호 미입력</span>' : ''))
+        ? kvHtml('거래처 전화', !info.company ? '<span class="miss">미입력</span>'
+            : (info.vendorVerified
+                ? esc(fmtTel(info.companyTel)) + '<span class="kvtag ok">확인됨</span>'
+                : '<span class="maskp">010-••••-••••</span>' +
+                  ((vst.state==='ok' && vst.nameMatch && !vst.last4Match) ? '<span class="kvtag warn">등록된 번호와 다름</span>'
+                  : '<span class="kvtag warn">확인 전 가림</span>')))
         : '')+
       kvHtml(info.ctype === '업체' ? '담당자 성함' : '성함', info.name ? esc(info.name) : ('<span class="miss">미입력</span>' + (info.ctype === '업체' ? '<span class="sub">상호로 접수</span>' : '')))+
       kvHtml('핸드폰번호', info.tel ? esc(fmtTel(info.tel) || info.tel) : '<span class="miss">미입력</span>')+
@@ -3618,7 +3743,7 @@ function orderCardHtml(){
           : '')+
         (tt.srpOff || info.ctype==='업체'
           ? '<p class="srpnote">'+[
-              (info.ctype==='업체' ? (tt.discActive ? '등록 거래처 확인 완료 — 업체 '+DISC_PCT+'% 할인 금액이 적용되었습니다.' : '업체 확인 필요 — '+vendorCheckReason()+' 금액은 소비자가(SRP)로 접수되며, 업체 '+DISC_PCT+'% 할인은 적용되지 않습니다. 매장에서 거래처 확인 후 처리합니다.') : ''),
+              (info.ctype==='업체' ? (tt.discActive ? '등록 거래처 확인 완료 — 업체 '+DISC_PCT+'% 할인 금액이 적용되었습니다.' : '업체 미확인 — '+vendorCheckReason()+' 금액은 소비자가(SRP)로 접수되며, 업체 '+DISC_PCT+'% 할인은 적용되지 않습니다. 매장에서 거래처 확인 후 처리합니다.') : ''),
               (tt.srpOff ? '판매중지 '+tt.srpOff+'종은 금액 합계에서 제외했습니다.' : '')
             ].filter(function(s){ return !!s; }).join(' ')+'</p>'
           : '')
@@ -3747,7 +3872,7 @@ document.addEventListener('keydown', function(e){
   if(part){ e.preventDefault(); addPart(part.getAttribute('data-p'), part); return; }
 });
 
-['fName','fTel','fVin','fMemo','fCompany','fCompanyTel','fPostcode','fAddr1','fAddr2'].forEach(function(id){
+['fName','fTel','fVin','fMemo','fCompany','fPostcode','fAddr1','fAddr2'].forEach(function(id){
   var el = $('#'+id);
   if(!el) return;
   el.addEventListener('change', saveInfo);
@@ -3765,7 +3890,7 @@ document.addEventListener('keydown', function(e){
     if(f) f.classList.remove('bad');
   });
 });
-['fName','fTel','fVin','fCompany','fCompanyTel'].forEach(function(id){
+['fName','fTel','fVin','fCompany'].forEach(function(id){
   var el = $('#'+id);
   if(!el) return;
   el.addEventListener('input', function(){
@@ -3774,25 +3899,44 @@ document.addEventListener('keydown', function(e){
     if(f) f.classList.remove('bad');
   });
 });
-/* 거래처 상호·전화번호 입력 → 관제 거래처 목록 확인(약 0.4초 뒤 자동). 업체일 때만 동작한다.
-   상호만 입력해도 호출해서 등록 담당자·연락처를 받아 빈 칸을 자동으로 채운다. */
-function onCompanyInput(){
+/* v10: 거래처 상호 입력 → 상호가 바뀌면 확인 상태를 풀고 다시 가림(비밀번호) 상태로 되돌린다.
+   뒤 4자리가 이미 들어 있으면 자동으로 다시 확인한다. 상호만 있으면 확인 전 · 소비자가(SRP). */
+function onCompanyNameInput(){
   saveInfo();
   clearTimeout(vendorTimer);
   if(!isBiz()) return;
-  clearStaleAutoFill();   /* 상호를 바꿨으면, 손대지 않은 예전 자동값은 먼저 비운다 */
-  /* v9: 상호·전화번호가 바뀌면 업체 확인 상태(확인됨 ↔ 미확인)를 즉시 반영 — 5% 할인·SRP 표시도 바로 동기화 */
-  renderDiscBan(); renderCart(); syncOrderView();
-  if(!normCompanyKey(companyName())){ lookupVendor(); return; }
-  vendorTimer = setTimeout(function(){ lookupVendor(); }, 400);
+  var vs = vendorState(), nk = normCompanyKey(companyName());
+  var same = !!(nk && vs.key && vs.key.indexOf(nk + '|') === 0);
+  if(!same && (vs.state !== 'idle' || vs.match || vs.phone || vs.name || vs.key)){
+    applyAutoFill(null); resetVendorState();
+  }
+  /* 상호가 바뀌면 앞 상호에서 넣던 뒤 4자리도 지운다 — 새 상호의 뒤 4자리를 다시 받는다 */
+  if(!same){ var el = $('#fCompanyTel'); if(el && el.type !== 'text') el.value = ''; }
+  syncVendorField(); renderDiscBan(); renderCart(); syncOrderView();
+  if(nk) lookupVendor();
 }
-$('#fCompany').addEventListener('input', onCompanyInput);
-$('#fCompanyTel').addEventListener('input', onCompanyInput);
+/* v10: 거래처 전화번호 칸 — 숫자 4자리만. 4자리를 다 채우면 별도 버튼 없이 자동으로 업체 확인. */
+function onCompanyTelInput(){
+  var el = $('#fCompanyTel'); if(!el) return;
+  if(el.type === 'text') return;   /* 확인 후 전체 번호 표시 상태(readonly) */
+  var d = normTelKey(el.value).slice(0, 4);
+  if(el.value !== d) el.value = d;
+  var vs = vendorState();
+  if(vs.match || vs.phone || vs.name){ applyAutoFill(null); }
+  clearTimeout(vendorTimer);
+  if(vs.state !== 'idle' && vs.state !== 'need4'){ resetVendorState(); }
+  syncVendorField(); renderDiscBan(); renderCart(); syncOrderView();
+  if(!isBiz()) return;
+  if(d.length === 4) lookupVendor();   /* 4자리 완성 → 자동 확인(별도 버튼 없음) */
+}
+$('#fCompany').addEventListener('input', onCompanyNameInput);
+$('#fCompanyTel').addEventListener('input', onCompanyTelInput);
 $('#fCompany').addEventListener('blur', function(){ saveInfo(); if(isBiz()) lookupVendor(); });
 $('#fCompanyTel').addEventListener('blur', function(){ saveInfo(); if(isBiz()) lookupVendor(); });
 
-/* 전화번호 입력칸(핸드폰번호·거래처 전화번호) — 숫자만 쳐도 하이픈을 자동으로 넣는다 */
-bindTelInput($('#fTel')); bindTelInput($('#fCompanyTel'));
+/* 전화번호 입력칸(핸드폰번호) — 숫자만 쳐도 하이픈을 자동으로 넣는다.
+   거래처 전화번호 칸은 비밀번호 방식(뒤 4자리)이라 하이픈 입력을 붙이지 않는다. */
+bindTelInput($('#fTel'));
 
 /* 주문 요청하기: 주문자 필수값(성함/상호·핸드폰번호·차대번호)을 먼저 확인한 뒤
    최종 주문요청서 화면을 연다. 실제 접수는 그 화면에서 경고를 확인하고
@@ -3969,10 +4113,10 @@ function init(){
   $('#fVin').value = S.info.vin||'';
   $('#fMemo').value = S.info.memo||'';
   $('#fCompany').value = S.info.company||'';
-  $('#fCompanyTel').value = fmtTel(S.info.companyTel||'');
+  /* v10: 거래처 전화번호 칸은 항상 가림(비밀번호) 상태로 시작한다 — 전체 번호·뒤 4자리를 저장하지 않는다 */
+  $('#fCompanyTel').value = '';
   S.ctype = (S.info.ctype === '업체') ? '업체' : '일반';
   S.company = ($('#fCompany').value||'').trim();
-  S.companyTel = normTelKey($('#fCompanyTel').value||'');
   /* v7: 수령 방법·받으실 주소 복원 — 업체 기본 '매장 방문 수령', 개인 고객 기본 미선택 */
   $('#fPostcode').value = S.info.postcode||'';
   $('#fAddr1').value = S.info.addr1||'';
@@ -3981,6 +4125,7 @@ function init(){
   if(isBiz() && !S.receiveMethod) S.receiveMethod = RCV_PICKUP;
   if(!isBiz() && S.receiveMethod === RCV_QUICK) S.receiveMethod = '';   /* 퀵은 업체 전용 */
   renderReceive();
+  syncVendorField();
   renderDiscBan();
   renderCart();
   if(isBiz() && normCompanyKey(S.company)) lookupVendor();
