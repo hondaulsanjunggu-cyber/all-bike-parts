@@ -53,7 +53,11 @@ header.bar{
   border-bottom:2px solid var(--red);
 }
 .bar-in{display:flex;align-items:center;gap:10px;padding:10px 14px 9px;max-width:1400px;margin:0 auto}
-.wing{display:flex;align-items:center;gap:8px;min-width:0}
+/* 좌측 상단 로고 = 처음 화면(새로고침) 링크. padding·음수 margin 으로 터치 영역만 넓히고 헤더 높이는 그대로 둔다 */
+.wing{display:flex;align-items:center;gap:8px;min-width:0;color:inherit;text-decoration:none;cursor:pointer;padding:5px 4px;margin:-5px -4px;border-radius:8px;transition:opacity .15s}
+.wing:hover{opacity:.9}
+.wing:active{opacity:.78}
+.wing:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .wing img.wing-logo{display:block;height:34px;width:auto;flex:0 0 auto}
 .who{min-width:0;display:flex;flex-direction:column;line-height:1.2}
 .who b{font-size:13.5px;font-weight:700;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1236,13 +1240,13 @@ body.detail #main{display:block}
 <div class="top">
 <header class="bar">
   <div class="bar-in">
-    <div class="wing">
+    <a class="wing" id="brandHomeBtn" href="./" title="처음 화면으로" aria-label="혼다 모터사이클 울산중구점 — 처음 화면으로 (새로고침)">
       <img class="wing-logo" src="assets/honda-logo.svg" alt="HONDA" width="45" height="36">
-      <div class="who">
+      <span class="who">
         <b>혼다 모터사이클 울산중구점</b>
         <span>ALL BIKE · 부품 주문요청</span>
-      </div>
-    </div>
+      </span>
+    </a>
     <div class="model">
       <b><span id="hdrModel">PCX125</span><em id="hdrYear">2025</em></b>
       <small id="hdrCode">WW125/A/S</small>
@@ -3639,9 +3643,19 @@ function closeOrderSheet(){
 }
 
 /* ---------------- events ---------------- */
+/* 좌측 상단 로고 누름 → 쿼리·해시를 뗀 기본 주소로 실제 새로고침(차종·연식·색상 미선택 첫 화면).
+   장바구니(localStorage cart.*)와 주문서 입력값(info)은 그대로 남는다 — 새로고침과 같은 동작. */
+function brandHome(){
+  try{
+    var h = window.location.href, base = h.split('#')[0].split('?')[0];
+    if(base !== h) window.location.replace(base);
+    else window.location.reload();
+  }catch(err){ window.location.href = './'; }
+}
 document.addEventListener('click', function(e){
   var t = e.target;
   if(t && t.closest){
+    if(t.closest('#brandHomeBtn')){ e.preventDefault(); brandHome(); return; }   /* 로고 → 첫 화면 새로고침 */
     var hotEl = t.closest('.hot');
     if(hotEl){ e.stopPropagation(); hotTap(hotEl.getAttribute('data-r')); return; }   /* 도면 번호 터치 → 담기/빼기(또는 선택 시트) */
     if(t.closest('#hsVeil') || t.closest('#hsX')){ closeHotSheet(); return; }
