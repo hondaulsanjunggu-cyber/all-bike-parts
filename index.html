@@ -1422,7 +1422,7 @@ body.detail #main{display:block}
           주문 요청하기
         </button>
       </div>
-      <p class="note" id="sendNote">개인 고객은 성함·핸드폰번호·차대번호·수령 방법(택배로 받기면 받으실 주소), 업체는 거래처 상호·차대번호와 담은 부품이 <b>최종 주문요청서</b> 한 장으로 정리됩니다. 등록 거래처는 거래처 전화번호 칸에 담당자 핸드폰 <b>뒤 4자리</b>를 넣으면 업체 확인(5% 할인)이 됩니다.<br>최종 주문서에서 내용을 확인한 뒤 <b>혼다 모터사이클 울산중구점 부품팀에게 주문하기</b>를 눌러 주세요.</p>
+      <p class="note" id="sendNote">개인 고객은 성함·핸드폰번호·차대번호·수령 방법(택배로 받기면 받으실 주소), 업체는 거래처 상호·차대번호와 담은 부품이 <b>최종 주문요청서</b> 한 장으로 정리됩니다. 등록 거래처는 거래처 전화번호 칸에 담당자 핸드폰 <b>뒤 4자리</b>를 넣으면 업체 확인이 됩니다.<br>최종 주문서에서 내용을 확인한 뒤 <b>혼다 모터사이클 울산중구점 부품팀에게 주문하기</b>를 눌러 주세요.</p>
       <button class="clear" id="btnClear">장바구니 비우기</button>
     </div>
   </section>
@@ -2506,22 +2506,22 @@ function discBanHtml(inOrder){
     var mgr = String(vs.manager || '').trim();
     var ph = fmtTel(normTelKey(vs.phone || ''));
     return '<div class="discban on">'+
-      '<div class="db-lbl"><b class="db-t">업체 확인됨 · '+DISC_PCT+'% 할인</b><span class="db-ok">'+who+'</span></div>'+
+      '<div class="db-lbl"><b class="db-t">업체 확인됨</b><span class="db-ok">'+who+'</span></div>'+
       '<p class="db-d">'+(mgr ? '담당자 '+esc(mgr)+(ph ? ' · '+esc(ph) : '')+'. ' : (ph ? esc(ph)+'. ' : ''))+
-      '등록 거래처 확인 완료 — 전화번호 칸에 전체 번호가 표시되고 주문서 미리보기에서 업체 '+DISC_PCT+'% 할인 금액이 바로 적용됩니다.'+esc(extra)+'</p></div>';
+      '등록 거래처 확인 완료 — 전화번호 칸에 전체 번호가 표시되고 주문서 미리보기에서 업체 할인 금액이 바로 적용됩니다.'+esc(extra)+'</p></div>';
   }
   if(vs.state === 'ok' && vs.nameMatch && !vs.last4Match){
     var lk = vendorLocked() ? ' '+vendorLockSec()+'초 후 다시 시도해 주세요.' : '';
     return '<div class="discban warn"><b class="db-t">등록된 번호와 다릅니다</b>'+
-      '<p class="db-d">거래처 전화번호 뒤 4자리가 등록된 담당자 번호와 다릅니다.'+lk+' 금액은 소비자가(SRP)로 적용되며, 업체 '+DISC_PCT+'% 할인은 적용되지 않습니다.</p></div>';
+      '<p class="db-d">거래처 전화번호 뒤 4자리가 등록된 담당자 번호와 다릅니다.'+lk+' 금액은 소비자가(SRP)로 적용되며, 업체 할인은 적용되지 않습니다.</p></div>';
   }
   if(vs.state === 'ok' && !vs.nameMatch){
     return '<div class="discban warn"><b class="db-t">업체 확인 전 · 소비자가(SRP) 적용</b>'+
-      '<p class="db-d">입력한 상호가 거래처 목록에 없습니다. 금액은 소비자가(SRP)로 접수되며, 업체 '+DISC_PCT+'% 할인은 적용되지 않습니다. 매장에서 거래처 확인 후 처리합니다.</p></div>';
+      '<p class="db-d">입력한 상호가 거래처 목록에 없습니다. 금액은 소비자가(SRP)로 접수되며, 업체 할인은 적용되지 않습니다. 매장에서 거래처 확인 후 처리합니다.</p></div>';
   }
   if(vs.state === 'fail' || vs.limited){
     return '<div class="discban warn"><b class="db-t">업체 확인 전 · 소비자가(SRP) 적용</b>'+
-      '<p class="db-d">거래처 목록을 확인하지 못했습니다. 금액은 소비자가(SRP)로 접수되며, 업체 '+DISC_PCT+'% 할인은 적용되지 않습니다. 매장에서 거래처 확인 후 처리합니다.</p></div>';
+      '<p class="db-d">거래처 목록을 확인하지 못했습니다. 금액은 소비자가(SRP)로 접수되며, 업체 할인은 적용되지 않습니다. 매장에서 거래처 확인 후 처리합니다.</p></div>';
   }
   /* 확인 전(뒤 4자리 비어 있음) — 가림 상태 · 소비자가(SRP) */
   var seen = vendorSeenHas(nk) ? ' 이 기기에서 확인했던 거래처입니다.' : '';
@@ -2539,7 +2539,7 @@ function renderDiscBan(){
     : '거래처 전화번호 <span class="opt">담당자 핸드폰 뒤 4자리</span>';
   var rn = $('#reqNoteTx');
   if(rn) rn.textContent = isBiz()
-    ? '업체: 거래처 상호 · 차대번호(VIN)와 담당자 핸드폰 뒤 4자리(일치하면 업체 확인 · 5% 할인) — 성함·핸드폰번호는 선택'
+    ? '업체: 거래처 상호 · 차대번호(VIN)와 담당자 핸드폰 뒤 4자리(일치하면 업체 확인) — 성함·핸드폰번호는 선택'
     : '개인 고객: 성함 · 핸드폰번호 · 차대번호(VIN) · 수령 방법은 필수 입력입니다';
   var arN = $('#fName'); if(arN) arN.setAttribute('aria-required', isBiz() ? 'false' : 'true');
   var arT = $('#fTel'); if(arT) arT.setAttribute('aria-required', isBiz() ? 'false' : 'true');
@@ -2631,7 +2631,7 @@ function priceRowHtml(v, sub, disc, qty){
     var q = Math.max(1, parseInt(qty,10)||1);
     var after = bizUnitAfter(v);
     a = '<span class="srp srp-was">SRP '+esc(won(v))+'</span><span class="srp-arrow">→</span>'+
-        '<span class="srp srp-dc">업체 '+DISC_PCT+'% 할인 '+esc(won(after))+'</span>'+
+        '<span class="srp srp-dc">업체 할인 '+esc(won(after))+'</span>'+
         (q>1 ? '<span class="srp-line">×'+q+' = '+esc(won(after*q))+'</span>' : '');
   } else {
     a = srpBadgeHtml(v);
@@ -3147,7 +3147,7 @@ function openBlock(id, focusPn){
       '오른쪽 <b>+</b> 를 누르면 1개부터 담기고, 담은 뒤에는 <b>− n +</b> 로 주문 수량을 바로 조절할 수 있습니다.<br>'+
       '도면의 <b>번호</b>를 누르면(확대 화면 포함) 바로 장바구니에 담기고 도면 위에 빨간 체크로 표시됩니다. 빨간 체크를 다시 누르면 빠지고, 같은 번호에 품번이 여럿이면 선택 창이 열립니다.<br>'+
       '금액은 혼다코리아 공개 소비자가(SRP) 기준이며, 금액이 없는 품번은 <b>판매중지</b>로 표시됩니다. 대체품이 있으면 함께 안내합니다.<br>'+
-      '업체 확인됨(등록 거래처 — 거래처 상호 + 담당자 핸드폰 뒤 4자리 일치)이면 업체 '+DISC_PCT+'% 할인 금액이 바로 적용되고, 업체 확인 전·개인 고객은 소비자가(SRP)로 표시됩니다.<br>'+
+      '업체 확인됨(등록 거래처 — 거래처 상호 + 담당자 핸드폰 뒤 4자리 일치)이면 업체 할인 금액이 바로 적용되고, 업체 확인 전·개인 고객은 소비자가(SRP)로 표시됩니다.<br>'+
       '도면과 품번은 Honda '+esc(curCode())+' '+curYear().year+' 파츠리스트('+esc(D.catalog)+') '+esc(D.srcLabel||'국내 정식 사양')+'에서 추출했습니다. 실제 형상·재고는 다를 수 있습니다.</div>';
   var bv = $('#blockView'); bv.innerHTML = html; bv.hidden = false;
   $('#emptyState').hidden = true;
@@ -3264,10 +3264,10 @@ function renderCart(){
     if(ct.priced>0 || ct.off>0){
       html += '<div class="csum" id="cartSrpSum">'+
         '<div class="csum-row"><span>'+(ct.active ? '소비자가 합계' : '예상 소비자가 합계')+' <i>SRP 기준</i></span><span class="csum-v">'+esc(won(ct.sum))+'</span></div>'+
-        (ct.active ? '<div class="csum-row disc" id="cartDiscRow"><span>거래처 '+DISC_PCT+'% 할인 <i>업체 확인</i></span><span class="csum-v">-'+esc(won(ct.disc))+'</span></div>'+
-          '<div class="csum-row tot" id="cartFinalRow"><span>예상 합계 <i>업체 '+DISC_PCT+'% 할인 적용</i></span><span class="csum-v">'+esc(won(ct.final))+'</span></div>' : '')+
-        (isBiz() && !ct.active ? '<p class="cnote">업체 확인 전 — 금액은 소비자가(SRP)로 접수되며, 업체 '+DISC_PCT+'% 할인은 적용되지 않습니다. 거래처 전화번호 칸에 담당자 핸드폰 뒤 4자리를 넣으면 업체 확인이 됩니다.</p>' : '')+
-        (ct.active ? '<p class="cnote">등록 거래처 확인 완료 — 주문서 미리보기에서 업체 '+DISC_PCT+'% 할인 금액이 바로 적용됩니다.</p>' : '')+
+        (ct.active ? '<div class="csum-row disc" id="cartDiscRow"><span>거래처 할인 <i>업체 확인</i></span><span class="csum-v">-'+esc(won(ct.disc))+'</span></div>'+
+          '<div class="csum-row tot" id="cartFinalRow"><span>예상 합계 <i>업체 할인 적용</i></span><span class="csum-v">'+esc(won(ct.final))+'</span></div>' : '')+
+        (isBiz() && !ct.active ? '<p class="cnote">업체 확인 전 — 금액은 소비자가(SRP)로 접수되며, 업체 할인은 적용되지 않습니다. 거래처 전화번호 칸에 담당자 핸드폰 뒤 4자리를 넣으면 업체 확인이 됩니다.</p>' : '')+
+        (ct.active ? '<p class="cnote">등록 거래처 확인 완료 — 주문서 미리보기에서 업체 할인 금액이 바로 적용됩니다.</p>' : '')+
         (ct.off ? '<p class="cnote">판매중지 '+ct.off+'종은 금액 합계에서 제외했습니다.</p>' : '')+
       '</div>';
     }
@@ -3597,11 +3597,11 @@ function orderStatusDefault(){
     if(inf.receiveMethod === RCV_QUICK && !inf.addr1) return ['퀵 서비스로 보내실 받는 곳 주소를 적어 주세요.', 'warn'];
     var vs = vendorState();
     if(vs.state === 'loading') return ['거래처 확인 중입니다…', ''];
-    if(vendorVerified()) return ['등록 거래처 확인 완료 — 업체 '+DISC_PCT+'% 할인 금액이 적용되었습니다.', 'ok'];
-    if(vs.state === 'fail' || vs.limited) return ['업체 미확인 — 거래처 목록을 확인하지 못했습니다. 금액은 소비자가(SRP)로 접수되며, 업체 '+DISC_PCT+'% 할인은 적용되지 않습니다.', 'warn'];
-    if(vs.state === 'ok' && vs.nameMatch && !vs.last4Match) return ['업체 미확인 — 등록된 번호와 다릅니다. 금액은 소비자가(SRP)로 접수되며, 업체 '+DISC_PCT+'% 할인은 적용되지 않습니다.', 'warn'];
-    if(vs.state === 'ok' && !vs.nameMatch) return ['업체 미확인 — 입력한 상호가 거래처 목록에 없습니다. 금액은 소비자가(SRP)로 접수되며, 업체 '+DISC_PCT+'% 할인은 적용되지 않습니다.', 'warn'];
-    return ['업체 확인 전 — 소비자가(SRP)로 접수됩니다. 거래처 전화번호 칸에 담당자 핸드폰 뒤 4자리를 입력하면 업체 확인('+DISC_PCT+'% 할인)이 됩니다.', 'warn'];
+    if(vendorVerified()) return ['등록 거래처 확인 완료 — 업체 할인 금액이 적용되었습니다.', 'ok'];
+    if(vs.state === 'fail' || vs.limited) return ['업체 미확인 — 거래처 목록을 확인하지 못했습니다. 금액은 소비자가(SRP)로 접수되며, 업체 할인은 적용되지 않습니다.', 'warn'];
+    if(vs.state === 'ok' && vs.nameMatch && !vs.last4Match) return ['업체 미확인 — 등록된 번호와 다릅니다. 금액은 소비자가(SRP)로 접수되며, 업체 할인은 적용되지 않습니다.', 'warn'];
+    if(vs.state === 'ok' && !vs.nameMatch) return ['업체 미확인 — 입력한 상호가 거래처 목록에 없습니다. 금액은 소비자가(SRP)로 접수되며, 업체 할인은 적용되지 않습니다.', 'warn'];
+    return ['업체 확인 전 — 소비자가(SRP)로 접수됩니다. 거래처 전화번호 칸에 담당자 핸드폰 뒤 4자리를 입력하면 업체 확인이 됩니다.', 'warn'];
   }
   if(!inf.name || !inf.tel || !inf.vin) return ['개인 고객 주문은 성함·핸드폰번호·차대번호(VIN)가 필요합니다. 보내기 전에 장바구니에서 채워 주세요.', 'warn'];
   if(!inf.receiveMethod) return ['수령 방법을 선택해 주세요 — 택배로 받기 또는 매장 방문 수령.', 'warn'];
@@ -3692,7 +3692,7 @@ function orderCardHtml(){
       (info.ctype === '업체'
         ? kvHtml('거래처 상호', info.company
             ? esc(info.vendorVerified ? (vendorState().name || info.company) : info.company) +
-              (info.vendorVerified ? '<span class="kvtag ok">업체 확인됨 · '+DISC_PCT+'% 할인</span>'
+              (info.vendorVerified ? '<span class="kvtag ok">업체 확인됨</span>'
                 : ((vst.state==='ok' && vst.nameMatch && !vst.last4Match) ? '<span class="kvtag warn">등록된 번호와 다름</span>'
                 : (vst.state==='ok' && !vst.nameMatch) ? '<span class="kvtag warn">상호 미등록</span>'
                 : '<span class="kvtag warn">업체 확인 전</span>'))
@@ -3738,12 +3738,12 @@ function orderCardHtml(){
     ((tt.srpPriced>0 || tt.srpOff>0)
       ? '<div class="otot srpt"><span class="lbl">'+(tt.discActive ? '소비자가 합계' : '예상 소비자가 합계')+' <i>SRP 기준</i></span><span><b>'+esc(won(tt.srpSum))+'</b></span></div>'+
         (tt.discActive
-          ? '<div class="otot disc" id="orderDiscRow"><span class="lbl">거래처 '+DISC_PCT+'% 할인 <i>업체 확인</i></span><span><b>-'+esc(won(tt.discSum))+'</b></span></div>'+
-            '<div class="otot final" id="orderFinalRow"><span class="lbl">예상 합계 <i>업체 '+DISC_PCT+'% 할인 적용 · 부가세 포함</i></span><span><b>'+esc(won(tt.finalSum))+'</b></span></div>'
+          ? '<div class="otot disc" id="orderDiscRow"><span class="lbl">거래처 할인 <i>업체 확인</i></span><span><b>-'+esc(won(tt.discSum))+'</b></span></div>'+
+            '<div class="otot final" id="orderFinalRow"><span class="lbl">예상 합계 <i>업체 할인 적용 · 부가세 포함</i></span><span><b>'+esc(won(tt.finalSum))+'</b></span></div>'
           : '')+
         (tt.srpOff || info.ctype==='업체'
           ? '<p class="srpnote">'+[
-              (info.ctype==='업체' ? (tt.discActive ? '등록 거래처 확인 완료 — 업체 '+DISC_PCT+'% 할인 금액이 적용되었습니다.' : '업체 미확인 — '+vendorCheckReason()+' 금액은 소비자가(SRP)로 접수되며, 업체 '+DISC_PCT+'% 할인은 적용되지 않습니다. 매장에서 거래처 확인 후 처리합니다.') : ''),
+              (info.ctype==='업체' ? (tt.discActive ? '등록 거래처 확인 완료 — 업체 할인 금액이 적용되었습니다.' : '업체 미확인 — '+vendorCheckReason()+' 금액은 소비자가(SRP)로 접수되며, 업체 할인은 적용되지 않습니다. 매장에서 거래처 확인 후 처리합니다.') : ''),
               (tt.srpOff ? '판매중지 '+tt.srpOff+'종은 금액 합계에서 제외했습니다.' : '')
             ].filter(function(s){ return !!s; }).join(' ')+'</p>'
           : '')
