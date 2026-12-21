@@ -18,7 +18,32 @@
 <iframe id="app" title="매장 통합 관제" allow="clipboard-write; clipboard-read"></iframe>
 <script>
   var CONSOLE_EXEC = 'https://script.google.com/macros/s/AKfycbwzuYDAGNpqe7p6hWS1Cwb8Xv48MdlVoM26jvvQ-cG0EzZcx0wnYTYXtfPGdZoIApIYxQ/exec';
-  document.getElementById('app').src = CONSOLE_EXEC + (window.location.search || '');
+  var CONSOLE_APP = document.getElementById('app');
+  /* v60: 직원 로그인 토큰 보관 다리 —
+     /exec 앱 안쪽 프레임이 서드파티 저장소(iframe localStorage)를 못 쓰는 브라우저에서도
+     로그인이 새로고침에 유지되도록, 이 래퍼 페이지(localStorage)에 토큰을 대신 저장·조회한다.
+     - 이 iframe(app) 안쪽 프레임에서 온 요청에만 응답한다. */
+  window.addEventListener('message', function (ev) {
+    var d = ev.data;
+    if (!d || typeof d !== 'object' || d.type !== 'console-auth-bridge-req') return;
+    var w = CONSOLE_APP.contentWindow, okSrc = false, q = [w], guard = 0;
+    while (q.length && guard++ < 80) {
+      var cur = q.shift();
+      if (!cur) continue;
+      if (cur === ev.source) { okSrc = true; break; }
+      try { for (var i = 0; i < cur.frames.length; i++) q.push(cur.frames[i]); } catch (e) {}
+    }
+    if (!okSrc) return;
+    var out = { type: 'console-auth-bridge-res', id: d.id, ok: true, value: '' };
+    try {
+      if (d.op === 'ping') out.value = 'pong';
+      else if (d.op === 'get') out.value = window.localStorage.getItem(String(d.key || '')) || '';
+      else if (d.op === 'set') { window.localStorage.setItem(String(d.key || ''), String(d.value == null ? '' : d.value)); out.value = 'ok'; }
+      else if (d.op === 'remove') { window.localStorage.removeItem(String(d.key || '')); out.value = 'ok'; }
+    } catch (e) { out.ok = false; }
+    try { ev.source.postMessage(out, '*'); } catch (e2) {}
+  });
+  CONSOLE_APP.src = CONSOLE_EXEC + (window.location.search || '');
 </script>
 </body>
 </html>
