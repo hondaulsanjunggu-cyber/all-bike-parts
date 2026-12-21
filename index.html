@@ -1310,7 +1310,7 @@ body.detail #main{display:block}
 .amprow .ampl{grid-area:l;min-width:0}
 .amptop{display:flex;align-items:center;gap:5px;margin-bottom:3px}
 .ampbrand{display:inline-block;font-size:10px;font-weight:800;letter-spacing:-.1px;color:var(--ink-2);background:var(--panel-2);border:1px solid var(--line);border-radius:4px;padding:1px 5px;line-height:1.35}
-.ampcat{font-family:var(--f-mono);font-size:9.5px;color:var(--muted)}
+.ampcat{display:inline-block;font-family:var(--f-body);font-size:9.5px;font-weight:800;letter-spacing:-.1px;color:var(--red-dk);background:var(--red-soft);border:1px solid rgba(225,6,0,.22);border-radius:4px;padding:1px 5px;line-height:1.35;white-space:nowrap}
 .ampname{font-size:13.5px;font-weight:800;letter-spacing:-.2px;line-height:1.3}
 .ampmeta{margin-top:3px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;line-height:1.3}
 .ampspec{font-family:var(--f-mono);font-size:11px;font-weight:700;letter-spacing:-.2px;color:var(--ink);background:var(--panel-2);border:1px solid var(--line-2);border-radius:4px;padding:1px 5px}
@@ -3499,7 +3499,8 @@ var AM_KEY = 'aftermarket.cart.v1';         /* 담은 사제품 [{id, cat, brand
 var AM_CAT_KEY = 'aftermarket.catalog.v1';  /* 목록 캐시 {t, items, cats} — 5분 */
 var AM_TTL = 5 * 60 * 1000;
 var AM_CATS_DEFAULT = ['타이어','블랙박스','윈드스크린','기타'];
-var AM_STATE = { state:'idle', items:[], cats:[], q:'', cat:'', draft:{}, at:0 };   /* state: idle | loading | ok | fail */
+var AM_ALL = '__all__';   /* 카테고리 탭 맨 앞 `전체` 탭의 내부 값(시트 카테고리 이름과 겹치지 않게) */
+var AM_STATE = { state:'idle', items:[], cats:[], q:'', cat:AM_ALL, draft:{}, at:0 };   /* state: idle | loading | ok | fail · cat: AM_ALL=전체, 그 외=해당 카테고리 */
 var amPickerOpen_ = false;
 function amNumFmt(n){ return String(Math.round(Number(n)||0)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
 function amEsc(s){ return esc(s); }
@@ -3529,7 +3530,8 @@ function amApplyCatalog_(items, cats){
   /* 담아 둔 사제품 중 아직 목록에 있는 항목은 최신 가격·이름으로 맞춘다(목록에서 빠진 항목은 장바구니에 남은 그대로 둔다) */
   AFTER.forEach(function(a){ var x = amFindItem_(a.id); if(x){ a.price = x.price; a.name = x.name; a.brand = x.brand; a.spec = x.spec; a.cat = x.cat; a.note = x.note; a.example = x.example; } });
   saveAfterCart();
-  if(!AM_STATE.cat || AM_STATE.cats.indexOf(AM_STATE.cat) < 0) AM_STATE.cat = AM_STATE.cats[0] || '';
+  /* v12: 기본 선택은 맨 앞 `전체` 탭 — 고른 개별 카테고리가 목록에서 사라졌을 때도 전체로 돌아간다 */
+  if(AM_STATE.cat !== AM_ALL && AM_STATE.cats.indexOf(AM_STATE.cat) < 0) AM_STATE.cat = AM_ALL;
 }
 function renderAmEntry_(){
   var sub = $('#amOpenSub'), sub2 = $('#amHeroSub');
@@ -3580,7 +3582,7 @@ function amRefreshPicker_(){
 }
 function renderAmChips_(){
   var box = $('#ampkChips'); if(!box) return;
-  var h = '';
+  var h = '<button type="button" class="ampchip'+(AM_STATE.cat===AM_ALL?' on':'')+'" data-amcat="'+AM_ALL+'">전체 <b>'+AM_STATE.items.length+'</b></button>';
   AM_STATE.cats.forEach(function(c){
     var n = 0; AM_STATE.items.forEach(function(x){ if(x.cat === c) n++; });
     h += '<button type="button" class="ampchip'+(AM_STATE.cat===c?' on':'')+'" data-amcat="'+esc(c)+'">'+esc(c)+' <b>'+n+'</b></button>';
@@ -3611,7 +3613,8 @@ function renderAmList_(){
   }
   var q = (AM_STATE.q || '').trim().toLowerCase();
   var arr = AM_STATE.items.filter(function(x){
-    if(!q) return x.cat === AM_STATE.cat;
+    /* 검색은 전체 품목 대상(어느 탭에서든) · 검색이 없으면 `전체` 탭은 모든 품목, 개별 탭은 해당 카테고리만 */
+    if(!q) return AM_STATE.cat === AM_ALL ? true : x.cat === AM_STATE.cat;
     return (x.brand+' '+x.name+' '+x.spec+' '+x.note+' '+x.cat).toLowerCase().indexOf(q) >= 0;
   });
   var h = '<p class="ampkex">예시 품목 · 실제 품목과 브랜드는 관제 <b>사제품 단가표</b>에서 추가합니다</p>';
@@ -3620,6 +3623,8 @@ function renderAmList_(){
     h += '<p class="ampkempty">검색 결과가 없습니다.<br>목록에 없는 사제품은 관제 <b>사제품 단가표</b>에 행을 추가하면 여기에 나타납니다.</p>';
   } else if(q){
     h += '<p class="ampkmore">전체 카테고리에서 ‘<b>'+esc(AM_STATE.q.trim())+'</b>’ 검색 결과 <b>'+arr.length+'개</b></p>';
+  } else if(AM_STATE.cat === AM_ALL){
+    h += '<p class="ampkmore">전체 <b>'+arr.length+'개</b> 품목 · 관제 <b>사제품 단가표</b> 시트에 행을 추가하면 이 목록에 나타납니다. (사용(노출) = Y만 표시)</p>';
   } else {
     h += '<p class="ampkmore">관제 <b>사제품 단가표</b> 시트에 행을 추가하면 이 목록에 나타납니다. (사용(노출) = Y만 표시)</p>';
   }
@@ -3632,7 +3637,8 @@ function renderAmFoot_(){
 }
 function openAmPicker_(){
   /* v11b: 차종·연식·색상 선택 없이(미선택 첫 화면에서도) 바로 열린다 — 애프터마켓 제품은 차량 정보가 필요 없다 */
-  if(!AM_STATE.cat) AM_STATE.cat = AM_STATE.cats[0] || '타이어';
+  /* v12: 처음 열 때 기본 선택은 맨 앞 `전체` 탭 */
+  if(!AM_STATE.cat) AM_STATE.cat = AM_ALL;
   amPickerOpen_ = true;
   $('#ampkveil').classList.add('on'); $('#ampk').classList.add('on');
   renderAmChips_(); renderAmList_(); renderAmFoot_();
