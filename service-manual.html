@@ -14,7 +14,7 @@
 <!-- 서비스 매뉴얼 앱(Apps Script /exec)을 그대로 감싸는 껍데기 페이지.
      script.google.com 최상위 페이지에 붙는 Google Apps Script 안내 배너를 피하려고 이 래퍼를 주소로 쓴다.
      내용·데이터 없음. PIN 검증·매뉴얼 자산은 전부 Apps Script 서버 쪽에서 처리한다. -->
-<iframe id="app" title="서비스 매뉴얼" allow="clipboard-write; clipboard-read"></iframe>
+<iframe id="app" title="서비스 매뉴얼" allow="microphone; clipboard-write; clipboard-read"></iframe>
 <script>
   var MANUAL_EXEC = 'https://script.google.com/macros/s/AKfycbwgFtZkyfUZ-h-2fju7bxX4Zbrt23MiFOmwx824G0VB_-SXCfl7FzP98o4oQotfxaoa/exec';
   document.getElementById('app').src = MANUAL_EXEC + (window.location.search || '');
