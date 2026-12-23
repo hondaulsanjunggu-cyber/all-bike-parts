@@ -2746,6 +2746,8 @@ function syncOrderView(){
 
 /* ---------------- helpers ---------------- */
 function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}) }
+/* 부품명 표시 — 한글 뜻을 먼저, 영문 원문을 뒤에 (예: 오른쪽 발판, STEP R. FLOOR). 영문 원문은 파츠카탈로그 대조용으로 지우지 않는다. */
+function dname(p){ return (p && p.dk) ? (p.dk + ', ' + (p.d || '')) : ((p && p.d) || ''); }
 function cartCount(){ var n=0,c=0; for(var k in S.cart){ n++; c+=S.cart[k]; } AFTER.forEach(function(x){ n++; c+=Math.max(1,parseInt(x.q,10)||1); }); return {lines:n, pcs:c}; }
 function toast(msg){ var t=$('#toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(t._h); t._h=setTimeout(function(){t.classList.remove('on')},1700); }
 /* v11b: 사제품만 주문(차량 정보 없음)일 때 주문서 안내문 — 차대번호(VIN)를 필수로 적지 않는다 */
@@ -3141,7 +3143,7 @@ function partRow(p, dim){
   return '<div class="part'+(dim?' dim':'')+'" data-p="'+esc(p.p)+'" data-c="'+esc(p.ck||'')+'" role="button" tabindex="0">'+
     '<span class="r'+(p.r?'':' none')+'">'+(esc(p.r)||'·')+'</span>'+
     '<span class="bd"><span class="pn">'+pnHtml(p)+'</span>'+
-      '<span class="d">'+esc(p.d)+'</span>'+
+      '<span class="d">'+esc(dname(p))+'</span>'+
       priceRowFor(p)+
       (p.g?'<span class="g">'+esc(p.g)+'</span>':'')+
       '<span class="cdrow"><span class="plq'+(na?' na':'')+'">'+esc(plQty(p))+'</span>'+chip+
@@ -3444,7 +3446,7 @@ function renderCart(){
       var off = c && S.color!=='all' && !colorMatch(r.p);
       return '<div class="citem">'+
         '<div class="l"><span class="bk">'+r.b.id+' · '+esc(r.b.ko)+'</span>'+
-        '<span class="pn">'+esc(r.pn)+'</span><span class="d">'+esc(r.p.d)+'</span>'+
+        '<span class="pn">'+esc(r.pn)+'</span><span class="d">'+esc(dname(r.p))+'</span>'+
         priceRowFor(r.p, r.q)+
         (c?'<span class="cdrow"><span class="cchip"><span class="dot" style="background:'+c.hex+'"></span>'+esc(c.ko)+'</span>'+
           (off?'<span class="bg warn">선택 색상 아님</span>':'')+'</span>':'')+'</div>'+
@@ -3723,7 +3725,7 @@ function orderItems(){
     var arr = byBlock[b.id]; if(!arr) return;
     arr.forEach(function(pn){
       var p = findPart(pn) || {};
-      out.push({ pn:pn, d:p.d||'', q:S.cart[pn]||1, block:b.id, bko:b.ko, bt:b.t,
+      out.push({ pn:pn, d:dname(p), q:S.cart[pn]||1, block:b.id, bko:b.ko, bt:b.t,
                  col:colorOf(p)?colorOf(p).ko:'', srp:srpOf(p), sub:subOf(p) });
     });
   });
