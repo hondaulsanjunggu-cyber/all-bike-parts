@@ -13,11 +13,98 @@
 <body>
 <!-- 서비스 매뉴얼 앱(Apps Script /exec)을 그대로 감싸는 껍데기 페이지.
      script.google.com 최상위 페이지에 붙는 Google Apps Script 안내 배너를 피하려고 이 래퍼를 주소로 쓴다.
-     내용·데이터 없음. PIN 검증·매뉴얼 자산은 전부 Apps Script 서버 쪽에서 처리한다. -->
+     내용·데이터 없음. PIN 검증·매뉴얼 자산은 전부 Apps Script 서버 쪽에서 처리한다.
+     v19: 음성 입력 브리지 — Google Apps Script 샌드박스 iframe 은 마이크를 막으므로(2026-10 정책)
+          SpeechRecognition 을 이 최상위 창(github.io)에서 실행하고, 안쪽 앱(iframe)과 postMessage 로 주고받는다. -->
 <iframe id="app" title="서비스 매뉴얼" allow="microphone; clipboard-write; clipboard-read"></iframe>
 <script>
+(function () {
   var MANUAL_EXEC = 'https://script.google.com/macros/s/AKfycbwgFtZkyfUZ-h-2fju7bxX4Zbrt23MiFOmwx824G0VB_-SXCfl7FzP98o4oQotfxaoa/exec';
-  document.getElementById('app').src = MANUAL_EXEC + (window.location.search || '');
+  var frame = document.getElementById('app');
+  var voiceSupported = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+  var rec = null;
+  var replyWin = null, replyOrigin = '*';
+
+  /* Apps Script 안쪽 앱에서 온 메시지인지: googleusercontent/script.google.com origin 이고
+     iframe#app 안(하위 프레임 포함 — /exec → sandboxFrame → userHtmlFrame 3단)의 창에서 왔는지 확인 */
+  function isAllowedOrigin(o) {
+    if (!o) return false;
+    try {
+      var u = new URL(o);
+      if (u.protocol !== 'https:') return false;
+      return u.hostname === 'script.google.com' || /\.googleusercontent\.com$/.test(u.hostname);
+    } catch (e) { return false; }
+  }
+  function fromApp(ev) {
+    if (!ev || !isAllowedOrigin(ev.origin)) return false;
+    var w = ev.source;
+    try {
+      for (var i = 0; i < 8 && w; i++) {
+        if (w === frame.contentWindow) return true;
+        if (w === window) return false;
+        w = w.parent;
+      }
+    } catch (e) { /* noop */ }
+    return false;
+  }
+  function reply(msg) {
+    if (!replyWin) return;
+    try { replyWin.postMessage(msg, replyOrigin); } catch (e) { /* noop */ }
+  }
+  function stopRec() {
+    if (!rec) return;
+    try { rec.stop(); } catch (e) { /* noop */ }
+  }
+  function startRec(lang) {
+    stopRec();
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { reply({ type: 'sm-voice-error', error: 'unsupported' }); reply({ type: 'sm-voice-end' }); return; }
+    var r;
+    try { r = new SR(); } catch (e) {
+      reply({ type: 'sm-voice-error', error: 'start-failed' }); reply({ type: 'sm-voice-end' }); return;
+    }
+    rec = r;
+    r.lang = lang || 'ko-KR';
+    r.continuous = false; r.interimResults = true; r.maxAlternatives = 1;
+    r.onstart = function () { reply({ type: 'sm-voice-start' }); };
+    r.onresult = function (ev) {
+      var finalText = '', interimText = '';
+      for (var i = 0; i < ev.results.length; i++) {
+        var t = ev.results[i][0] ? ev.results[i][0].transcript : '';
+        if (ev.results[i].isFinal) finalText += t; else interimText += t;
+      }
+      reply({ type: 'sm-voice-result', text: (finalText + interimText).trim(), isFinal: !!finalText.trim() });
+    };
+    r.onerror = function (ev) { reply({ type: 'sm-voice-error', error: (ev && ev.error) || 'unknown' }); };
+    r.onend = function () { if (rec === r) rec = null; reply({ type: 'sm-voice-end' }); };
+    try { r.start(); } catch (e) {
+      if (rec === r) rec = null;
+      reply({ type: 'sm-voice-error', error: 'start-failed' }); reply({ type: 'sm-voice-end' });
+    }
+  }
+
+  window.addEventListener('message', function (ev) {
+    if (!fromApp(ev)) return;
+    var d = ev.data;
+    if (!d || typeof d !== 'object' || typeof d.type !== 'string') return;
+    if (d.type === 'sm-voice-ping') {
+      replyWin = ev.source; replyOrigin = ev.origin;
+      reply({ type: 'sm-voice-cap', supported: voiceSupported });
+      return;
+    }
+    if (d.type === 'sm-voice-start') {
+      replyWin = ev.source; replyOrigin = ev.origin;
+      startRec(d.lang || 'ko-KR');
+      return;
+    }
+    if (d.type === 'sm-voice-stop') {
+      stopRec();
+    }
+  });
+
+  /* v19: 매니페스트·iframe 캐시를 피하려고 v=19 를 붙인다(검색어가 있으면 그대로 전달) */
+  frame.src = MANUAL_EXEC + (window.location.search || '?v=19');
+})();
 </script>
 </body>
 </html>
