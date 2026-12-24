@@ -1379,6 +1379,26 @@ body.detail #main{display:block}
   body.has-after .heroam{bottom:calc(80px + var(--safe))}
 }
 </style>
+<style>
+/* ---------- PC 차종 선택 바 — B 큰버튼형 (2026-12-24 확정) ----------
+   PC(≥1024px)에서만 차종 버튼을 크게(17px · 최소 46px) 키우고 3줄로 자연스럽게 감싼다.
+   휴대폰·태블릿(≤1023px)은 기존 19차종 격자 규칙 그대로 둔다. */
+@media (min-width:1024px){
+  .fitbar{grid-template-columns:2.85fr .78fr 1.05fr}
+  .fitbar .pickseg{align-items:flex-start;gap:12px;padding:12px 14px}
+  .fitbar .pickseg .k,.fitbar .pick .k{font-size:13px;font-weight:800;letter-spacing:.2px;color:var(--red-dk);padding-top:2px;line-height:1.2}
+  .fitbar .pickseg .v{flex-direction:column;align-items:stretch;gap:4px}
+  #modelSeg{display:flex;flex-wrap:wrap;gap:7px;width:100%;padding:0;background:transparent;border:0;border-radius:0}
+  #modelSeg .sg{flex:1 1 auto;font-size:17px;font-weight:700;letter-spacing:-.2px;padding:9px 14px;min-height:46px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:var(--panel);border:1.5px solid var(--line-2);color:var(--ink-2);line-height:1.1;text-align:center}
+  #modelSeg .sg.on{background:var(--red);border-color:var(--red);color:#fff;font-weight:800;box-shadow:0 3px 10px -2px rgba(225,6,0,.45)}
+  .fitbar .pick{align-items:center;gap:10px;padding:12px 14px}
+  .fitbar .pick .k{padding-top:0}
+  .fitbar .pick .v{flex-direction:row;align-items:center;gap:8px}
+  .fitbar .pick b{font-size:19px;font-weight:800}
+  .fitbar .pick .ch{width:18px;height:18px;margin-top:0}
+  #fitDot{width:18px;height:18px}
+}
+</style>
 </head>
 <body class="unselected">
 <div class="top">
