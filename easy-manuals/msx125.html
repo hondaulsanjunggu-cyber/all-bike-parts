@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MSX 125 — 전기 흐름 · 인터락 · 시동불량 체크</title>
+<style>
+  :root{
+    --bg:#f4f6f9; --card:#ffffff; --ink:#0f172a; --muted:#5b6577; --line:#d7dee8;
+    --accent:#0369a1; --accent2:#0ea5e9; --ok:#15803d; --okbg:#e8f7ec; --bad:#b91c1c; --badbg:#fdecec;
+    --amber:#f59e0b; --amber2:#fbbf24;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",Segoe UI,Roboto,sans-serif;
+    line-height:1.55; font-size:15px;
+  }
+  header{padding:18px 16px 10px; max-width:1180px; margin:0 auto}
+  header h1{margin:0 0 4px; font-size:22px; letter-spacing:-.3px}
+  header p{margin:0; color:var(--muted); font-size:13px}
+  main{max-width:1180px; margin:0 auto; padding:0 12px 60px}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin:12px 0; box-shadow:0 1px 2px rgba(15,23,42,.05)}
+  .tabs{display:flex; gap:8px; flex-wrap:wrap; margin:10px 0 4px}
+  .tabs button{
+    border:1px solid var(--line); background:#fff; color:var(--ink);
+    border-radius:999px; padding:8px 14px; font-size:14px; font-weight:700; cursor:pointer; min-height:44px;
+  }
+  .tabs button.active{background:var(--accent); color:#fff; border-color:var(--accent)}
+  .condbar{display:flex; flex-wrap:wrap; gap:8px; align-items:stretch}
+  .chip{
+    display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:2px;
+    border:1.5px solid var(--line); background:#fff; border-radius:12px;
+    padding:7px 12px; cursor:pointer; min-width:118px; min-height:48px; text-align:left;
+    font:inherit; color:inherit;
+  }
+  .chip .cl{font-size:12px; color:var(--muted); font-weight:600}
+  .chip .cv{font-size:14px; font-weight:800}
+  .chip.on{border-color:#86efac; background:#f0fdf4}
+  .chip.on .cv{color:var(--ok)}
+  .chip.off{border-color:#fca5a5; background:#fef2f2}
+  .chip.off .cv{color:var(--bad)}
+  .chip:hover{filter:brightness(.98)}
+  .condhint{font-size:12px; color:var(--muted); margin:8px 2px 0}
+  .svgwrap{width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; background:#fbfdff; border:1px solid var(--line); border-radius:12px}
+  svg#circuitSvg{display:block; width:100%; min-width:860px; height:auto}
+  .wire-base{fill:none; stroke:#cbd5e1; stroke-width:6; stroke-linecap:round; stroke-linejoin:round}
+  .wire-base.on{stroke:#dbe3ee}
+  .wire-base.brk{stroke:#dc2626}
+  .wire-flow{fill:none; stroke:var(--amber); stroke-width:3.6; stroke-linecap:round; stroke-linejoin:round;
+    stroke-dasharray:11 13; opacity:0; transition:opacity .2s}
+  .wire-flow.on{opacity:1; animation:dash .85s linear infinite}
+  @keyframes dash{to{stroke-dashoffset:-24}}
+  @media (prefers-reduced-motion: reduce){ .wire-flow.on{animation:none} }
+  .node rect{fill:#fff; stroke:#b8c4d6; stroke-width:1.6}
+  .node.live rect{stroke:var(--accent2); stroke-width:2.2; fill:#f7fcff}
+  .node.src rect{fill:#fff7e6; stroke:#f59e0b}
+  .node.gnd rect{fill:#f1f5f9}
+  .node.ecu rect{fill:#eef6ff; stroke:#60a5fa}
+  .node.sw rect{fill:#ffffff}
+  .node.relay rect{fill:#f5f3ff; stroke:#a78bfa}
+  .node.load rect{fill:#fff9ec; stroke:#f59e0b}
+  .node.fuse rect{fill:#fff1f2; stroke:#fb7185}
+  .node.note rect{fill:#fffbeb; stroke:#f59e0b; stroke-dasharray:5 4}
+  .node.ann rect{stroke-dasharray:4 3}
+  .node.ann:not(.live) rect{opacity:.6}
+  .node .nt{font-size:15px; font-weight:800; fill:#0f172a; text-anchor:middle}
+  .node .ns{font-size:12px; font-weight:600; fill:#526079; text-anchor:middle}
+  .brkmark circle{fill:#dc2626}
+  .brkmark text{fill:#fff; font-size:15px; font-weight:900; text-anchor:middle}
+  .note{padding:10px 12px; border-radius:10px; font-size:14px; margin:10px 0 0}
+  .note.ok{background:var(--okbg); color:#14532d; border:1px solid #86efac}
+  .note.bad{background:var(--badbg); color:#7f1d1d; border:1px solid #fca5a5}
+  .note b{font-weight:800}
+  .info{font-size:13px; color:var(--muted)}
+  .info h3{margin:0 0 6px; font-size:15px; color:var(--ink)}
+  .info ul{margin:4px 0 0; padding-left:18px}
+  .info li{margin:2px 0}
+  .legend{display:flex; gap:14px; flex-wrap:wrap; font-size:12px; color:var(--muted); margin-top:8px}
+  .lg{display:inline-flex; align-items:center; gap:6px}
+  .lg i{display:inline-block; width:26px; height:0; border-top:4px solid var(--amber); border-radius:2px}
+  .lg i.off{border-top:4px dashed #cbd5e1}
+  .lg i.brk{border-top:4px solid #dc2626}
+  h2.sec{font-size:18px; margin:26px 0 4px}
+  .subsec{font-size:13px; color:var(--muted); margin:0 0 8px}
+  .prog{display:flex; align-items:center; gap:10px; margin:6px 0 10px; flex-wrap:wrap}
+  .prog .bar{flex:1 1 140px; height:12px; background:#e5eaf1; border-radius:999px; overflow:hidden; min-width:120px}
+  .prog .bar i{display:block; height:100%; width:0%; background:linear-gradient(90deg,#22c55e,#16a34a); transition:width .3s}
+  .prog .txt{font-size:13px; font-weight:800; white-space:nowrap}
+  .prog.total{background:#fff; border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin:8px 0 12px}
+  .step{border:1px solid var(--line); border-radius:12px; padding:12px; margin:10px 0; background:#fff}
+  .step.locked{opacity:.5}
+  .step.ok{border-color:#86efac; background:#f6fdf7}
+  .step.ng{border-color:#fca5a5; background:#fff7f7}
+  .step .top{display:flex; gap:8px; align-items:flex-start; justify-content:space-between}
+  .step .st{font-weight:800; font-size:15px}
+  .step .ref{font-size:11.5px; font-weight:800; color:var(--accent); background:#e0f2fe; border-radius:6px; padding:2px 7px; white-space:nowrap}
+  .step .detail{font-size:13.5px; margin:6px 0 0}
+  .step .btns{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
+  .btn{border:1.5px solid var(--line); background:#fff; border-radius:10px; padding:9px 14px; font:inherit; font-weight:800; cursor:pointer; font-size:14px; min-height:44px}
+  .btn.ok{border-color:#22c55e; color:#15803d}
+  .btn.ok:hover{background:#ecfdf3}
+  .btn.ng{border-color:#f87171; color:#b91c1c}
+  .btn.ng:hover{background:#fef2f2}
+  .btn.small{padding:5px 10px; font-size:12.5px; border-radius:8px; min-height:44px}
+  .btn.ghost{border-color:var(--line); color:var(--muted)}
+  .btn:disabled{opacity:.45; cursor:not-allowed}
+  .state{font-weight:800; font-size:13.5px}
+  .state.ok{color:var(--ok)}
+  .state.ng{color:var(--bad)}
+  .concl{margin-top:8px; border-radius:10px; padding:10px 12px; font-size:13.5px}
+  .concl.ok{background:var(--okbg); border:1px solid #86efac; color:#14532d}
+  .concl.ng{background:var(--badbg); border:1px solid #fca5a5; color:#7f1d1d}
+  .concl b{font-weight:900}
+  .toolbar{display:flex; gap:8px; flex-wrap:wrap; margin:6px 0 0}
+  table.itl{width:100%; border-collapse:collapse; font-size:13px}
+  table.itl th, table.itl td{border:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top}
+  table.itl th{background:#eef4fa; font-size:12.5px}
+  .foot{font-size:12px; color:var(--muted); margin-top:20px}
+  .foot code{background:#eef2f7; padding:1px 5px; border-radius:5px; font-size:11.5px}
+  details.src{margin-top:10px}
+  details.src summary{cursor:pointer; font-weight:700; color:var(--accent); min-height:44px; display:flex; align-items:center}
+  .srclist{font-size:12.5px; color:var(--muted); margin:6px 0 0; padding-left:18px}
+  .hidden{display:none !important}
+  .mobhint{display:none}
+  @media (max-width: 700px){
+    .mobhint{display:block; font-size:12px; color:var(--muted); margin:6px 2px 0}
+    header h1{font-size:18px}
+    .chip{min-width:calc(50% - 8px); flex:1 1 calc(50% - 8px)}
+    .step .top{flex-direction:column}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>MSX 125 (GROM125, 2013) — 전기 흐름 · 인터락 · 시동불량 체크</h1>
+  <p>MSX125 (2013) 서비스 매뉴얼 (GROM125, 0-2) 기준 · 쪽 번호는 책 쪽 번호 · 수동 클러치 · 4단 기어 (1-5) · 인터넷 없이 열리는 단일 파일</p>
+</header>
+
+<main>
+  <!-- ============ 회로 애니메이션 ============ -->
+  <section class="card" aria-labelledby="circTitle">
+    <div class="tabs" id="tabs" role="tablist" aria-label="회로 선택"></div>
+    <h2 id="circTitle" style="font-size:17px;margin:6px 0 2px"></h2>
+    <p class="subsec" id="circRef"></p>
+
+    <div class="condbar" id="condbar" aria-label="조건 바꾸기"></div>
+    <p class="condhint">버튼을 누르면 조건이 바뀌고, 전기 흐름이 <b>움직이거나 끊깁니다</b>. 끊긴 곳과 이유는 아래에 적힙니다. (누른 조건은 이 기기에 저장됩니다)</p>
+
+    <div class="note" id="breakNote" role="status" aria-live="polite"></div>
+
+    <div class="svgwrap" style="margin-top:10px">
+      <svg id="circuitSvg" viewBox="0 0 1040 580" role="img" aria-label="회로 그림"></svg>
+    </div>
+    <p class="mobhint">↔ 회로 그림을 좌우로 밀어서 전체를 보세요.</p>
+    <div class="legend">
+      <span class="lg"><i></i> 흐르는 전기(점선 이동)</span>
+      <span class="lg"><i class="off"></i> 끊긴 선</span>
+      <span class="lg"><i class="brk"></i> 지금 끊긴 지점</span>
+    </div>
+
+    <div class="info" id="circInfo" style="margin-top:10px"></div>
+
+    <div class="toolbar">
+      <button class="btn small ghost" id="resetConds">회로 조건 초기화 (모두 정상)</button>
+    </div>
+  </section>
+
+  <!-- ============ 체크형 가이드 ============ -->
+  <h2 class="sec" id="checkTitle">✅ 시동불량 체크형 가이드 — 확인한 단계를 눌러 따라가세요</h2>
+  <p class="subsec">각 단계의 <b>「확인했음(정상)」</b>을 누르면 초록 체크가 붙고 다음 단계가 열립니다. <b>「이상 있음」</b>을 누르면 그 자리에서 의심 부품·교체 품목 결론이 나옵니다. 단계를 누르면 위 회로 그림의 조건이 그 단계의 측정 조건으로 바뀝니다.</p>
+
+  <div class="prog total">
+    <span class="txt" id="totalTxt">0 / 0단계 확인</span>
+    <div class="bar"><i id="totalBar"></i></div>
+    <button class="btn small ghost" id="resetAll">전체 초기화 (진행·조건 모두)</button>
+  </div>
+
+  <div id="checkWrap"></div>
+
+  <p class="foot">※ 이 페이지의 모든 숫자·전선색·쪽 번호는 MSX125 (2013) 서비스 매뉴얼(GROM125) 원문에 적힌 것만 옮겼습니다. 매뉴얼에 없는 값은 "이 매뉴얼에는 없음 / 확인 안 됨"으로 표시했습니다. 부품 품번은 2023년형 MSX GROM 파츠리스트 참고값입니다(주문 전 차대번호 조회). 진행 상황과 조건은 이 브라우저의 저장소(localStorage)에만 저장됩니다.</p>
+
+  <details class="src">
+    <summary>인터락 장치 요약표 · 근거 쪽 보기</summary>
+    <table class="itl" style="margin-top:8px">
+      <thead><tr><th>장치</th><th>매뉴얼 쪽</th><th>이 매뉴얼에 적힌 역할 (원문 요약)</th></tr></thead>
+      <tbody>
+        <tr><td><b>클러치 스위치</b></td><td>6-2 · 6-3 · 6-10</td><td>클러치 레버를 당기면 스타터 릴레이 접지선 <b>Y/R</b> 도통 (6-10). 중립에서만 돌면 클러치 스위치 고장 (6-2). 단독 도통 검사 절차는 이 매뉴얼에 없음</td></tr>
+        <tr><td><b>중립 스위치 · 중립 다이오드</b></td><td>6-2 · 6-10 · 19-10</td><td>중립이면 스타터 접지선 도통 (6-10) · 중립 스위치: 중립 도통·기어 무도통 (19-10). 다이오드는 두 길의 역류 방지 (단독 검사는 매뉴얼에 없음)</td></tr>
+        <tr><td><b>사이드스탠드 스위치</b></td><td>19-10 · 19-11 · 5-3</td><td>접으면(올리면) 도통 · 내리면 무도통 (19-10) · 볼트 10 N·m 신품 (19-11). 점화 문제해결표 6번 후보 (5-3). <b>스타터 직접 차단은 이 텍스트로 미확정</b> — 6-10 합격 기준은 "클러치 당김 또는 중립"뿐</td></tr>
+        <tr><td><b>엔진 스톱 스위치</b></td><td>5-3 · 6-2 · 6-10</td><td>RUN일 때 점화·시동 전원이 지나감 (6-10 · 5-3)</td></tr>
+        <tr><td><b>뱅크 앵글 센서</b></td><td>4-9</td><td>고장(DTC 54-1/54-2) 시 "엔진은 정상 작동, 넘어져도 센서가 동작 안 함"</td></tr>
+        <tr><td><b>브레이크등 스위치</b></td><td>19-9 · 19-10</td><td>브레이크등용. <b>브레이크를 잡아야 시동 걸리는 조건은 이 매뉴얼에 없음</b></td></tr>
+      </tbody>
+    </table>
+    <ul class="srclist">
+      <li>시동 회로: 6-3 (시스템 위치·다이어그램) · 6-2 (문제해결) · 6-9 (스타터 릴레이 동작 검사) · 6-10 (전원선 Bl/Bu · 접지선 Y/R · C–D 도통) · 1-6 (브러시 6.7–7.3 / 한계 3.5 mm)</li>
+      <li>점화 회로: 5-4 (다이어그램) · 5-3 (문제해결) · 5-6 (코일 1차 P/Bu 피크 100 V↑ · CKP Bu/Y–W/Y 0.7 V↑) · 5-7 (CKP·코일) · 1-6 · 3-5 (플러그)</li>
+      <li>충전 회로: 18-4 (다이어그램) · 18-6 (충전 전압 · 충전 코일 0.2–1.0 Ω) · 18-7 (레귤레이터 6P) · 18-3 · 18-5 (배터리)</li>
+      <li>PGM-FI: 4-3 (위치) · 4-5 (증상 문제해결) · 4-6 (MIL) · 4-9 (DTC 색인) · 4-24 (ECM 초기화) · 4-26 (ECM 전원 Bl/Bu · 접지 G·G/Bl) · 1-23·1-24 (MAP·IACV 없음)</li>
+      <li>연료: 7-3 (압력 270–323 kPa · 유량 162 cm³/10초) · 7-4 (펌프 약 2초) · 7-8 (스로틀 바디) · 1-6 (공회전 1,400±100)</li>
+      <li>압축: 9-6 (1.1 MPa at 600 min⁻¹) · 스위치: 19-2 (퓨즈 15A/10A) · 19-8 (점화 스위치) · 19-9 (핸들 스위치) · 19-10 (중립·사이드스탠드)</li>
+    </ul>
+  </details>
+</main>
+
+<script>
+(function(){
+  'use strict';
+  const STORE_KEY = 'msx125-elec-check-v1';
+
+  /* ---------------- 상태 ---------------- */
+  const DEFAULT_S = { batt:1, fuseMain:1, fuseSub:1, ign:1, estop:1, clutch:0, neutral:1, side:1, start:0, run:0, alt:1, reg:1 };
+  const META = {
+    batt:     { label:'배터리',                 on:'정상 (13.0–13.2 V)',    off:'방전 (12.4 V 미만)' },
+    fuseMain: { label:'메인 퓨즈 15A',           on:'정상',                  off:'단선' },
+    fuseSub:  { label:'서브 퓨즈 10A (FI)',       on:'정상',                  off:'단선' },
+    ign:      { label:'점화 스위치',             on:'ON',                    off:'OFF' },
+    estop:    { label:'엔진 스톱 스위치',         on:'RUN',                   off:'STOP' },
+    clutch:   { label:'클러치 레버',             on:'당김',                  off:'놓음' },
+    neutral:  { label:'기어',                   on:'중립 (N)',               off:'기어 들어감' },
+    side:     { label:'사이드스탠드',             on:'올림 (접음)',            off:'내림' },
+    start:    { label:'스타터 스위치',            on:'누름',                  off:'뗌' },
+    run:      { label:'엔진 회전',               on:'크랭킹/발전',            off:'정지' },
+    alt:      { label:'충전 코일 (W–G)',          on:'정상 (0.2–1.0 Ω)',      off:'저항 규정 밖' },
+    reg:      { label:'레귤레이터/렉티파이어',     on:'정상',                  off:'불량' }
+  };
+
+  function S0(){ return Object.assign({}, DEFAULT_S); }
+
+  let store = { S: S0(), circuit: 'starter', A:{status:{}}, B:{status:{}}, C:{status:{}} };
+
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) {
+      const o = JSON.parse(raw);
+      if (o && typeof o === 'object') {
+        store.S = Object.assign(S0(), o.S || {});
+        if (typeof o.circuit === 'string') store.circuit = o.circuit;
+        ['A','B','C'].forEach(k=>{ store[k] = { status: (o[k] && o[k].status) || {} }; });
+      }
+    }
+  } catch(e) { /* 저장소를 못 쓰는 환경이면 그냥 진행 */ }
+
+  function save(){
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch(e){}
+  }
+
+  /* ---------------- 회로 정의 ---------------- */
+  const CIRCUITS = {};
+
+  /* ① 시동 회로 — 6-3 · 6-9 · 6-10 */
+  CIRCUITS.starter = {
+    name: '① 시동 회로 — 전기 스타터 (6-3 · 6-9 · 6-10)',
+    vb: '0 0 1040 580',
+    conds: ['batt','fuseMain','ign','estop','start','clutch','neutral'],
+    endText: '스타터 릴레이 접점이 붙어 스타터 모터가 돕니다. (6-9 "릴레이가 딸깍 ⇒ 도통 검사" · 6-3)',
+    nodes: {
+      BAT:   { x:30,  y:40,  w:130, h:58, t:'배터리 (+)', s:'YTZ5S 12V–3.5Ah', tone:'src' },
+      MF:    { x:210, y:40,  w:140, h:58, t:'메인 퓨즈 15A', s:'19-2 · 6-3', tone:'fuse' },
+      RELAY: { x:410, y:40,  w:170, h:58, t:'스타터 릴레이', s:'접점 (6-9)', tone:'relay' },
+      MOTOR: { x:640, y:40,  w:150, h:58, t:'스타터 모터', tone:'load' },
+      GND1:  { x:850, y:40,  w:130, h:58, t:'접지 (−)', tone:'gnd' },
+
+      IGSW:  { x:210, y:170, w:150, h:58, t:'점화 스위치', s:'ON / OFF', tone:'sw' },
+      ESTOP: { x:420, y:170, w:170, h:58, t:'엔진 스톱 스위치', s:'RUN / STOP', tone:'sw' },
+      STSW:  { x:640, y:170, w:150, h:58, t:'스타터 스위치', s:'버튼', tone:'sw' },
+      COIL:  { x:840, y:170, w:170, h:58, t:'스타터 릴레이 코일', s:'5P 커넥터 · 입력 Bl/Bu', tone:'relay' },
+
+      GND2:  { x:520, y:310, w:180, h:58, t:'접지 (−)', s:'Y/R 접지선 (6-10)', tone:'gnd' },
+
+      CLU:   { x:30,  y:450, w:200, h:58, t:'클러치 스위치', s:'당기면 접지 길 연결 (6-10)', tone:'sw', ann:true },
+      NEUT:  { x:250, y:450, w:210, h:58, t:'중립 스위치', s:'중립 도통 · 기어 무도통\n(19-10)', tone:'sw', ann:true },
+      DIODE: { x:480, y:450, w:230, h:58, t:'중립 다이오드', s:'두 길 역류 방지 (6-2)\n단독 검사는 매뉴얼에 없음', tone:'relay', ann:true },
+      SIDE:  { x:730, y:450, w:280, h:58, t:'사이드스탠드 스위치 (참고)', s:'접음 도통 · 내림 무도통 (19-10)\n스타터 직접 차단은 미확정 (5-3)', tone:'sw', ann:true }
+    },
+    extraLive: {
+      CLU:   (S)=> !!S.clutch,
+      NEUT:  (S)=> !!S.neutral,
+      DIODE: (S,f)=> !!f.w7,
+      SIDE:  (S)=> !!S.side
+    },
+    wires: [
+      { id:'w1', from:['BAT','r'], to:['MF','l'], on:(S)=> !!S.batt,
+        why:()=> '배터리 방전 — 완전 충전 13.0–13.2 V, 12.4 V 미만이면 필요 충전 (18-5)' },
+      { id:'w2', from:['MF','r'], to:['RELAY','l'], on:(S,f)=> !!f.w1 && !!S.fuseMain,
+        why:()=> '메인 퓨즈 15A 단선 (6-3 · 19-2)' },
+      { id:'w3', from:['MF','b'], to:['IGSW','t'], pts:[[280,98],[280,140],[285,140],[285,170]], on:(S,f)=> !!f.w1 && !!S.fuseMain,
+        why:()=> '메인 퓨즈 15A 단선 (6-3 · 19-2)' },
+      { id:'w4', from:['IGSW','r'], to:['ESTOP','l'], on:(S,f)=> !!f.w3 && !!S.ign,
+        why:()=> '점화 스위치 OFF (6-3 · 19-8)' },
+      { id:'w5', from:['ESTOP','r'], to:['STSW','l'], on:(S,f)=> !!f.w4 && !!S.estop,
+        why:()=> '엔진 스톱 스위치가 STOP — RUN(운전) 위치여야 시동 전원이 지나감 (6-10 · 5-3)' },
+      { id:'w6', from:['STSW','r'], to:['COIL','l'], on:(S,f)=> !!f.w5 && !!S.start,
+        why:()=> '스타터 스위치를 안 누름 — 릴레이 5P 커넥터 Bl/Bu 전압은 스위치를 누를 때만 배터리 전압 (6-10)' },
+      { id:'w7', from:['COIL','b'], to:['GND2','r'], pts:[[925,228],[925,339],[700,339]], on:(S,f)=> !!f.w6 && (!!S.clutch || !!S.neutral),
+        why:(S)=> (!S.clutch && !S.neutral)
+          ? '클러치를 놓았고 기어가 들어가 있음 — Y/R 접지선 도통은 클러치를 당겼을 때 또는 중립일 때만 (6-10)'
+          : '릴레이 접지 회로 점검 (6-2 8번)' },
+      { id:'w8', from:['RELAY','r'], to:['MOTOR','l'], on:(S,f)=> !!f.w7, why:null },
+      { id:'w9', from:['MOTOR','r'], to:['GND1','l'], on:(S,f)=> !!f.w8, why:null }
+    ],
+    info: '<h3>읽는 법 — 시동 회로 (6-3 · 6-9 · 6-10)</h3>' +
+          '<ul>' +
+          '<li><b>큰 전류:</b> 배터리(+) → 메인 퓨즈 15A → 스타터 릴레이 접점 → 스타터 모터 → 접지(−)</li>' +
+          '<li><b>작은 전류(조건):</b> 배터리(+) → 메인 퓨즈 15A → 점화 스위치 ON → 엔진 스톱 스위치 RUN → 스타터 스위치(버튼) → <b>Bl/Bu</b> → 스타터 릴레이 코일 → <b>Y/R</b> → 클러치 스위치 또는 중립 스위치·중립 다이오드 → 접지(−)</li>' +
+          '<li><b>6-10 전원선 검사:</b> 릴레이 5P 커넥터(와이어 하네스 쪽) <b>Bl/Bu – 접지</b> 전압이 스타터 스위치를 누를 때만 배터리 전압이면 정상</li>' +
+          '<li><b>6-10 접지선 검사:</b> <b>Y/R – 접지</b> 도통이 클러치를 당겼을 때 또는 중립일 때만 있으면 정상</li>' +
+          '<li><b>6-9 릴레이 동작·도통:</b> 점화 ON에서 스타터 스위치를 누르면 "딸깍" · 12 V 배터리 +를 A, −를 B에 연결했을 때 C–D 도통, 떼면 무도통 (6-10)</li>' +
+          '<li><b>⚠ 사이드스탠드 스위치:</b> 접음 도통·내림 무도통(19-10)이고 점화 문제해결표(5-3 6번)에 "사이드스탠드 스위치 또는 중립 스위치·관련 배선"이 원인으로 적혀 있지만, 스타터 접지선 검사의 합격 기준은 "클러치 당김 또는 중립"뿐 (6-10) → <b>스타터를 직접 막는지는 이 텍스트로 확정 불가</b>(추정하지 않음). 배선도 20-2 그림으로 확인. 브레이크 인터락은 이 매뉴얼에 없음</li>' +
+          '</ul>'
+  };
+
+  /* ② 점화 회로 — 5-4 · 5-6 */
+  CIRCUITS.ignition = {
+    name: '② 점화 회로 — 이그니션 (5-3 · 5-4 · 5-6)',
+    vb: '0 0 1040 440',
+    conds: ['batt','fuseMain','ign','estop','run'],
+    endText: 'ECM이 코일 1차 전류를 끊어 스파크 플러그에서 불꽃이 납니다. (5-6: 코일 1차 피크 최소 100 V · CKP 0.7 V 이상)',
+    nodes: {
+      BAT:   { x:30,  y:40,  w:130, h:58, t:'배터리 (+)', s:'YTZ5S 12V–3.5Ah', tone:'src' },
+      MF:    { x:190, y:40,  w:140, h:58, t:'메인 퓨즈 15A', tone:'fuse' },
+      IGSW:  { x:360, y:40,  w:150, h:58, t:'점화 스위치', s:'ON / OFF', tone:'sw' },
+      ESTOP: { x:540, y:40,  w:160, h:58, t:'엔진 스톱 스위치', s:'RUN / STOP', tone:'sw' },
+      COIL:  { x:730, y:40,  w:210, h:66, t:'점화 코일 1차', s:'P/Bu · 1차 단자 (5-6)', tone:'load' },
+
+      GND:   { x:500, y:170, w:180, h:58, t:'접지 (−)', tone:'gnd' },
+      SPARK: { x:730, y:170, w:210, h:58, t:'스파크 플러그', s:'CPR6EA-9 · 0.8–0.9 mm', tone:'load' },
+
+      CKP:   { x:30,  y:300, w:250, h:84, t:'CKP 센서', s:'Bu/Y – W/Y (5-6)\n피크 0.7 V 이상', tone:'ecu' },
+      ECM:   { x:320, y:300, w:270, h:84, t:'ECM 33P (검정)', s:'전원 Bl/Bu · 접지 G · G/Bl (4-26)', tone:'ecu' },
+      INTL:  { x:640, y:300, w:370, h:84, t:'사이드스탠드 · 중립 스위치 (참고)', s:'5-3 6번: 초기 전압 정상인데 크랭킹 시 2–4 V 떨어지면 의심\n차단 논리는 이 매뉴얼 텍스트에 없음 — 그림 흐름에 넣지 않음', tone:'note', ann:true }
+    },
+    wires: [
+      { id:'i1', from:['BAT','r'], to:['MF','l'], on:(S)=> !!S.batt,
+        why:()=> '배터리 방전 — 완전 충전 13.0–13.2 V, 12.4 V 미만이면 필요 충전 (18-5)' },
+      { id:'i2', from:['MF','r'], to:['IGSW','l'], on:(S,f)=> !!f.i1 && !!S.fuseMain,
+        why:()=> '메인 퓨즈 15A 단선 (5-4 · 19-2)' },
+      { id:'i3', from:['IGSW','r'], to:['ESTOP','l'], on:(S,f)=> !!f.i2 && !!S.ign,
+        why:()=> '점화 스위치 OFF — 초기 전압이 안 나옴 (5-3 1번)' },
+      { id:'i4', from:['ESTOP','r'], to:['COIL','l'], on:(S,f)=> !!f.i3 && !!S.estop,
+        why:()=> '엔진 스톱 스위치가 STOP — 스톱–코일 사이 Bl/Bu 단선과 같은 증상 (5-3 2·6번)' },
+      { id:'i5', from:['ECM','t',0.5], to:['COIL','l',0.8], pts:[[455,300],[455,255],[700,255],[700,93],[730,93]], on:(S,f)=> !!f.i4 && !!S.run, why:null },
+      { id:'i6', from:['COIL','b',0.5], to:['SPARK','t'], on:(S,f)=> !!f.i5,
+        why:(S)=> !S.run
+          ? '엔진이 회전하지 않음 — 5-6: 스로틀 완전 개방으로 크랭킹하며 피크 전압 측정'
+          : 'ECM 33P 커넥터 접촉 불량 · 코일–ECM 신호선 단선 확인 (5-3 5번 · 5-4 그림 P/Bu · 5-6 Pink/blue 단자)' },
+      { id:'i7', from:['SPARK','l'], to:['GND','r'], on:(S,f)=> !!f.i6, why:null },
+      { id:'i8', from:['CKP','r'], to:['ECM','l'], on:(S)=> !!S.run, why:null }
+    ],
+    info: '<h3>읽는 법 — 점화 (5-3 · 5-4 · 5-6)</h3>' +
+          '<ul>' +
+          '<li><b>전원 길 (5-3):</b> 배터리(+) → 메인 퓨즈 15A → 점화 스위치 → 엔진 스톱 스위치 → <b>Bl/Bu</b> → 점화 코일 1차</li>' +
+          '<li><b>신호 길 (5-6 · 5-7):</b> CKP 센서(Bu/Y–W/Y) → ECM 33P → ECM 판단 → 코일 1차(<b>P/Bu</b>) → 2차 → 플러그 캡 → 스파크 플러그 → 접지. ECM 전원 Bl/Bu · 접지 G·G/Bl (4-26)</li>' +
+          '<li><b>5-6 측정:</b> 어댑터 07HGJ-0020100 + 내부 저항 10 MΩ/DCV 이상 멀티미터. 점화 ON·중립에서 초기 전압 = <b>배터리 전압</b>. 스로틀 완전 개방으로 크랭킹 → 코일 1차 피크 <b>100 V 이상</b></li>' +
+          '<li><b>CKP (5-6 · 5-7):</b> ECM 33P에서 <b>Bu/Y (+) – W/Y (−)</b> 피크 <b>0.7 V 이상</b>. 이상이면 알터네이터 4P 커넥터 센서 쪽에서 다시 재서 하네스 단선과 센서 고장을 가름</li>' +
+          '<li><b>플러그 (1-6 · 3-5):</b> CPR6EA-9(NGK) / U20EPR9(DENSO) · 선택 CPR7EA-9 / U22EPR9 · 간극 0.8–0.9 mm · 16 N·m · 점화 시기 공회전 12° BTDC (1-6) · 공회전 1,400±100 min⁻¹ (1-6)</li>' +
+          '<li>불꽃이 없으면 정상 코일과 임시 교환해 불꽃 테스트: 불꽃이 튀면 원래 코일 고장 (5-3)</li>' +
+          '<li><b>⚠ 5-3 6번:</b> "초기 전압은 정상인데 크랭킹 시 2–4 V 떨어지면" 사이드스탠드 스위치·중립 스위치·관련 배선이 의심 원인. 이 매뉴얼 텍스트에는 점화 차단 논리식이 없어 그림 흐름에는 넣지 않았습니다. 스탠드 스위치: 접음 도통·내림 무도통 (19-10)</li>' +
+          '</ul>'
+  };
+
+  /* ③ 충전 회로 — 18-4 · 18-6 · 18-7 */
+  CIRCUITS.charge = {
+    name: '③ 충전 회로 — 배터리/충전 시스템 (18-4 · 18-6 · 18-7)',
+    vb: '0 0 1040 340',
+    conds: ['batt','alt','reg','run','fuseMain'],
+    endText: '알터네이터(단상) → 레귤레이터/렉티파이어 → R/Y → 배터리(+)로 충전 전류가 흐릅니다. (18-6: 5,000 min⁻¹에서 배터리 전압 < 충전 전압 < 15.5 V)',
+    nodes: {
+      ALT:  { x:40,  y:60,  w:210, h:70, t:'알터네이터 (단상)', s:'충전 코일 W–G · 0.2–1.0 Ω', tone:'src' },
+      REG:  { x:330, y:60,  w:220, h:70, t:'레귤레이터/렉티파이어', s:'SCR · 단상 반파 정류 (1-5)', tone:'relay' },
+      BAT:  { x:640, y:60,  w:200, h:70, t:'배터리 (+) · YTZ5S', s:'완전 충전 13.0–13.2 V (18-5)', tone:'load' },
+      GND:  { x:330, y:220, w:220, h:70, t:'접지 (−)', s:'G (18-7)', tone:'gnd' },
+      MF:   { x:640, y:220, w:200, h:70, t:'메인 퓨즈 15A', s:'19-2', tone:'fuse' },
+      LOAD: { x:880, y:220, w:140, h:70, t:'→ 점화 스위치', s:'R (18-4)', tone:'sw' }
+    },
+    wires: [
+      { id:'c1', from:['ALT','r'], to:['REG','l'], on:(S)=> !!S.run && !!S.alt,
+        why:(S)=> !S.run ? '엔진이 회전하지 않음 — 알터네이터가 전기를 만들지 않음 (18-6)'
+                        : '충전 코일 저항이 0.2–1.0 Ω (20 °C) 밖 — 스테이터 교체 (18-6)' },
+      { id:'c2', from:['REG','r'], to:['BAT','l'], on:(S,f)=> !!f.c1 && !!S.reg,
+        why:()=> '레귤레이터/렉티파이어 불량 — 6P 커넥터 검사가 모두 정상인데 충전 전압이 규정 밖이면 교체 (18-7)' },
+      { id:'c3', from:['REG','b'], to:['GND','t'], on:(S,f)=> !!f.c1 && !!S.reg, why:null },
+      { id:'c4', from:['BAT','b'], to:['MF','t'], on:(S)=> !!S.batt,
+        why:()=> '배터리 불량·방전 — 완전 충전 13.0–13.2 V, 12.4 V 미만이면 충전 필요 (18-5)' },
+      { id:'c5', from:['MF','r'], to:['LOAD','l'], on:(S,f)=> !!f.c4 && !!S.fuseMain,
+        why:()=> '메인 퓨즈 15A 단선 — 점화·시동 쪽 전원이 끊김 (19-2 · 18-4)' },
+      { id:'c6', from:['BAT','b',0.1], to:['GND','t',0.85], pts:[[660,130],[660,170],[517,170],[517,220]], on:(S)=> !!S.batt, why:null }
+    ],
+    info: '<h3>읽는 법 — 충전 (18-4 · 18-6 · 18-7)</h3>' +
+          '<ul>' +
+          '<li><b>흐름 (18-4):</b> 알터네이터(단상 충전 코일 W–G) → 레귤레이터/렉티파이어(SCR 단상 반파 정류, 1-5) → <b>R/Y</b> 배터리 충전선 → 배터리(+) → 접지 <b>G</b>. 배터리(+)에서 메인 퓨즈 15A를 거쳐 점화 스위치·라이트로 감</li>' +
+          '<li><b>18-6 충전 전압:</b> 예열 후 5,000 min⁻¹에서 <b>배터리 전압 &lt; 충전 전압 &lt; 15.5 V</b> (충전 계통 케이블을 분리하지 말 것)</li>' +
+          '<li><b>18-6 충전 코일:</b> 알터네이터 4P 커넥터 <b>알터네이터 쪽 W–G 저항 0.2–1.0 Ω (20 °C)</b> — 벗어나면 스테이터 교체</li>' +
+          '<li><b>18-7 레귤레이터 6P 커넥터(와이어 하네스 쪽):</b> R/Y(+)–접지 = 배터리 전압 · W–G = 0.2–1.0 Ω (20 °C) · G–접지 = 도통. 충전 계통이 모두 정상이고 커넥터 접촉 불량이 없으면 레귤레이터/렉티파이어 교체</li>' +
+          '<li><b>18-3 · 18-5 배터리:</b> YTZ5S 12V–3.5Ah(10HR) · 완전 충전 13.0–13.2 V (20 °C) · 12.4 V 미만 충전 필요 · 충전 전류 0.5 A/5–10 h, 급속 2.5 A/1 h · 누설 전류 0.01 mA · 알터네이터 0.18 kW/5,000 min⁻¹ · 충전 직후 측정은 30분 이상 두고</li>' +
+          '</ul>'
+  };
+
+  /* ④ PGM-FI — 4-3 · 4-9 · 4-26 */
+  CIRCUITS.pgmfi = {
+    name: '④ PGM-FI — 연료 분사·점화 제어 (4-3 · 4-9 · 4-26)',
+    vb: '0 0 1040 460',
+    conds: ['batt','fuseMain','fuseSub','ign','estop','run'],
+    endText: 'ECM이 센서 값을 읽고 인젝터·점화 코일·연료 펌프를 움직입니다. (점화 ON에 펌프 약 2초, 7-4)',
+    nodes: {
+      BAT:  { x:30,  y:40,  w:120, h:58, t:'배터리 (+)', s:'YTZ5S 12V–3.5Ah', tone:'src' },
+      MF:   { x:170, y:40,  w:140, h:58, t:'메인 퓨즈 15A', tone:'fuse' },
+      IGSW: { x:330, y:40,  w:140, h:58, t:'점화 스위치', s:'ON / OFF', tone:'sw' },
+      SUBF: { x:490, y:40,  w:180, h:58, t:'서브 퓨즈 10A (FI)', s:'19-2 · 4-5', tone:'fuse' },
+      ECM:  { x:700, y:40,  w:270, h:90, t:'ECM 33P (검정)', s:'전원 Bl/Bu · 접지 G · G/Bl (4-26)', tone:'ecu' },
+
+      SENS: { x:30,  y:190, w:300, h:90, t:'센서들', s:'CKP · TP · EOT · IAT · O2 · VS · 뱅크 앵글 (4-3)\nMAP·IACV 없음 (1-23 · 1-24)', tone:'ecu' },
+      INJ:  { x:380, y:190, w:160, h:64, t:'연료 인젝터', s:'11–13 Ω (20 °C) · 1-6', tone:'load' },
+      COIL: { x:560, y:190, w:170, h:64, t:'점화 코일', s:'1차 P/Bu (5-6)', tone:'load' },
+      FP:   { x:760, y:190, w:180, h:64, t:'연료 펌프 유닛', s:'점화 ON 약 2초 (7-4)', tone:'load' },
+
+      GND:  { x:360, y:350, w:500, h:56, t:'접지 (−)', s:'ECM G · G/Bl (4-26)', tone:'gnd' }
+    },
+    wires: [
+      { id:'p1', from:['BAT','r'], to:['MF','l'], on:(S)=> !!S.batt,
+        why:()=> '배터리 방전 — 완전 충전 13.0–13.2 V, 12.4 V 미만이면 필요 충전 (18-5)' },
+      { id:'p2', from:['MF','r'], to:['IGSW','l'], on:(S,f)=> !!f.p1 && !!S.fuseMain,
+        why:()=> '메인 퓨즈 15A 단선 (4-5 · 19-2)' },
+      { id:'p3', from:['IGSW','r'], to:['SUBF','l'], on:(S,f)=> !!f.p2 && !!S.ign,
+        why:()=> '점화 스위치 OFF — ECM·인젝터·펌프에 전원 없음 (4-5 · 4-26)' },
+      { id:'p4', from:['SUBF','r'], to:['ECM','l'], on:(S,f)=> !!f.p3 && !!S.fuseSub,
+        why:()=> '서브 퓨즈 10A (FI) 단선 — 펌프 소리 없음 · ECM 전원 끊김 (4-5)' },
+      { id:'p5', from:['ECM','b',0.1], to:['INJ','t'], pts:[[727,130],[727,160],[460,160],[460,190]], on:(S,f)=> !!f.p4 && !!S.estop && !!S.run,
+        why:(S)=> !S.estop ? '엔진 스톱 스위치가 STOP — ECM·인젝터 전원(Bl/Bu) 차단 (4-26 · 5-3)'
+                        : '엔진이 회전하지 않음 — 인젝터는 크랭킹 신호(CKP)가 있어야 분사 (4-3 · 4-9)' },
+      { id:'p6', from:['ECM','b',0.28], to:['COIL','t'], pts:[[806,130],[806,175],[645,175],[645,190]], on:(S,f)=> !!f.p5, why:null },
+      { id:'p7', from:['ECM','b',0.55], to:['FP','t'], on:(S,f)=> !!f.p4 && !!S.estop,
+        why:()=> '엔진 스톱 스위치가 STOP — 연료 펌프 전원 차단 (4-26 · 5-3)' },
+      { id:'p8', from:['SENS','r'], to:['ECM','l',0.9], pts:[[330,235],[355,235],[355,121],[700,121]], on:(S,f)=> !!f.p4, why:null },
+      { id:'p9', from:['INJ','b'], to:['GND','t',0.21], on:(S,f)=> !!f.p5, why:null },
+      { id:'p10', from:['COIL','b'], to:['GND','t',0.58], on:(S,f)=> !!f.p6, why:null },
+      { id:'p11', from:['FP','b'], to:['GND','t',0.98], on:(S,f)=> !!f.p7, why:null }
+    ],
+    info: '<h3>읽는 법 — PGM-FI (4-3 · 4-9 · 4-26)</h3>' +
+          '<ul>' +
+          '<li><b>전원 (4-26):</b> 배터리(+) → 메인 퓨즈 15A → 점화 스위치 → 서브 퓨즈 10A (FI) → ECM (전원 <b>Bl/Bu</b>, 접지 <b>G · G/Bl</b>)</li>' +
+          '<li><b>출력:</b> 인젝터(분사 · 저항 11–13 Ω 20 °C, 1-6) · 점화 코일(5-6) · 연료 펌프(점화 ON 약 2초 동작, 7-4) · MIL(4-6)</li>' +
+          '<li><b>입력 (4-3 · 1-23 · 1-24):</b> CKP · TP · EOT · IAT · O2 · VS · 뱅크 앵글. 이 차종은 <b>MAP 센서·IACV 없음</b> (1-23 · 1-24). 공회전 공기는 공회전 에어 나사로 조절 — 표준 완전히 앉힌 자리에서 2바퀴 (1-6 · 3-8)</li>' +
+          '<li><b>페일세이프 (4-6 · 4-9):</b> 인젝터(DTC 12-1)나 CKP 이상이면 엔진을 멈춤. DTC 12-1은 인젝터·연료 펌프·점화 코일 모두 차단. 뱅크 앵글 고장(54-1/54-2)이면 엔진은 정상이지만 넘어져도 센서가 동작 안 함</li>' +
+          '<li><b>MIL 깜빡임 (4-6):</b> 긴 1.3초 = 10회, 짧은 0.3초 = 1회. 예: 긴 2회 + 짧은 5회 = DTC 25. 점화 ON 또는 1,800 min⁻¹ 미만에서 시작</li>' +
+          '<li><b>DTC 색인 (4-9):</b> 7=EOT · 8=TP · 9=IAT · 12=인젝터 · 21=O2 · 33=EEPROM · 54=뱅크 앵글</li>' +
+          '<li><b>⚠</b> 4-4 시스템 다이어그램은 그림이라 텍스트 추출에 선 연결이 없습니다. 이 그림은 4-3·4-26·4-9·7-4에 적힌 것만으로 그린 개념도이며, 세부 배선과 연료 펌프 릴레이는 매뉴얼 텍스트에 없어 넣지 않았습니다 (4-4 그림 확인)</li>' +
+          '</ul>'
+  };
+
+  /* ---------------- SVG 그리기 ---------------- */
+  function anchor(n, side, t){
+    t = (t==null) ? 0.5 : t;
+    if(side==='r') return {x:n.x+n.w, y:n.y+n.h*t};
+    if(side==='l') return {x:n.x, y:n.y+n.h*t};
+    if(side==='t') return {x:n.x+n.w*t, y:n.y};
+    return {x:n.x+n.w*t, y:n.y+n.h};
+  }
+  function esc(s){ return String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+  function route(w, nodes){
+    if(w.pts){
+      return 'M' + w.pts.map(p=>p[0]+' '+p[1]).join(' L ');
+    }
+    const a = anchor(nodes[w.from[0]], w.from[1], w.from[2]);
+    const b = anchor(nodes[w.to[0]], w.to[1], w.to[2]);
+    const s1 = w.from[1], s2 = w.to[1];
+    const horiz = s => (s==='l' || s==='r');
+    let pts = [a];
+    if(horiz(s1)){
+      if(Math.abs(a.y-b.y) < 1){ pts.push(b); }
+      else if(horiz(s2)){ const mx=(a.x+b.x)/2; pts.push({x:mx,y:a.y},{x:mx,y:b.y},b); }
+      else { pts.push({x:b.x,y:a.y},b); }
+    } else {
+      if(Math.abs(a.x-b.x) < 1){ pts.push(b); }
+      else if(!horiz(s2)){ const my=(a.y+b.y)/2; pts.push({x:a.x,y:my},{x:b.x,y:my},b); }
+      else { pts.push({x:a.x,y:b.y},b); }
+    }
+    return 'M' + pts.map(p=>Math.round(p.x)+' '+Math.round(p.y)).join(' L ');
+  }
+
+  function nodeSvg(n, live){
+    const lines = String(n.t).split('\n');
+    const sub = n.s ? String(n.s).split('\n') : [];
+    const lh = 17, sh = 14;
+    const total = lines.length*lh + (sub.length ? sub.length*sh : 0);
+    let y = n.y + (n.h - total)/2 + 13;
+    let tx = '';
+    lines.forEach(l=>{ tx += '<text x="'+(n.x+n.w/2)+'" y="'+y+'" class="nt">'+esc(l)+'</text>'; y += lh; });
+    sub.forEach(l=>{ tx += '<text x="'+(n.x+n.w/2)+'" y="'+y+'" class="ns">'+esc(l)+'</text>'; y += sh; });
+    return '<g class="node '+(n.tone||'')+(n.ann?' ann':'')+' '+(live?'live':'')+'"><rect x="'+n.x+'" y="'+n.y+'" width="'+n.w+'" height="'+n.h+'" rx="12" ry="12"/>'+tx+'</g>';
+  }
+
+  function renderCircuit(){
+    const key = CIRCUITS[store.circuit] ? store.circuit : 'starter';
+    const def = CIRCUITS[key];
+    const S = store.S;
+    const nodes = def.nodes;
+
+    /* 탭 */
+    const order = [['starter','① 시동 회로'],['ignition','② 점화 회로'],['charge','③ 충전 회로'],['pgmfi','④ PGM-FI']];
+    document.getElementById('tabs').innerHTML = order.map(([k,label])=>
+      '<button role="tab" aria-selected="'+(k===key)+'" class="'+(k===key?'active':'')+'" data-circ="'+k+'">'+label+'</button>').join('');
+
+    document.getElementById('circTitle').textContent = def.name;
+    const refs = { starter:'6-3 · 6-9 · 6-10 · 19-10', ignition:'5-3 · 5-4 · 5-6 · 5-7', charge:'18-4 · 18-6 · 18-7 · 1-5', pgmfi:'4-3 · 4-5 · 4-9 · 4-26' };
+    document.getElementById('circRef').textContent = '근거 쪽: ' + refs[key];
+
+    /* 조건 버튼 */
+    document.getElementById('condbar').innerHTML = def.conds.map(k=>{
+      const m = META[k]; const on = !!S[k];
+      return '<button class="chip '+(on?'on':'off')+'" data-cond="'+k+'" aria-pressed="'+on+'">'+
+             '<span class="cl">'+esc(m.label)+'</span><span class="cv">'+esc(on ? m.on : m.off)+'</span></button>';
+    }).join('');
+
+    /* 흐름 계산 (배열 순서대로) */
+    const flag = {};
+    def.wires.forEach(w=>{ flag[w.id] = !!w.on(S, flag); });
+
+    /* 끊긴 첫 지점 찾기 — 들어오는 선이 없는 노드(배터리·센서·스위치)는 "전원이 있는 출발점"으로 본다 */
+    const hasIn = {};
+    def.wires.forEach(w=>{ hasIn[w.to[0]] = true; });
+    const live = {};
+    live['BAT'] = true;
+    def.wires.forEach(w=>{
+      const fn = w.from[0];
+      if(!hasIn[fn] && !nodes[fn].ann) live[fn] = true;
+    });
+    let brk = null;
+    def.wires.forEach(w=>{
+      if(flag[w.id]) { live[w.to[0]] = true; }
+      else if(!brk && live[w.from[0]] && typeof w.why === 'function'){ brk = w; }
+    });
+    if(def.extraLive){
+      Object.keys(def.extraLive).forEach(id=>{ live[id] = !!def.extraLive[id](S, flag); });
+    }
+
+    /* SVG 본문 */
+    let svg = '';
+    def.wires.forEach(w=>{
+      const d = route(w, nodes);
+      const on = flag[w.id];
+      const isBrk = brk && brk.id === w.id;
+      svg += '<path class="wire-base '+(on?'on':'off')+(isBrk?' brk':'')+'" d="'+d+'"/>';
+      svg += '<path class="wire-flow '+(on?'on':'off')+'" d="'+d+'" data-wid="'+w.id+'"/>';
+    });
+    Object.keys(nodes).forEach(id=>{
+      const n = nodes[id];
+      const isLive = id==='BAT' ? !!S.batt : !!live[id];
+      svg += nodeSvg(n, isLive);
+    });
+    if(brk){
+      svg += '<g class="brkmark" id="brkmark"><circle r="13"/><text y="5">✕</text></g>';
+    }
+    const svgEl = document.getElementById('circuitSvg');
+    svgEl.setAttribute('viewBox', def.vb || '0 0 1040 580');
+    svgEl.innerHTML = svg;
+
+    if(brk){
+      const p = svgEl.querySelector('path.wire-flow[data-wid="'+brk.id+'"]');
+      const g = svgEl.querySelector('#brkmark');
+      if(p && g){
+        const L = p.getTotalLength();
+        const pt = p.getPointAtLength(L*0.5);
+        g.setAttribute('transform','translate('+pt.x.toFixed(1)+','+pt.y.toFixed(1)+')');
+      }
+      const why = brk.why ? brk.why(S) : '';
+      const el = document.getElementById('breakNote');
+      el.className = 'note bad';
+      el.innerHTML = '⚠ <b>지금 끊긴 곳:</b> ' + esc(why);
+    } else {
+      const el = document.getElementById('breakNote');
+      el.className = 'note ok';
+      el.innerHTML = '✅ <b>전기 흐름이 끝까지 이어집니다.</b> ' + esc(def.endText);
+    }
+
+    document.getElementById('circInfo').innerHTML = def.info;
+  }
+
+  /* ---------------- 체크형 가이드 ---------------- */
+  function sceneAll(o){ return Object.assign({}, o); }
+
+  const CHECKS = {
+    A: {
+      key:'A',
+      title: 'A. 시동 버튼을 눌러도 스타터가 안 돈다 — 6-2 순서대로',
+      ref: '6-2 · 6-9 · 6-10 · 19-10',
+      note: '매뉴얼 6-2쪽 "Starter motor does not turn" 예상 원인 ①~⑩을 순서대로 옮겼습니다. 측정 조건: <b>점화 스위치 ON · 엔진 스톱 스위치 RUN</b>',
+      steps: [
+        { id:'a0', title:'1~3번 — 커넥터 · 퓨즈 · 배터리 확인', ref:'6-2',
+          detail:'<b>1</b> 관련 커넥터·단자 헐거움·접촉 불량<br><b>2</b> 퓨즈: 메인 15A · 서브 10A (FI) (19-2)<br><b>3</b> 배터리 상태: 완전 충전 <b>13.0–13.2 V</b> · <b>12.4 V 미만</b>이면 충전 필요 (18-5). 약한 배터리는 스타터를 천천히 돌리고 점화 전류도 부족하게 함 (6-2)',
+          view:'starter', scene: sceneAll({batt:1,fuseMain:1,fuseSub:1,ign:1,estop:1,clutch:0,neutral:1,side:1,start:1,run:0}),
+          ng: { text:'커넥터 접촉 불량 · 퓨즈 단선 · 약한 배터리', detail:'퓨즈: 메인 15A 98200-41500 / 서브 10A 98200-41000 (2023 파츠리스트 참고). 퓨즈가 또 끊어지면 단락 위치를 먼저 찾으세요 (18-6). 배터리: YTZ5S 12V–3.5Ah · 충전 0.5 A/5–10 h, 급속 2.5 A/1 h (18-3)', scene: sceneAll({batt:0,fuseMain:1,fuseSub:1,ign:1,estop:1,clutch:0,neutral:1,side:1,start:1,run:0}), sceneNote:'그림은 "배터리 방전"으로 끊김을 보여줍니다' } },
+        { id:'a1', title:'4번 — 스타터 릴레이 (딸깍 소리 · C–D 도통)', ref:'6-9 · 6-10',
+          detail:'점화 ON에서 스타터 스위치를 눌러 릴레이 <b>"딸깍"</b> 소리가 나는지 (6-9). 소리가 나도 안 돌거나 소리가 없으면 <b>릴레이 도통 검사 (6-10)</b>: 12 V 배터리 +를 A, −를 B에 연결했을 때 <b>C–D 도통</b>, 떼면 <b>무도통</b>이어야 정상',
+          view:'starter', scene: sceneAll({batt:1,fuseMain:1,fuseSub:1,ign:1,estop:1,clutch:0,neutral:1,side:1,start:1,run:0}),
+          ng: { text:'스타터 릴레이 불량', detail:'스타터 릴레이 38501-KVB-901 (2023 파츠리스트 참고 F-38). 오른쪽 슈라우드(2-4) 탈거 → 스테이에서 분리 → 5P 커넥터 분리 (6-9)' } },
+        { id:'a2', title:'5~6번 — 스타터 모터 · 모터 케이블', ref:'6-2 · 1-6',
+          detail:'모터 케이블의 연결·단선·단락 확인. 브러시 길이 표준 <b>6.7–7.3 mm</b>, 사용 한계 <b>3.5 mm</b> (6-2 · 1-6). 릴레이가 "딸깍"하는데 엔진이 안 돌면 스타터 클러치·아이들 기어·감속 기어 (6-2)',
+          view:'starter', scene: sceneAll({batt:1,fuseMain:1,fuseSub:1,ign:1,estop:1,clutch:0,neutral:1,side:1,start:1,run:0}),
+          ng: { text:'스타터 모터 · 모터 케이블', detail:'스타터 모터 점검 (6-8) · 브러시 한계 3.5 mm (6-2 · 1-6) · 모터 케이블 단선·단락 (6-2 5~6번)' } },
+        { id:'a3', title:'7번 — 스타터 스위치 · 전원선 (Bl/Bu) 검사', ref:'6-10',
+          detail:'릴레이 5P 커넥터(와이어 하네스 쪽) <b>Bl/Bu – 접지</b> 전압<br>조건: 점화 스위치 ON · 엔진 스톱 스위치 RUN · <b>스타터 스위치를 누를 때만</b><br>규정: <b>배터리 전압이 존재</b> (6-10)',
+          view:'starter', scene: sceneAll({batt:1,fuseMain:1,fuseSub:1,ign:1,estop:1,clutch:0,neutral:1,side:1,start:1,run:0}),
+          ng: { text:'스타터 스위치 · 점화 스위치 · 엔진 스톱 스위치', detail:'6-10: 전압이 안 나오면 스타터 스위치 → 점화 스위치 → 엔진 스톱 스위치 순 점검. 핸들 스위치 도통은 배선도 색상대로 (19-9), 점화 스위치 4P 커넥터는 배선도표(20-2)대로 (19-8)', scene: sceneAll({batt:1,fuseMain:1,fuseSub:1,ign:1,estop:0,clutch:0,neutral:1,side:1,start:1,run:0}), sceneNote:'그림은 "엔진 스톱 스위치 STOP"으로 끊김을 보여줍니다' } },
+        { id:'a4', title:'8번 — 릴레이 접지 회로 (Y/R) 검사', ref:'6-10 · 6-2',
+          detail:'릴레이 5P 커넥터(와이어 하네스 쪽) <b>Y/R – 접지</b> 도통<br>조건: 클러치 레버를 당기거나 변속기를 중립으로<br>규정: <b>클러치를 당겼을 때 또는 중립일 때만</b> 도통이 있으면 정상 (6-10)',
+          view:'starter', scene: sceneAll({batt:1,fuseMain:1,fuseSub:1,ign:1,estop:1,start:1,clutch:1,neutral:0,side:1,run:0}),
+          ng: { text:'클러치 스위치 · 중립 스위치 · 중립 다이오드 · 관련 배선', detail:'6-2 8번(접지 회로 단선)·9번. 증상표 분기 (6-2): <b>중립에서만 돌면</b> 클러치 스위치 / <b>기어+사이드스탠드 접음+클러치에서만 돌면</b> 중립 다이오드·중립 스위치. 중립 스위치: 중립 도통·기어 무도통 (19-10). 클러치 스위치 단독 검사는 이 매뉴얼에 없음 — 접지선 검사(6-10)로 간접 확인', scene: sceneAll({batt:1,fuseMain:1,fuseSub:1,ign:1,estop:1,start:1,clutch:0,neutral:0,side:1,run:0}), sceneNote:'그림은 "클러치 놓음 + 기어 들어감"으로 Y/R 접지선이 끊긴 상태' } },
+        { id:'a5', title:'9번 — 릴레이 전원 회로 (스톱 · 클러치 · 중립 스위치 · 다이오드)', ref:'6-2 · 19-9',
+          detail:'릴레이 전원 회로 단선·단락 (6-2 9번) — 원인 후보: <b>엔진 스톱 스위치 · 클러치 스위치 · 중립 스위치 · 중립 다이오드</b>. 엔진 스톱 스위치 도통은 배선도 색상대로 (19-9)',
+          view:'starter', scene: sceneAll({batt:1,fuseMain:1,fuseSub:1,ign:1,estop:1,start:1,clutch:0,neutral:1,side:1,run:0}),
+          ng: { text:'릴레이 전원 회로 (스톱·클러치·중립 스위치, 중립 다이오드)', detail:'6-2 9번. 5-3 점화 문제해결표 6번에도 "사이드스탠드 스위치 또는 중립 스위치·관련 배선"이 있음 — 스타터 직접 차단 여부는 6-10 합격 기준(클러치·중립)만으로 미확정, 배선도 20-2 그림 확인' } },
+        { id:'a6', title:'10번 — 관련 배선', ref:'6-2',
+          detail:'관련 배선 헐거움·단선 확인 (6-2 10번). 그래도 원인을 못 찾으면 <b>배선도 20-2</b> 그림과 대조',
+          view:'starter', scene: sceneAll({batt:1,fuseMain:1,fuseSub:1,ign:1,estop:1,start:1,clutch:1,neutral:1,side:1,run:0}),
+          okIsFinal: true,
+          final: '6-2 ①~⑩을 모두 점검했는데도 안 돌면 → <b>배선도 20-2</b>로 관련 배선 대조 · 6-2 증상표의 다른 분기(천천히 도는 경우: 배터리 전압·단자·케이블·접지 케이블·모터) · 스타터 모터(6-8) 분해 점검',
+          ng: { text:'관련 배선', detail:'6-2 10번 — 배선도 20-2와 대조' } }
+      ]
+    },
+    B: {
+      key:'B',
+      title: 'B. 스타터는 도는데 시동이 안 걸린다 — 플러그 · 점화 · 압축 · 공회전 · 연료 순서',
+      ref: '4-5 · 5-3 · 5-6 · 9-6 · 7-3 · 4-9',
+      note: '4-5 "Engine cranks but won\'t start" 순서(ECM 초기화 → 플러그 → 점화 → 압축 → 공회전 에어 → 연료 공급)와 5-3·9-6·7-3·4-9 규정값을 순서대로 확인하도록 엮었습니다. 먼저 MIL 깜빡임(DTC)을 읽으세요 (4-6 · 4-9).',
+      steps: [
+        { id:'b0', title:'0단계 — MIL · DTC 확인', ref:'4-6 · 4-9',
+          detail:'MIL 깜빡임: 긴 1.3초 = 10회, 짧은 0.3초 = 1회. 예: 긴 2회 + 짧은 5회 = DTC 25. 점화 ON 또는 1,800 min⁻¹ 미만에서 깜빡임 시작 (4-6)<br>DTC 표 (4-9): <b>12</b>=인젝터(시동 안 됨 · 인젝터·연료 펌프·점화 코일 차단) · 7=EOT · 8=TP · 9=IAT · 21=O2 · 33=EEPROM · 54=뱅크 앵글',
+          view:'pgmfi', scene: sceneAll({batt:1,fuseMain:1,fuseSub:1,ign:1,estop:1,run:1,clutch:0,neutral:1,side:1,start:0}),
+          ng: { text:'DTC가 있으면 4-9의 해당 절차로', detail:'DTC 12-1(인젝터)이면 인젝터·연료 펌프·점화 코일이 모두 차단된 상태 (4-9). 7=EOT → 4-10 · 8=TP → 4-12 · 9=IAT → 4-15 · 21=O2 → 4-18 · 33=EEPROM → 4-19 · 54=뱅크 앵글 → 4-20 · 4-21' } },
+        { id:'b1', title:'1단계 — ECM 초기화', ref:'4-24',
+          detail:'연료 관련 부품(공회전 에어 나사 · 연료 펌프 · 연료 필터 · 인젝터 · O2 센서) 교체·점검 시 ECM 초기화 (4-24). <b>DTC가 저장돼 있으면 초기화 모드가 시작되지 않음</b><br>DLC 단락 → 스로틀 완전 개방·점화 ON → MIL 빠른 깜빡임 시작 5초 안에 스로틀 닫고 3초 이상 유지 → MIL 짧은 깜빡임 1회 반복이 성공 → 점화 OFF → 공회전 에어 나사 규정 개방 → 공회전 <b>1,400 ± 100 min⁻¹</b> 확인 (3-8)',
+          view:'pgmfi', scene: sceneAll({batt:1,fuseMain:1,fuseSub:1,ign:1,estop:1,run:1}),
+          ng: { text:'ECM 초기화가 시작되지 않음', detail:'DTC를 먼저 지운 뒤 다시 시도 (4-24). 그래도 안 되면 정상 ECM으로 바꿔 재시도 (4-24)' } },
+        { id:'b2', title:'2단계 — 스파크 플러그 상태', ref:'3-5 · 1-6 · 5-3',
+          detail:'표준 <b>CPR6EA-9</b>(NGK) / U20EPR9(DENSO) · 선택 CPR7EA-9 / U22EPR9 · 간극 <b>0.8–0.9 mm</b> · 조임 <b>16 N·m</b> (1-6 · 3-5)<br>플러그 캡 헐거움·물 유입·코일 2차 누설 확인 (5-3)',
+          view:'ignition', scene: sceneAll({batt:1,fuseMain:1,ign:1,estop:1,run:1}),
+          ng: { text:'플러그 상태 불량 · 캡 헐거움·물 유입', detail:'간극 조정·플러그 교체 (3-5). 2023 파츠리스트 참고: CPR7EA-9S 31917-KWB-601 (매뉴얼 표준은 CPR6EA-9, 1-6). 캡에 물이 들어갔으면 캡·코일 2차 누설 확인 (5-3)' } },
+        { id:'b3', title:'3단계 — 점화 점검 (코일 1차 피크 · CKP 피크)', ref:'5-5 · 5-6 · 5-7',
+          detail:'어댑터 07HGJ-0020100 + 내부 저항 10 MΩ/DCV 이상 디지털 멀티미터 (5-5)<br>① 코일 1차 초기 전압: <b>P/Bu(+) – 접지(–)</b> · 점화 ON·중립 → <b>배터리 전압</b> (5-6)<br>② 스로틀 완전 개방으로 크랭킹 → 코일 1차 피크 <b>100 V 이상</b> (5-6)<br>③ CKP: ECM 33P에서 <b>Bu/Y(+) – W/Y(–)</b> → 피크 <b>0.7 V 이상</b> (5-6)',
+          view:'ignition', scene: sceneAll({batt:1,fuseMain:1,ign:1,estop:1,run:1}),
+          ng: { text:'점화 계통 불량', detail:'초기 전압 없음 → 5-3 1~6번: 점화 스위치 → 코일–스톱 사이 Bl/Bu 단선 → 스톱–점화 스위치 사이 Bl/G·Bl/R 단선 → 1차 단자 → ECM → 스톱 스위치<br>피크 불량 → 정상 코일과 임시 교환해 불꽃 테스트: 불꽃이 튀면 원래 코일 고장 (5-3) → 점화 코일 30510-K26-G01 (참고)<br>CKP 피크 불량 → 알터네이터 4P 커넥터 센서 쪽에서 다시 재서 하네스 단선과 센서 고장을 가름 (5-7)' } },
+        { id:'b4', title:'4단계 — 실린더 압축', ref:'9-6',
+          detail:'엔진 예열 → 플러그 캡 분리·플러그 탈거 → 압축 게이지 장착 → 점화 ON·중립 → 스로틀 완전 개방으로 스타터 크랭킹, 게이지가 더 안 오를 때까지<br>규정: <b>1.1 MPa (11.2 kgf/cm², 160 psi) at 600 min⁻¹</b> (9-6)',
+          view:'ignition', scene: sceneAll({batt:1,fuseMain:1,ign:1,estop:1,run:1}),
+          ng: { text:'압축 이상', detail:'높으면 연소실·피스톤 머리에 카본 퇴적 (9-6). 낮으면 플러그 구멍으로 엔진 오일 3–5 cc 주입 후 재측정: 올라가면 실린더 헤드 가스켓 누설·피스톤 링 마모·실린더/피스톤 마모, 그대로면 밸브 누설 (9-6)' } },
+        { id:'b5', title:'5단계 — 공회전 에어 포트/나사', ref:'7-8 · 3-8 · 1-6',
+          detail:'표준 개방: 완전히 앉힌 자리에서 <b>2바퀴 풀기</b> (1-6 · 3-8) · 조정은 한 번에 1/4바퀴씩, 10초 이상 기다려 확인 (3-8)<br>MIL 깜빡임 없음 · 플러그·에어클리너 정상일 때 조정 (3-8). 공회전 20분 후 <b>1,400 ± 100 min⁻¹</b> (3-8)',
+          ng: { text:'공회전 에어 포트·나사 점검', detail:'7-8 스로틀 바디 절차 · 에어클리너 엘리먼트 17210-K26-G00 (참고, 3-4)' } },
+        { id:'b6', title:'6단계 — 연료 공급 시스템 (압력 · 유량)', ref:'7-3 · 1-6',
+          detail:'연료 압력 게이지 07406-0040004 + 어태치먼트 070MJ-K260100 · 인젝터 쪽 퀵 커넥트 분리 · 펌프 5P 커넥터·배터리 임시 연결 · 시동 걸어 공회전에서 읽기<br>규정: 압력 <b>270–323 kPa</b> · 유량 <b>162 cm³ 이상/10초</b> (12 V, 펌프 2초 × 5회) (1-6 · 7-3)',
+          view:'pgmfi', scene: sceneAll({batt:1,fuseMain:1,fuseSub:1,ign:1,estop:1,run:1}),
+          okIsFinal: true,
+          final: '여기까지 정상이면 → 인젝터 저항 <b>11–13 Ω (20 °C, 1-6)</b> · DTC 12 확인 (4-9) · CKP·TP·EOT·IAT·O2 센서 (4-3) · 흡기 누설·연료 오염 (4-5). 수리 후 시동·공회전 <b>1,400 ± 100 min⁻¹</b> (3-8), 펌프·필터·인젝터 교체 시 ECM 초기화 (4-24)',
+          ng: { text:'연료 공급 시스템 이상', detail:'7-3: 규정 밖이면 연료 라인 → 연료 펌프 유닛 → 연료 필터 순 점검. 연료 필터 세트 16707-K1M-T01 · 연료 펌프 유닛 16700-K26-G01 (참고). 압력·유량 정상인데 시동 불량이면 인젝터·연료 오염·흡기 누설 (4-5)' } }
+      ]
+    },
+    C: {
+      key:'C',
+      title: 'C. 충전 안 됨 · 배터리 방전 — 18-3 ~ 18-7 순서',
+      ref: '18-3 · 18-5 · 18-6 · 18-7',
+      note: '매뉴얼 18-3 문제해결 원인 순서(① 배터리 ② 누설 전류 ③ 충전 코일 ④ 레귤레이터 ⑤ 하네스)와 18-5·18-6·18-7 검사 규정값을 그대로 옮겼습니다.',
+      steps: [
+        { id:'c0', title:'1단계 — 배터리 전압', ref:'18-5 · 18-3',
+          detail:'완전 충전 <b>13.0–13.2 V</b> (20 °C) · <b>12.4 V 미만</b>이면 충전 필요 (18-5). 충전 직후 측정은 30분 이상 두고 (18-5). 테스터 BM-210 / BATTERY MATE 등 (18-5)',
+          view:'charge', scene: sceneAll({batt:1,alt:1,reg:1,run:1,fuseMain:1}),
+          ng: { text:'배터리 방전·불량', detail:'배터리 YTZ5S 12V–3.5Ah (18-3) · 충전 0.5 A/5–10 h, 급속 2.5 A/1 h · 2023 파츠리스트 참고 31500-K26-971 (FTZ4V)', scene: sceneAll({batt:0,alt:1,reg:1,run:1,fuseMain:1}), sceneNote:'그림은 "배터리 방전"으로 표시' } },
+        { id:'c1', title:'2단계 — 누설 전류', ref:'18-5 · 18-6 · 18-3',
+          detail:'점화 OFF · 배터리 음극 케이블 분리 · 전류계를 음극 케이블(–)과 배터리 (–) 단자 사이에 직렬 연결 → 점화 OFF 상태에서 측정<br>규정: <b>0.01 mA</b> (18-3) — 넘으면 커넥터를 하나씩 분리하며 단락 위치 찾기 (18-6)',
+          ng: { text:'누설 전류 초과', detail:'18-3 원인 순서: ① 배터리 고장 ② 누설 전류 초과(점화 스위치 고장 · 하네스 단락) ③ 알터네이터 충전 코일 ④ 레귤레이터/렉티파이어 ⑤ 하네스 단선·접촉 불량. 18-6: 커넥터를 하나씩 분리하며 단락 위치 찾기' } },
+        { id:'c2', title:'3단계 — 충전 전압 (5,000 min⁻¹)', ref:'18-6',
+          detail:'배터리 상태가 좋은지 먼저 확인 → 엔진을 정상 작동 온도까지 예열 → 점화 OFF 후 배터리·충전 계통 케이블을 분리하지 않고 멀티미터 연결 → 타코미터 연결 → 엔진 재시동 → <b>5,000 min⁻¹</b>에서 전압 읽기<br>규정: <b>배터리 전압 &lt; 충전 전압 &lt; 15.5 V</b> (18-6)',
+          view:'charge', scene: sceneAll({batt:1,alt:1,reg:1,run:1,fuseMain:1}),
+          ng: { text:'충전 전압 규정 밖 → 18-7 순서로', detail:'18-7: 레귤레이터/렉티파이어 6P 커넥터 검사(와이어 하네스 쪽) — <b>R/Y(+)–접지: 배터리 전압</b> · <b>W–G: 0.2–1.0 Ω (20 °C)</b> · <b>G–접지: 도통</b>. 충전 계통이 모두 정상이고 커넥터 접촉 불량이 없으면 레귤레이터/렉티파이어 교체 → 31600-K26-G81 (참고)', scene: sceneAll({batt:1,alt:1,reg:0,run:1,fuseMain:1}), sceneNote:'그림은 "레귤레이터/렉티파이어 불량"으로 끊김을 보여줍니다' } },
+        { id:'c3', title:'4단계 — 알터네이터 충전 코일 저항', ref:'18-6 · 18-3',
+          detail:'오른쪽 슈라우드(2-4) 탈거 → 알터네이터 4P 커넥터 분리 → <b>알터네이터 쪽</b> <b>White – Green</b> 저항<br>규정: <b>0.2–1.0 Ω (20 °C)</b> — 벗어나면 스테이터 교체 (18-6)',
+          view:'charge', scene: sceneAll({batt:1,alt:1,reg:1,run:1,fuseMain:1}),
+          ng: { text:'충전 코일 불량', detail:'규정 밖 → 스테이터 교체 (18-6). 알터네이터 0.18 kW/5,000 min⁻¹ · 충전 코일 저항 0.2–1.0 Ω (18-3). 스테이터 품번은 파츠리스트 대조 범위에서 확인 안 됨', scene: sceneAll({batt:1,alt:0,reg:1,run:1,fuseMain:1}), sceneNote:'그림은 "충전 코일 저항 규정 밖"으로 끊김을 보여줍니다' } },
+        { id:'c4', title:'5단계 — 레귤레이터/렉티파이어 6P 커넥터', ref:'18-7',
+          detail:'점화 OFF · 6P 커넥터 분리 · 헐거움·부식 확인 후 와이어 하네스 쪽: <b>R/Y(+)–접지 = 배터리 전압</b> / <b>W–G = 0.2–1.0 Ω (20 °C)</b> / <b>G–접지 = 도통</b>',
+          view:'charge', scene: sceneAll({batt:1,alt:1,reg:1,run:1,fuseMain:1}),
+          okIsFinal: true,
+          final: '전부 정상이고 커넥터 접촉 불량이 없으면 → <b>레귤레이터/렉티파이어 교체</b> (31600-K26-G81 참고, 18-7) → 충전 전압 재측정 (18-6) · 누설 전류 재측정 (18-5)',
+          ng: { text:'배선·접촉 불량', detail:'R/Y(+)–접지가 배터리 전압이 아니면 R/Y 단선 (18-7) · W–G가 0.2–1.0 Ω 밖이면 충전 코일·배선 (18-6) · G–접지 도통 없으면 접지선 단선 (18-7)' } }
+      ]
+    }
+  };
+
+  function statusOf(checkKey){ return store[checkKey].status || (store[checkKey].status = {}); }
+
+  function renderChecks(){
+    const wrap = document.getElementById('checkWrap');
+    let html = '';
+    Object.keys(CHECKS).forEach(ck=>{
+      const c = CHECKS[ck];
+      const st = statusOf(ck);
+      const steps = c.steps;
+      const done = steps.filter(s=>st[s.id]).length;
+      const pct = Math.round(done / steps.length * 100);
+      html += '<section class="card" data-check="'+ck+'">';
+      html += '<h3 style="margin:0 0 2px;font-size:16px">'+esc(c.title)+'</h3>';
+      html += '<p class="subsec" style="margin:0 0 6px">근거: '+esc(c.ref)+' · '+c.note+'</p>';
+      html += '<div class="prog"><span class="txt">'+done+' / '+steps.length+'단계 확인</span><div class="bar"><i style="width:'+pct+'%"></i></div><button class="btn small ghost" data-reset="'+ck+'">이 체크 초기화</button></div>';
+
+      let unlocked = true;
+      steps.forEach((s, idx)=>{
+        const sst = st[s.id]; // undefined | 'ok' | 'ng'
+        let cls = 'step';
+        if(sst === 'ok') cls += ' ok';
+        if(sst === 'ng') cls += ' ng';
+        if(!unlocked) cls += ' locked';
+        html += '<div class="'+cls+'" data-step="'+s.id+'" data-check="'+ck+'">';
+        html +=   '<div class="top"><div><div class="st">'+esc(s.title)+'</div></div><span class="ref">매뉴얼 '+esc(s.ref)+'</span></div>';
+        html +=   '<div class="detail">'+s.detail+'</div>';
+        if(sst === 'ok'){
+          html += '<div class="concl ok"><span class="state ok">✔ 확인했음 (정상)</span>';
+          if(s.okIsFinal && s.final){ html += '<br>'+s.final; }
+          html += ' <button class="btn small ghost" data-undo="'+s.id+'" data-check="'+ck+'">되돌리기</button></div>';
+        } else if(sst === 'ng'){
+          html += '<div class="concl ng"><span class="state ng">✖ 이상 있음</span><br><b>'+esc(s.ng.text)+'</b><br>'+s.ng.detail;
+          if(s.ng.sceneNote){ html += '<br><span style="font-size:12.5px">'+esc(s.ng.sceneNote)+'</span>'; }
+          html += ' <button class="btn small ghost" data-undo="'+s.id+'" data-check="'+ck+'">되돌리기</button></div>';
+        } else {
+          html += '<div class="btns">'+
+                  '<button class="btn ok" data-act="ok" data-step="'+s.id+'" data-check="'+ck+'"'+(unlocked?'':' disabled')+'>확인했음 (정상)</button>'+
+                  '<button class="btn ng" data-act="ng" data-step="'+s.id+'" data-check="'+ck+'"'+(unlocked?'':' disabled')+'>이상 있음</button>'+
+                  (unlocked ? '<button class="btn small ghost" data-scene="'+s.id+'" data-check="'+ck+'">이 단계의 회로 조건 보기</button>' : '')+
+                  '</div>';
+        }
+        html += '</div>';
+        if(sst !== 'ok') unlocked = false;
+      });
+      html += '</section>';
+    });
+    wrap.innerHTML = html;
+    renderTotal();
+    bindChecks();
+  }
+
+  function renderTotal(){
+    let tot=0, done=0;
+    Object.keys(CHECKS).forEach(ck=>{
+      const st = statusOf(ck);
+      CHECKS[ck].steps.forEach(s=>{ tot++; if(st[s.id]) done++; });
+    });
+    const pct = tot ? Math.round(done/tot*100) : 0;
+    const bar = document.getElementById('totalBar');
+    if(bar){ bar.style.width = pct+'%'; }
+    const txt = document.getElementById('totalTxt');
+    if(txt){ txt.textContent = done+' / '+tot+'단계 확인'; }
+  }
+
+  function bindChecks(){
+    document.querySelectorAll('#checkWrap [data-act]').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const ck = btn.getAttribute('data-check');
+        const sid = btn.getAttribute('data-step');
+        const act = btn.getAttribute('data-act');
+        const c = CHECKS[ck];
+        const step = c.steps.find(s=>s.id===sid);
+        const st = statusOf(ck);
+        const myIdx = c.steps.findIndex(x=>x.id===sid);
+        c.steps.forEach((s,i)=>{ if(i > myIdx) delete st[s.id]; });
+        st[sid] = act;
+        /* 그림 조건을 그 단계에 맞춤 */
+        applyStepView(step, act);
+        save(); renderChecks();
+      });
+    });
+    document.querySelectorAll('#checkWrap [data-undo]').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const ck = btn.getAttribute('data-check');
+        const sid = btn.getAttribute('data-undo');
+        const st = statusOf(ck);
+        const c = CHECKS[ck];
+        const idx = c.steps.findIndex(s=>s.id===sid);
+        c.steps.forEach((s,i)=>{ if(i>=idx) delete st[s.id]; });
+        save(); renderChecks();
+      });
+    });
+    document.querySelectorAll('#checkWrap [data-reset]').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const ck = btn.getAttribute('data-reset');
+        store[ck] = { status:{} };
+        save(); renderChecks();
+      });
+    });
+    document.querySelectorAll('#checkWrap [data-scene]').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const ck = btn.getAttribute('data-check');
+        const sid = btn.getAttribute('data-scene');
+        const step = CHECKS[ck].steps.find(s=>s.id===sid);
+        applyStepView(step, 'ok');
+        save(); renderCircuit();
+      });
+    });
+  }
+
+  function applyStepView(step, act){
+    let sc = step.scene;
+    if(act === 'ng' && step.ng && step.ng.scene) sc = step.ng.scene;
+    if(sc) store.S = Object.assign(S0(), sc);
+    if(step.view) store.circuit = step.view;
+    renderCircuit();
+    const t = document.getElementById('circTitle');
+    if(t){
+      const r = t.getBoundingClientRect();
+      if(r.top < 0 || r.top > window.innerHeight - 80){ t.scrollIntoView({behavior:'smooth', block:'start'}); }
+    }
+  }
+
+  /* ---------------- 이벤트 ---------------- */
+  document.getElementById('tabs').addEventListener('click', (e)=>{
+    const b = e.target.closest('button[data-circ]');
+    if(!b) return;
+    store.circuit = b.getAttribute('data-circ');
+    save(); renderCircuit();
+  });
+  document.getElementById('condbar').addEventListener('click', (e)=>{
+    const b = e.target.closest('button[data-cond]');
+    if(!b) return;
+    const k = b.getAttribute('data-cond');
+    store.S[k] = store.S[k] ? 0 : 1;
+    save(); renderCircuit();
+  });
+  document.getElementById('resetConds').addEventListener('click', ()=>{
+    store.S = S0();
+    save(); renderCircuit();
+  });
+  document.getElementById('resetAll').addEventListener('click', ()=>{
+    store = { S: S0(), circuit: 'starter', A:{status:{}}, B:{status:{}}, C:{status:{}} };
+    try { localStorage.removeItem(STORE_KEY); } catch(e){}
+    save(); renderCircuit(); renderChecks();
+  });
+
+  /* ---------------- 시작 ---------------- */
+  renderCircuit();
+  renderChecks();
+
+  /* 체크 상태가 있으면 첫 미완료 단계의 회로 뷰로 열기 */
+  (function initView(){
+    const order = ['A','B','C'];
+    for(let i=0;i<order.length;i++){
+      const ck = order[i]; const st = statusOf(ck);
+      if(Object.keys(st).length){
+        const unfinished = CHECKS[ck].steps.find(s=>!st[s.id]);
+        if(unfinished && unfinished.view && (store.circuit === 'starter')){ store.circuit = unfinished.view; }
+        break;
+      }
+    }
+    renderCircuit();
+  })();
+})();
+</script>
+</body>
+</html>

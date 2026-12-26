@@ -1,0 +1,110 @@
+{
+ "builtAt": "2026-12-26 15:46:28",
+ "models": [
+  {
+   "id": "scv125s",
+   "label": "SCV125S-S",
+   "sub": "DIO 125 · 2025",
+   "docs": 4,
+   "html": "scv125s.html",
+   "htmlMd5": "7620f7218929c135e415b14ce94119ce",
+   "jsonBytes": 278320,
+   "titles": [
+    "📘 SCV125S-S (2025) 연료 펌프 유닛 교체 — 처음부터 끝까지 (전 과정 카드)",
+    "⚡ SCV125S-S (2025) — 시스템 로직 & 인터락 시스템",
+    "🩺 SCV125S-S (2025) — 증상별 수리 카드 (핵심 8가지)",
+    "🧩 SCV125S-S (2025) — 커버·패널 탈거 순서 + 볼트·스크류 데이터"
+   ]
+  },
+  {
+   "id": "pcx125",
+   "label": "PCX125",
+   "sub": "2021·2023·2025",
+   "docs": 4,
+   "html": "pcx125.html",
+   "htmlMd5": "d16a54dc21f2f5e3b37607f48ee72cbb",
+   "jsonBytes": 211457,
+   "titles": [
+    "📘 PCX125 연료 펌프 교체 — 처음부터 끝까지 (전 과정 카드)",
+    "📘 PCX125 시스템 로직 · 인터락 정리 (PCX125 매뉴얼만으로)",
+    "📘 PCX125 증상별 수리 카드 (8장)",
+    "📘 PCX125 커버·패널 탈거 순서 + 볼트·스크류 대조표"
+   ]
+  },
+  {
+   "id": "forza350",
+   "label": "FORZA 350",
+   "sub": "2021·2022",
+   "docs": 4,
+   "html": "forza350.html",
+   "htmlMd5": "cb026b8fdcf678f6fa734f4074e7bed8",
+   "jsonBytes": 217407,
+   "titles": [
+    "FORZA 350 — 연료 펌프 유닛 교체 전 과정",
+    "FORZA 350 — 시스템 로직 & 인터락 시스템",
+    "FORZA 350 — 증상별 수리 카드",
+    "FORZA 350 — 커버·패널 탈거 순서 + 볼트·스크류 데이터"
+   ]
+  },
+  {
+   "id": "forza300",
+   "label": "FORZA 300",
+   "sub": "2014-2016 · 영문 매뉴얼 기준",
+   "docs": 4,
+   "html": "forza300.html",
+   "htmlMd5": "44b15106b0cef431d445eecf5923944d",
+   "jsonBytes": 215079,
+   "titles": [
+    "FORZA 300 연료 펌프 교체 — 처음 커버부터 교체·재조립·정비 후 테스트까지 전 과정",
+    "FORZA 300 — 시스템 로직 · 인터락 (시동·점화·충전·PGM-FI 전기 흐름)",
+    "FORZA 300 — 증상별 수리 카드 (8개)",
+    "FORZA 300 — 커버·패널 탈거 순서 + 볼트·스크류 데이터"
+   ]
+  },
+  {
+   "id": "nbc110",
+   "label": "NBC110",
+   "sub": "슈퍼커브 110",
+   "docs": 4,
+   "html": "nbc110.html",
+   "htmlMd5": "cc9d08e3d58a33f2707300db4e759fd9",
+   "jsonBytes": 160519,
+   "titles": [
+    "NBC110 (슈퍼커브110) 연료 펌프 교체 전 과정",
+    "NBC110(슈퍼커브110) 시스템 로직",
+    "NBC110 (슈퍼커브110) 증상 카드 (신입 기사용)",
+    "NBC110 (슈퍼커브110) 커버·패널 탈거 순서"
+   ]
+  },
+  {
+   "id": "msx125",
+   "label": "MSX125",
+   "sub": "GROM",
+   "docs": 4,
+   "html": "msx125.html",
+   "htmlMd5": "ea0bf634f49a2b3d09292ac8f53ede1d",
+   "jsonBytes": 72995,
+   "titles": [
+    "MSX125 연료 펌프 교체 전 과정",
+    "MSX125 시스템 로직",
+    "MSX125 증상 카드 (신입 기사용)",
+    "MSX125 커버·패널 탈거 순서"
+   ]
+  },
+  {
+   "id": "crf300rla",
+   "label": "CRF300RLA",
+   "sub": "2021",
+   "docs": 4,
+   "html": "crf300rla.html",
+   "htmlMd5": "30439c2bf6e04352999b6234e857e206",
+   "jsonBytes": 79631,
+   "titles": [
+    "CRF300RLA 연료 펌프 교체 전 과정",
+    "CRF300RLA 시스템 로직",
+    "CRF300RLA 증상 카드 (신입 기사용)",
+    "CRF300RLA 커버·패널 탈거 순서"
+   ]
+  }
+ ]
+}

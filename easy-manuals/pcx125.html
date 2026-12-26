@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PCX125 전기 흐름 · 인터락 체크형 가이드</title>
+<style>
+  :root{
+    --bg:#08101f; --panel:#101c33; --panel2:#0d172b; --line:#26385a;
+    --txt:#eaf1ff; --muted:#9fb3d4; --yellow:#fde047; --green:#4ade80; --red:#f87171;
+    --blue:#60a5fa; --cyan:#38bdf8; --box:#16233d; --boxline:#3b4f73;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 20% -10%, #12203c 0%, var(--bg) 55%) fixed;
+    color:var(--txt); font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,-apple-system,sans-serif;
+    line-height:1.55; font-size:16px;
+  }
+  header.top{padding:22px 16px 8px; max-width:1180px; margin:0 auto}
+  header.top h1{font-size:clamp(20px,3.2vw,30px); margin:0 0 6px; letter-spacing:-.02em}
+  header.top p{margin:2px 0; color:var(--muted); font-size:13.5px}
+  .badge{display:inline-block; background:#1e3a5f; color:#bfdbfe; border:1px solid #2f5a8f; border-radius:999px; padding:1px 9px; font-size:12px; margin-right:5px}
+  .tabs{display:flex; gap:6px; flex-wrap:wrap; padding:12px 16px 0; max-width:1180px; margin:0 auto; position:sticky; top:0; z-index:30; background:linear-gradient(180deg, rgba(8,16,31,.98) 70%, rgba(8,16,31,0));}
+  .tabbtn{appearance:none; border:1px solid var(--line); background:#0e1a30; color:var(--txt); padding:9px 13px; border-radius:12px 12px 4px 4px; font-size:14.5px; font-weight:600; cursor:pointer; white-space:nowrap}
+  .tabbtn.active{background:#1d3a66; border-color:#4a7dcc; color:#fff; box-shadow:0 0 0 1px #4a7dcc inset}
+  main{max-width:1180px; margin:0 auto; padding:12px 16px 48px}
+  .tab-panel{display:none}
+  .tab-panel.active{display:block}
+  .layout{display:grid; grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr); gap:16px; align-items:start}
+  .layout.single{grid-template-columns:minmax(0,1fr)}
+  .layout > *{min-width:0}
+  .card{min-width:0}
+  @media (max-width: 980px){ .layout{grid-template-columns:1fr} }
+  .card{background:linear-gradient(180deg, var(--panel), var(--panel2)); border:1px solid var(--line); border-radius:16px; padding:14px; box-shadow:0 8px 28px rgba(0,0,0,.25)}
+  .card h2{font-size:18px; margin:2px 0 6px}
+  .card h3{font-size:15px; margin:0 0 4px}
+  .muted{color:var(--muted); font-size:13px}
+  .svg-wrap{overflow-x:auto; -webkit-overflow-scrolling:touch; border-radius:12px; border:1px solid #1d2c47; background:#0a1528}
+  .svg-wrap svg{display:block; width:100%; height:auto}
+  .scrollhint{display:none; font-size:12px; color:var(--cyan); margin-top:4px}
+  @media (max-width: 800px){ .scrollhint{display:block} .svg-wrap svg{min-width:760px} }
+  /* SVG */
+  .box{fill:var(--box); stroke:var(--boxline); stroke-width:2}
+  .t1{font-size:22px; font-weight:700; fill:#f1f5f9}
+  .t2{font-size:15.5px; fill:#b6c6e2}
+  .t3{font-size:13.5px; fill:#8ea2c4}
+  .node.sw .box{transition:stroke .15s, fill .15s}
+  .node.sw.closed .box{stroke:#34d399; fill:#12301f}
+  .node.sw.open .box{stroke:#f87171; fill:#331418}
+  .node.hl .box{stroke:var(--cyan); stroke-width:4}
+  .node.dead .box{stroke:#f87171; fill:#331418}
+  .node.active .box{stroke:var(--yellow); filter:drop-shadow(0 0 10px rgba(253,224,71,.65))}
+  .spinner{transform-origin:470px 560px; animation:spin 1.4s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .base{fill:none; stroke:#31415e; stroke-width:6; stroke-linecap:round}
+  .base.active{stroke:#5d78a6}
+  .flow{fill:none; stroke-linecap:round; stroke-width:6; opacity:0; pointer-events:none}
+  .flow.live{opacity:1; stroke:#fde047; stroke-dasharray:2 14; animation:dash .8s linear infinite; filter:drop-shadow(0 0 5px #fde047)}
+  .flow.sig.live{stroke:#4ade80; filter:drop-shadow(0 0 5px #4ade80)}
+  .flow.gnd.live{stroke:#94a3b8; filter:none}
+  @keyframes dash{to{stroke-dashoffset:-16}}
+  .gnd path{fill:none; stroke:#94a3b8; stroke-width:2}
+  .cut .cutc{fill:#7f1d1d; stroke:#f87171; stroke-width:2}
+  .cut .cutx{stroke:#fecaca; stroke-width:3}
+  .cut .cutt{fill:#fecaca; font-size:15px; font-weight:700}
+  /* status */
+  .status{margin-top:10px; border-radius:12px; padding:10px 12px; font-size:14.5px; border:1px solid var(--line); background:#0d1930}
+  .status.ok{border-color:#2e6b52; background:#0f2a20; color:#c7f9dc}
+  .status.bad{border-color:#7f2d2d; background:#2a1215; color:#fecaca}
+  .status b{color:#fff}
+  /* toggles */
+  .toggles{display:flex; flex-direction:column; gap:7px; margin-top:10px}
+  .toggle{display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; background:#0c172b; border:1px solid #1d2c47; border-radius:10px; padding:6px 8px}
+  .tg-label{font-size:13.5px; color:#cfe0fb}
+  .seg{display:flex; gap:4px}
+  .seg button{appearance:none; border:1px solid #2c436b; background:#101f39; color:#cfe0fb; font-size:13px; padding:5px 9px; border-radius:8px; cursor:pointer}
+  .seg button.on{background:#2563eb; border-color:#60a5fa; color:#fff; font-weight:700}
+  .legend{display:flex; gap:14px; flex-wrap:wrap; font-size:12.5px; color:var(--muted); margin-top:8px}
+  .legend i{display:inline-block; width:26px; height:0; border-top:5px dotted var(--yellow); vertical-align:middle; margin-right:5px}
+  .legend i.sig{border-top-color:var(--green)}
+  .legend i.cut{border-top:0; color:var(--red); font-style:normal; font-weight:900; margin-right:2px}
+  .specs{margin-top:10px; font-size:13px; color:var(--muted)}
+  .specs b{color:#dbeafe}
+  .specs ul{margin:4px 0 0 18px; padding:0}
+  /* checklist */
+  .progress{display:flex; align-items:center; gap:10px; margin:8px 0 10px}
+  .bar{flex:1; height:10px; background:#14223b; border-radius:99px; overflow:hidden; border:1px solid #22375a}
+  .bar i{display:block; height:100%; width:0; background:linear-gradient(90deg,#22c55e,#4ade80); transition:width .25s}
+  #progressText{font-size:13px; color:var(--muted); white-space:nowrap}
+  .step{border:1px solid #213356; background:#0c172b; border-radius:12px; padding:10px 12px; margin-bottom:9px; position:relative}
+  .step h3{font-size:14.5px}
+  .step p{font-size:13.3px; color:#c3d3ee; margin:4px 0 0}
+  .step .num{display:inline-flex; width:25px; height:25px; border-radius:50%; background:#1e3a5f; color:#dbeafe; font-weight:800; font-size:13px; align-items:center; justify-content:center; margin-right:7px; flex:0 0 auto}
+  .step .head{display:flex; gap:6px; align-items:flex-start}
+  .step.current{border-color:var(--cyan); box-shadow:0 0 0 1px var(--cyan) inset; background:#0e1c36}
+  .step.locked{opacity:.42}
+  .step.done-pass{border-color:#2e6b52; background:#0d2219}
+  .step.done-fail{border-color:#7f2d2d; background:#241114}
+  .step .badge-res{display:inline-block; font-size:12px; font-weight:700; padding:2px 8px; border-radius:999px; margin-left:6px}
+  .done-pass .badge-res{background:#14532d; color:#bbf7d0}
+  .done-fail .badge-res{background:#7f1d1d; color:#fecaca}
+  .actions{display:flex; gap:6px; flex-wrap:wrap; margin-top:8px}
+  .actions button{appearance:none; border:1px solid #2c436b; background:#101f39; color:#dbeafe; font-size:13px; padding:7px 11px; border-radius:9px; cursor:pointer; font-weight:600}
+  .actions button.pass{border-color:#2f855a; background:#123524; color:#bbf7d0}
+  .actions button.fail{border-color:#9b2c2c; background:#3a1417; color:#fecaca}
+  .actions button.ghost{border-style:dashed; color:#93c5fd}
+  .actions button:hover{filter:brightness(1.15)}
+  .conclusion{margin-top:6px; border-radius:12px; padding:12px; font-size:14px; border:1px solid var(--line)}
+  .conclusion.ok{border-color:#2e6b52; background:#0f2a20; color:#d1fae5}
+  .conclusion.fix{border-color:#9b2c2c; background:#2a1215; color:#fecaca}
+  .conclusion h3{margin:0 0 4px; font-size:15px}
+  .conclusion .parts{font-size:13px; color:#fde68a; margin-top:4px}
+  .reset-row{display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:10px; flex-wrap:wrap}
+  .reset-row button{appearance:none; border:1px solid #7f2d2d; background:#2a1215; color:#fecaca; font-size:13px; padding:7px 12px; border-radius:9px; cursor:pointer; font-weight:700}
+  details.notes{margin-top:12px; border:1px solid #1d2c47; border-radius:12px; padding:8px 12px; background:#0b162a}
+  details.notes summary{cursor:pointer; font-size:13.5px; color:#bfdbfe; font-weight:700}
+  details.notes ul{font-size:13px; color:var(--muted); margin:8px 0 2px 18px; padding:0}
+  footer{max-width:1180px; margin:0 auto; padding:0 16px 30px; font-size:12px; color:#6e86ad}
+  .pill{display:inline-block; font-size:11.5px; padding:1px 7px; border-radius:999px; background:#1a2c4c; border:1px solid #2c436b; color:#9fc0ea; margin-right:4px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>⚡ PCX125 전기 흐름 · 인터락 체크형 가이드</h1>
+  <p>
+    <span class="badge">PCX125 (2021·2023·2025) WW125/A/S</span>
+    <span class="badge">매뉴얼 책 쪽 기준</span>
+    <span class="badge">외부 파일 0개 · 이 HTML 혼자 열림</span>
+  </p>
+  <p>스위치를 눌러 조건을 바꾸면 전류 점이 흐르거나 <b style="color:#fca5a5">끊긴 자리에서 멈춥니다</b>. 아래 체크 가이드는 실제 매뉴얼 <b>4-111~4-116 전기 스타터 문제해결</b> 순서 그대로입니다. 진행 상황은 이 브라우저(localStorage)에 저장됩니다.</p>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button class="tabbtn active" data-tab="start">🚀 시동·인터락 (체크 가이드)</button>
+  <button class="tabbtn" data-tab="ignition">🔥 점화 회로</button>
+  <button class="tabbtn" data-tab="charging">🔋 충전 회로</button>
+  <button class="tabbtn" data-tab="pgmfi">🧠 PGM-FI 신호 흐름</button>
+</nav>
+
+<main>
+
+<!-- ================= 시동·인터락 ================= -->
+<section class="tab-panel active" data-panel="start">
+  <div class="layout single">
+    <div class="card">
+        <h2>🚀 시동(스타터) 회로 + 인터락 — 24년형 이후 ED/KO(OBD2)형 기준</h2>
+        <p class="muted">회로도 4-108~4-110 · 4-11 · 4-163 을 한 줄로 이어 그렸습니다. 회로도에 없는 부품·연결은 넣지 않았습니다. (4-110의 릴레이 접점 → ECM P(+) C-1 → 알터네이터/스타터 모터 경로는 “릴레이 → 스타터” 한 줄로 단순화)</p>
+        <div class="svg-wrap">
+          <svg id="svg-start" viewBox="0 0 1000 700" role="img" aria-label="PCX125 시동 인터락 회로">
+            <defs>
+              <pattern id="grid1" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#16223a" stroke-width="1"/></pattern>
+            </defs>
+            <rect x="0" y="0" width="1000" height="700" fill="url(#grid1)" opacity=".55"/>
+            <g id="wires-start"></g>
+
+            <!-- grounds -->
+            <g class="gnd" transform="translate(100,536)"><path d="M0,0 v10 M-18,10 h36 M-12,18 h24 M-6,26 h12"/><text x="26" y="20" class="t3">G (−)</text></g>
+            <g class="gnd" transform="translate(470,640)"><path d="M0,0 v10 M-18,10 h36 M-12,18 h24 M-6,26 h12"/><text x="26" y="20" class="t3">G (−)</text></g>
+            <g class="gnd" transform="translate(897,590)"><path d="M0,0 v10 M-18,10 h36 M-12,18 h24 M-6,26 h12"/><text x="26" y="20" class="t3">G/Bl (접지)</text></g>
+
+            <!-- battery -->
+            <g class="node" id="node-battery">
+              <rect x="40" y="400" width="120" height="96" rx="10" class="box"/>
+              <text x="100" y="438" text-anchor="middle" class="t1">배터리 12 V</text>
+              <text x="100" y="462" text-anchor="middle" class="t2">GTZ8V (KO)</text>
+              <text x="170" y="418" class="t1" fill="#fca5a5">+</text>
+              <text x="170" y="490" class="t2">−</text>
+            </g>
+
+            <!-- main fuse -->
+            <g class="node sw" id="node-mainfuse">
+              <rect x="175" y="52" width="100" height="52" rx="9" class="box"/>
+              <text x="225" y="75" text-anchor="middle" class="t1">메인</text>
+              <text x="225" y="95" text-anchor="middle" class="t2">퓨즈 30 A</text>
+            </g>
+            <!-- ignition switch -->
+            <g class="node sw" id="node-ign">
+              <rect x="310" y="52" width="130" height="52" rx="9" class="box"/>
+              <text x="375" y="74" text-anchor="middle" class="t1">이그니션 스위치</text>
+              <text x="375" y="95" text-anchor="middle" class="t2">스마트키 ON/OFF</text>
+            </g>
+            <!-- FI fuse -->
+            <g class="node sw" id="node-fifuse">
+              <rect x="475" y="52" width="100" height="52" rx="9" class="box"/>
+              <text x="525" y="75" text-anchor="middle" class="t1">FI 퓨즈</text>
+              <text x="525" y="95" text-anchor="middle" class="t2">7.5 A</text>
+            </g>
+            <!-- inhibitor switch -->
+            <g class="node sw" id="node-inhibitor">
+              <rect x="600" y="162" width="110" height="52" rx="9" class="box"/>
+              <text x="655" y="184" text-anchor="middle" class="t2">인히비터 스위치</text>
+              <text x="655" y="203" text-anchor="middle" class="t3">리어 브레이크 레버</text>
+            </g>
+            <!-- starter switch -->
+            <g class="node sw" id="node-startersw">
+              <rect x="740" y="162" width="110" height="52" rx="9" class="box"/>
+              <text x="795" y="184" text-anchor="middle" class="t2">스타터 스위치</text>
+              <text x="795" y="203" text-anchor="middle" class="t3">우측 핸들바</text>
+            </g>
+            <!-- smart control unit -->
+            <g class="node sw" id="node-scu">
+              <rect x="865" y="130" width="125" height="125" rx="10" class="box"/>
+              <text x="927" y="160" text-anchor="middle" class="t2">스마트</text>
+              <text x="927" y="180" text-anchor="middle" class="t2">컨트롤 유닛</text>
+              <text x="927" y="206" text-anchor="middle" class="t3">15 START SW</text>
+              <text x="927" y="224" text-anchor="middle" class="t3">19 ENG START</text>
+              <text x="927" y="243" text-anchor="middle" class="t3">(Honda 스마트키)</text>
+            </g>
+            <!-- ECM -->
+            <g class="node" id="node-ecm">
+              <rect x="865" y="300" width="125" height="125" rx="10" class="box"/>
+              <text x="927" y="340" text-anchor="middle" class="t1">ECM</text>
+              <text x="927" y="362" text-anchor="middle" class="t3">B-19 ST-SW</text>
+              <text x="927" y="380" text-anchor="middle" class="t3">B-20 SSTAND-SW</text>
+              <text x="927" y="398" text-anchor="middle" class="t3">B-10 S/릴레이</text>
+            </g>
+            <!-- starter/charge relay -->
+            <g class="node sw" id="node-relay">
+              <rect x="620" y="295" width="210" height="120" rx="10" class="box"/>
+              <text x="725" y="324" text-anchor="middle" class="t1">스타터/충전 릴레이</text>
+              <text x="725" y="348" text-anchor="middle" class="t3">코일 Bl/R · Y(ECM B-10)</text>
+              <text x="725" y="366" text-anchor="middle" class="t3">접점 메인릴레이 → 스타터</text>
+              <text x="725" y="392" text-anchor="middle" class="t3">(4-110 · 4-113 1단계)</text>
+            </g>
+            <!-- main relay contact -->
+            <g class="node sw" id="node-mainrelay">
+              <rect x="205" y="300" width="130" height="70" rx="9" class="box"/>
+              <text x="270" y="330" text-anchor="middle" class="t2">메인 릴레이</text>
+              <text x="270" y="350" text-anchor="middle" class="t2">접점</text>
+            </g>
+            <!-- starter -->
+            <g class="node" id="node-starter">
+              <circle cx="470" cy="560" r="52" class="box"/>
+              <g class="rot"><path d="M470,520 A40,40 0 0 1 510,560" fill="none" stroke="#93c5fd" stroke-width="3"/><path d="M470,600 A40,40 0 0 1 430,560" fill="none" stroke="#93c5fd" stroke-width="3"/></g>
+              <text x="470" y="552" text-anchor="middle" class="t2">알터네이터/</text>
+              <text x="470" y="571" text-anchor="middle" class="t2">스타터</text>
+            </g>
+            <!-- side stand switch -->
+            <g class="node sw" id="node-stand">
+              <rect x="818" y="470" width="156" height="70" rx="9" class="box"/>
+              <text x="896" y="496" text-anchor="middle" class="t2">사이드스탠드 스위치</text>
+              <text x="896" y="516" text-anchor="middle" class="t3">G/Bl – Lg → ECM B-20</text>
+              <text x="896" y="533" text-anchor="middle" class="t3">(접었을 때만 연속)</text>
+            </g>
+
+            <!-- wire color labels -->
+            <text x="292" y="42" class="t3">R/W → R/Bl</text>
+            <text x="588" y="42" class="t3">Bl/R</text>
+            <text x="592" y="148" class="t3">Bl/R → 인히비터 → 스타터</text>
+            <text x="640" y="286" class="t3">Y (S/릴레이 B-10)</text>
+            <text x="345" y="326" class="t3">Bl/Y</text>
+            <text x="690" y="440" class="t3">Bl/Y → R/Y (4-110)</text>
+            <text x="520" y="620" class="t3">스타터 → G → 접지</text>
+            <text x="650" y="460" class="t3">G/Bl – Lg</text>
+            <text x="185" y="78" class="t3" text-anchor="end">R</text>
+
+            <!-- cut marker -->
+            <g id="cut-start" class="cut" visibility="hidden">
+              <circle r="17" class="cutc"/><path d="M-7,-7 L7,7 M7,-7 L-7,7" class="cutx"/>
+              <text y="-26" text-anchor="middle" class="cutt">여기서 끊김</text>
+            </g>
+          </svg>
+        </div>
+        <div class="scrollhint">← 좌우로 밀어서 회로 전체를 볼 수 있어요 →</div>
+        <div class="legend">
+          <span><i></i>전류(전원) 흐름</span>
+          <span><i class="sig"></i>신호·접지</span>
+          <span><i class="cut">✕</i>끊긴 자리</span>
+          <span>🟩 닫힘(통함) / 🟥 열림(끊김)</span>
+        </div>
+        <div id="status-start" class="status">…</div>
+        <div class="toggles" id="toggles-start"></div>
+        <div class="specs">
+          <b>매뉴얼 쪽</b>
+          <ul>
+            <li>전기 스타터 시스템 다이어그램: 21-22년형 <b>4-108</b>, 23-24년형 <b>4-109</b>, 24년형 이후 <b>4-110</b> (PDF 321~323)</li>
+            <li>PGM-FI 다이어그램(24년형 이후 ED/KO OBD2): <b>4-11</b> (PDF 224) · Honda 스마트키 다이어그램: <b>4-163</b> (PDF 376)</li>
+            <li>전기 스타터 문제해결 1~6단계: <b>4-111~4-116</b> (PDF 324~329) · 사전 점검: 4-111 머리말 · 우측 프런트 사이드 커버 3-15</li>
+            <li>규정값: 스테이터 저항 <b>0.03 – 0.20 Ω (20°C)</b> (4-112 6단계) · 배터리 완전 충전 <b>최소 12.8 V</b>, <b>12.4 V 미만</b> 충전 필요 (1-13) · 메인 퓨즈 30 A · FI 퓨즈 7.5 A (1-13)</li>
+            <li>이 매뉴얼에는 클러치 스위치·기어 포지션/중립 스위치·전도(뱅크 앵글) 센서 없음. 시동 인터락 = 사이드스탠드 + 인히비터(리어 브레이크 레버) + 스타터 스위치 + 스마트키</li>
+          </ul>
+        </div>
+    </div>
+
+    <div class="card checklist">
+        <h2>🛠 인터락·시동불량 체크 가이드</h2>
+        <p class="muted">4-111~4-116 <b>전기 스타터 문제해결</b> 순서 그대로. 단계마다 "확인했음 / 이상 있음"을 고르면 다음 단계가 열립니다.</p>
+        <div class="progress"><div class="bar"><i id="barFill"></i></div><span id="progressText">0 / 6단계 확인</span></div>
+        <div id="checklist"></div>
+        <div id="conclusion"></div>
+        <div class="reset-row">
+          <span class="muted">진행 상황은 이 브라우저에 저장됩니다.</span>
+          <button type="button" id="resetBtn">진행 초기화</button>
+        </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 점화 ================= -->
+<section class="tab-panel" data-panel="ignition">
+  <div class="layout single">
+    <div class="card">
+      <h2>🔥 점화(이그니션) 회로 — 4-104~4-106</h2>
+      <p class="muted">배터리(+) → 메인 퓨즈 30 A → R/W → 이그니션 스위치 → R/Bl → ① <b>메인 릴레이 코일 → G → 접지</b> ② FI 퓨즈 7.5 A → Bl/R → ECM · 배터리(+) → R/W → 메인 릴레이 접점 → Bl/Y → INJ·F/P 퓨즈 10 A → Bl/W → 이그니션 코일 → ECM IGN(A-1)·Y/Bu → 스파크 플러그 → 접지 (4-105 · 4-11)</p>
+      <div class="svg-wrap">
+        <svg id="svg-ignition" viewBox="0 0 1000 560" role="img" aria-label="PCX125 점화 회로">
+          <defs><pattern id="grid2" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#16223a" stroke-width="1"/></pattern></defs>
+          <rect x="0" y="0" width="1000" height="560" fill="url(#grid2)" opacity=".55"/>
+          <g id="wires-ignition"></g>
+
+          <g class="gnd" transform="translate(100,505)"><path d="M0,0 v10 M-18,10 h36 M-12,18 h24 M-6,26 h12"/><text x="26" y="20" class="t3">G (−)</text></g>
+          <g class="gnd" transform="translate(800,45)"><path d="M0,0 v10 M-12,10 h24 M-8,17 h16 M-4,24 h8"/><text x="16" y="16" class="t3">G</text></g>
+          <g class="gnd" transform="translate(595,400)"><path d="M0,0 v10 M-18,10 h36 M-12,18 h24 M-6,26 h12"/><text x="26" y="20" class="t3">G</text></g>
+          <g class="gnd" transform="translate(910,470)"><path d="M0,0 v10 M-18,10 h36 M-12,18 h24 M-6,26 h12"/><text x="26" y="20" class="t3">G</text></g>
+
+          <g class="node" id="node2-battery">
+            <rect x="40" y="380" width="120" height="90" rx="10" class="box"/>
+            <text x="100" y="418" text-anchor="middle" class="t1">배터리 12 V</text>
+            <text x="100" y="442" text-anchor="middle" class="t2">＋ / −</text>
+            <text x="170" y="404" class="t1" fill="#fca5a5">+</text>
+          </g>
+          <g class="node sw" id="node2-mainfuse">
+            <rect x="180" y="49" width="100" height="52" rx="9" class="box"/>
+            <text x="230" y="72" text-anchor="middle" class="t1">메인</text><text x="230" y="92" text-anchor="middle" class="t2">퓨즈 30 A</text>
+          </g>
+          <g class="node sw" id="node2-ign">
+            <rect x="310" y="49" width="130" height="52" rx="9" class="box"/>
+            <text x="375" y="71" text-anchor="middle" class="t1">이그니션 스위치</text><text x="375" y="92" text-anchor="middle" class="t2">OFF / ON</text>
+          </g>
+          <g class="node sw" id="node2-fifuse">
+            <rect x="470" y="150" width="100" height="52" rx="9" class="box"/>
+            <text x="520" y="173" text-anchor="middle" class="t1">FI 퓨즈</text><text x="520" y="193" text-anchor="middle" class="t2">7.5 A</text>
+          </g>
+          <g class="node sw" id="node2-mainrelay">
+            <rect x="600" y="35" width="180" height="112" rx="10" class="box"/>
+            <text x="690" y="58" text-anchor="middle" class="t2">메인 릴레이</text>
+            <path d="M618,78 q10,-16 20,0 q10,16 20,0" fill="none" stroke="#9fb3d4" stroke-width="2.5"/>
+            <text x="690" y="86" text-anchor="middle" class="t3">코일 (R/Bl → G)</text>
+            <path d="M620,120 h30 M700,120 h28" stroke="#9fb3d4" stroke-width="3" fill="none"/>
+            <circle cx="654" cy="120" r="5" fill="#0d172b" stroke="#9fb3d4" stroke-width="2.5"/>
+            <path d="M654,120 L692,110" stroke="#9fb3d4" stroke-width="2.5"/>
+            <text x="690" y="140" text-anchor="middle" class="t3">접점 (R/W → Bl/Y)</text>
+          </g>
+          <g class="node sw" id="node2-fuse10">
+            <rect x="810" y="120" width="140" height="52" rx="9" class="box"/>
+            <text x="880" y="143" text-anchor="middle" class="t1">INJ·F/P</text><text x="880" y="163" text-anchor="middle" class="t2">퓨즈 10 A</text>
+          </g>
+          <g class="node" id="node2-ckp">
+            <rect x="340" y="235" width="140" height="80" rx="10" class="box"/>
+            <text x="410" y="268" text-anchor="middle" class="t1">CKP 센서</text>
+            <text x="410" y="290" text-anchor="middle" class="t3">IHU/IHV/IHW</text>
+          </g>
+          <g class="node" id="node2-ecm">
+            <rect x="520" y="235" width="150" height="110" rx="10" class="box"/>
+            <text x="595" y="272" text-anchor="middle" class="t1">ECM</text>
+            <text x="595" y="294" text-anchor="middle" class="t3">IGN A-1 ← Y</text>
+            <text x="595" y="312" text-anchor="middle" class="t3">1차 접지 제어</text>
+          </g>
+          <g class="node sw" id="node2-coil">
+            <rect x="700" y="235" width="170" height="80" rx="10" class="box"/>
+            <text x="785" y="268" text-anchor="middle" class="t1">이그니션 코일</text>
+            <text x="785" y="291" text-anchor="middle" class="t3">1차: Bl/W · Y/Bu</text>
+          </g>
+          <g class="node" id="node2-spark">
+            <rect x="840" y="360" width="140" height="64" rx="10" class="box"/>
+            <text x="910" y="388" text-anchor="middle" class="t1">스파크 플러그</text>
+            <text x="910" y="409" text-anchor="middle" class="t3">LMAR8L-9 · 0.8–0.9 mm</text>
+          </g>
+
+          <text x="290" y="40" class="t3">R/W → R/Bl</text>
+          <text x="545" y="48" class="t3">R/Bl</text>
+          <text x="446" y="136" class="t3">R/Bl</text>
+          <text x="576" y="168" class="t3">Bl/R → ECM</text>
+          <text x="800" y="205" class="t3">Bl/W</text>
+          <text x="672" y="262" class="t3">Y/Bu</text>
+          <text x="492" y="262" class="t3">신호</text>
+          <text x="800" y="342" class="t3">고전압</text>
+
+          <g id="cut-ignition" class="cut" visibility="hidden">
+            <circle r="17" class="cutc"/><path d="M-7,-7 L7,7 M7,-7 L-7,7" class="cutx"/>
+            <text y="-26" text-anchor="middle" class="cutt">여기서 끊김</text>
+          </g>
+        </svg>
+      </div>
+      <div class="scrollhint">← 좌우로 밀어서 회로 전체를 볼 수 있어요 →</div>
+      <div id="status-ignition" class="status">…</div>
+      <div class="toggles" id="toggles-ignition"></div>
+      <div class="specs">
+        <b>매뉴얼 쪽 · 규정값</b>
+        <ul>
+          <li>이그니션 시스템 다이어그램: 21-22년형 <b>4-104</b>, 23-24년형·24년형 이후 <b>4-105</b> · PGM-FI 다이어그램 <b>4-11</b></li>
+          <li>스파크 플러그 교체 <b>4-106</b> (장착 16 N·m, 플러그 점검유지 리드 3-30) · 이그니션 타이밍 <b>4-107</b></li>
+          <li>이그니션 코일 1차 최대 전압 <b>최소 100 V</b>, 초기 전압 = <b>배터리 전압</b> (4-106, 1-13) — 연결: <b>Y/Bu (+) – 접지 (−)</b>, 브레이크 레버 꽉 쥐고 사이드스탠드 접은 채 크랭킹</li>
+          <li>스파크 플러그 <b>LMAR8L-9 (NGK)</b>, 간극 <b>0.8 – 0.9 mm</b> · 이그니션 타이밍 <b>10° ± 2 BTDC</b> · 공회전 <b>1,700 ± 100 rpm</b> (1-13, 4-107)</li>
+          <li>DTC: P0335 CKP → “엔진 시동이 걸리지 않음” · P0351 이그니션 코일 1차 → “연료 인젝터 및 이그니션 코일 작동 중지” · P0201 인젝터 → “엔진 시동이 걸리지 않음” (4-3)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 충전 ================= -->
+<section class="tab-panel" data-panel="charging">
+  <div class="layout single">
+    <div class="card">
+      <h2>🔋 충전 회로 — 4-137 · 1-13</h2>
+      <p class="muted">알터네이터 3상(R/Y·R/W·R/Bu) → ECM(D-3·D-2·D-1) → ECM P(+) C-1 → 스타터/충전 릴레이 접점 → 메인 릴레이 접점 → 메인 퓨즈 30 A → 배터리(+) → 접지</p>
+      <div class="svg-wrap">
+        <svg id="svg-charging" viewBox="0 0 1000 560" role="img" aria-label="PCX125 충전 회로">
+          <defs><pattern id="grid3" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#16223a" stroke-width="1"/></pattern></defs>
+          <rect x="0" y="0" width="1000" height="560" fill="url(#grid3)" opacity=".55"/>
+          <g id="wires-charging"></g>
+
+          <g class="gnd" transform="translate(105,496)"><path d="M0,0 v10 M-18,10 h36 M-12,18 h24 M-6,26 h12"/><text x="26" y="20" class="t3">G (−)</text></g>
+          <g class="gnd" transform="translate(880,226)"><path d="M0,0 v10 M-18,10 h36 M-12,18 h24 M-6,26 h12"/><text x="26" y="20" class="t3">G</text></g>
+          <g class="gnd" transform="translate(600,356)"><path d="M0,0 v10 M-18,10 h36 M-12,18 h24 M-6,26 h12"/><text x="26" y="20" class="t3">G</text></g>
+
+          <g class="node" id="node3-battery">
+            <rect x="40" y="350" width="130" height="90" rx="10" class="box"/>
+            <text x="105" y="388" text-anchor="middle" class="t1">배터리 12 V</text>
+            <text x="105" y="412" text-anchor="middle" class="t2">GTZ8V / YTZ8V</text>
+            <text x="112" y="341" class="t1" fill="#fca5a5">+</text>
+          </g>
+          <g class="node sw" id="node3-mainfuse">
+            <rect x="60" y="94" width="110" height="52" rx="9" class="box"/>
+            <text x="115" y="117" text-anchor="middle" class="t1">메인</text><text x="115" y="137" text-anchor="middle" class="t2">퓨즈 30 A</text>
+          </g>
+          <g class="node sw" id="node3-mainrelay">
+            <rect x="200" y="94" width="120" height="52" rx="9" class="box"/>
+            <text x="260" y="117" text-anchor="middle" class="t2">메인 릴레이</text><text x="260" y="137" text-anchor="middle" class="t2">접점</text>
+          </g>
+          <g class="node sw" id="node3-relay">
+            <rect x="350" y="70" width="190" height="105" rx="10" class="box"/>
+            <text x="445" y="98" text-anchor="middle" class="t1">스타터/충전 릴레이</text>
+            <text x="445" y="120" text-anchor="middle" class="t3">접점: Bl/Y → R/Y</text>
+            <text x="445" y="140" text-anchor="middle" class="t3">코일: Bl/R(전원) · Y(ECM B-10)</text>
+            <text x="445" y="160" text-anchor="middle" class="t3">(4-137 · 4-110)</text>
+          </g>
+          <g class="node" id="node3-ecm">
+            <rect x="570" y="60" width="180" height="150" rx="10" class="box"/>
+            <text x="660" y="95" text-anchor="middle" class="t1">ECM</text>
+            <text x="660" y="118" text-anchor="middle" class="t3">D-3 U · D-2 V · D-1 W</text>
+            <text x="660" y="136" text-anchor="middle" class="t3">(R/Y · R/W · R/Bu 입력)</text>
+            <text x="660" y="160" text-anchor="middle" class="t3">P(+) C-1 → R/Y</text>
+            <text x="660" y="178" text-anchor="middle" class="t3">S/릴레이 B-10 → Y</text>
+          </g>
+          <g class="node" id="node3-alt">
+            <rect x="790" y="80" width="180" height="100" rx="10" class="box"/>
+            <text x="880" y="116" text-anchor="middle" class="t1">알터네이터</text>
+            <text x="880" y="140" text-anchor="middle" class="t2">(스타터 겸용 · 3상)</text>
+            <text x="880" y="162" text-anchor="middle" class="t3">0.57 W/5,000 rpm</text>
+          </g>
+          <g class="node sw" id="node3-fifuse">
+            <rect x="240" y="275" width="130" height="50" rx="9" class="box"/>
+            <text x="305" y="298" text-anchor="middle" class="t2">FI 퓨즈 7.5 A</text>
+            <text x="305" y="316" text-anchor="middle" class="t3">Bl/R → 코일</text>
+          </g>
+
+          <text x="680" y="42" class="t3">3상 R/Y·R/W·R/Bu</text>
+          <text x="548" y="108" class="t3">R/Y</text>
+          <text x="330" y="108" class="t3">Bl/Y</text>
+          <text x="182" y="108" class="t3">R/W</text>
+          <text x="50" y="240" class="t3">R (메인 퓨즈 → 배터리 +)</text>
+          <text x="500" y="288" class="t3">Y (ECM S/릴레이)</text>
+          <text x="380" y="272" class="t3">코일 전원 Bl/R</text>
+
+          <g id="cut-charging" class="cut" visibility="hidden">
+            <circle r="17" class="cutc"/><path d="M-7,-7 L7,7 M7,-7 L-7,7" class="cutx"/>
+            <text y="-26" text-anchor="middle" class="cutt">여기서 끊김</text>
+          </g>
+        </svg>
+      </div>
+      <div class="scrollhint">← 좌우로 밀어서 회로 전체를 볼 수 있어요 →</div>
+      <div id="status-charging" class="status">…</div>
+      <div class="toggles" id="toggles-charging"></div>
+      <div class="specs">
+        <b>매뉴얼 쪽 · 규정값</b>
+        <ul>
+          <li>배터리/충전 시스템 위치·다이어그램: <b>4-137</b> (PDF 350) · 배터리(시트를 엽니다): <b>4-138</b> (PDF 351)</li>
+          <li>⚠️ 매뉴얼 원문: “배터리/충전 시스템 <b>정보, 문제해결 및 검사</b> → 기본 정비 지침서 참조”. 이 매뉴얼에는 제원·회로도·스테이터 저항 검사만 있습니다.</li>
+          <li>스테이터 저항(충전 코일 저항) <b>0.03 – 0.20 Ω (20°C)</b> — 4-112 6단계 · 1-13 · 알터네이터 용량 <b>0.57 W/5,000 rpm</b></li>
+          <li>배터리: ED/RU/U <b>YTZ8V</b>, KO <b>GTZ8V</b> · <b>12 V – 7 Ah(10HR)/7.4 Ah(20HR)</b> · 완전 충전 <b>최소 12.8 V</b>, <b>12.4 V 미만</b> 충전 필요 (20°C)</li>
+          <li>충전 전류: 정상 <b>0.7 A/5 – 10 h</b>, 급속 <b>3.5 A/1 h</b> · 누출 전류: 21-24년형 <b>최대 0.74 mA</b>, 24년형 이후 LCD <b>0.94 mA</b>, TFT <b>1.16 mA</b></li>
+          <li>퓨즈: 메인 <b>30 A</b> · 서브: WW125 <b>10 A × 1, 7.5 A × 5</b> / WW125A/S <b>15 A × 1, 10 A × 1, 7.5 A × 6</b></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PGM-FI ================= -->
+<section class="tab-panel" data-panel="pgmfi">
+  <div class="layout single">
+    <div class="card">
+      <h2>🧠 PGM-FI 신호 흐름 — 센서 → ECM → 출력</h2>
+      <p class="muted">4-11 (24년형 이후 ED/KO OBD2형) 회로도·4-2~4-4 DTC 표 기준. ⚠️ 매뉴얼 4-2: “PGM-FI 기술적 특징과 각 센서 기능 / 증상 문제해결은 <b>기본 정비 지침서</b> 참조”.</p>
+      <div class="svg-wrap">
+        <svg id="svg-pgmfi" viewBox="0 0 1000 640" role="img" aria-label="PCX125 PGM-FI 신호 흐름">
+          <defs><pattern id="grid4" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#16223a" stroke-width="1"/></pattern></defs>
+          <rect x="0" y="0" width="1000" height="640" fill="url(#grid4)" opacity=".55"/>
+          <g id="wires-pgmfi"></g>
+
+          <g class="node" id="node4-ecm">
+            <rect x="410" y="50" width="220" height="470" rx="14" class="box"/>
+            <text x="520" y="86" text-anchor="middle" class="t1">ECM</text>
+            <text x="520" y="110" text-anchor="middle" class="t3">24년형 이후 ED/KO(OBD2)</text>
+            <text x="520" y="128" text-anchor="middle" class="t3">ECM 21P / 39P (검은색)</text>
+            <text x="520" y="150" text-anchor="middle" class="t3">IGN A-1 ← 메인 릴레이 출력</text>
+            <text x="520" y="168" text-anchor="middle" class="t3">BATT B-27 ← R/Bl</text>
+            <text x="520" y="196" text-anchor="middle" class="t3">INJ A-15 · IGN(코일) Y/Bu</text>
+            <text x="520" y="214" text-anchor="middle" class="t3">F-PUMP B-39 · PCS B-11</text>
+            <text x="520" y="232" text-anchor="middle" class="t3">IACV1A~2B A-16~19</text>
+            <text x="520" y="250" text-anchor="middle" class="t3">S/릴레이 B-10 · ST-SW B-19</text>
+            <text x="520" y="268" text-anchor="middle" class="t3">SSTAND-SW B-20 · ID-SW B-32</text>
+            <text x="520" y="296" text-anchor="middle" class="t3">VCC(5V) B-3 · SG B-4</text>
+            <text x="520" y="314" text-anchor="middle" class="t3">THR B-18 · PB B-16 · TA B-28</text>
+            <text x="520" y="332" text-anchor="middle" class="t3">TW B-17 · RVW B-29 · FVW B-30</text>
+            <text x="520" y="360" text-anchor="middle" class="t3">LAF IPP A-21 · LAF-HS B-1</text>
+            <text x="520" y="378" text-anchor="middle" class="t3">SO2 B-6 · SO2-HT A-2</text>
+            <text x="520" y="406" text-anchor="middle" class="t3">M-TRX B-8 · SCS B-21</text>
+            <text x="520" y="424" text-anchor="middle" class="t3">CAN1 H B-22 · CAN1 L B-35</text>
+            <text x="520" y="452" text-anchor="middle" class="t3">IHU A-11 · IHV A-5 · IHW A-13</text>
+            <text x="520" y="470" text-anchor="middle" class="t3">PCB A-12 · VOUT A-6</text>
+            <text x="520" y="498" text-anchor="middle" class="t3">(회로도 4-11)</text>
+          </g>
+
+          <!-- sensors -->
+          <g class="node" id="ns-ckp"><rect x="20" y="60" width="210" height="44" rx="9" class="box"/><text x="125" y="79" text-anchor="middle" class="t2">CKP 센서 (크랭크 위치)</text><text x="125" y="96" text-anchor="middle" class="t3">IHU·IHV·IHW · PCB</text></g>
+          <g class="node" id="ns-map"><rect x="20" y="118" width="210" height="44" rx="9" class="box"/><text x="125" y="137" text-anchor="middle" class="t2">센서 유닛 (MAP/IAT/TP)</text><text x="125" y="154" text-anchor="middle" class="t3">PB·TA·THR · 5 V 기준</text></g>
+          <g class="node" id="ns-ect"><rect x="20" y="176" width="210" height="44" rx="9" class="box"/><text x="125" y="195" text-anchor="middle" class="t2">ECT 센서 (냉각수 온도)</text><text x="125" y="212" text-anchor="middle" class="t3">TW · P/W</text></g>
+          <g class="node" id="ns-af"><rect x="20" y="234" width="210" height="44" rx="9" class="box"/><text x="125" y="253" text-anchor="middle" class="t2">A/F 센서 · 2차 O2 센서</text><text x="125" y="270" text-anchor="middle" class="t3">LAF · SO2</text></g>
+          <g class="node" id="ns-vs"><rect x="20" y="292" width="210" height="44" rx="9" class="box"/><text x="125" y="311" text-anchor="middle" class="t2">VS 센서 (차속)</text><text x="125" y="328" text-anchor="middle" class="t3">RVW · P/W</text></g>
+          <g class="node sw" id="ns-stand"><rect x="20" y="350" width="210" height="44" rx="9" class="box"/><text x="125" y="369" text-anchor="middle" class="t2">사이드스탠드 스위치</text><text x="125" y="386" text-anchor="middle" class="t3">SSTAND-SW · G/Bl–Lg</text></g>
+          <g class="node" id="ns-idle"><rect x="20" y="408" width="210" height="44" rx="9" class="box"/><text x="125" y="427" text-anchor="middle" class="t2">공회전 정지 스위치</text><text x="125" y="444" text-anchor="middle" class="t3">ID-SW · G/Bl–Gr</text></g>
+          <g class="node" id="ns-start"><rect x="20" y="466" width="210" height="44" rx="9" class="box"/><text x="125" y="485" text-anchor="middle" class="t2">스타터 스위치 → SCU</text><text x="125" y="502" text-anchor="middle" class="t3">ST-SW B-19 · Bu</text></g>
+
+          <!-- outputs -->
+          <g class="node" id="no-inj"><rect x="770" y="60" width="210" height="44" rx="9" class="box"/><text x="875" y="79" text-anchor="middle" class="t2">연료 인젝터</text><text x="875" y="96" text-anchor="middle" class="t3">INJ A-15 · P/Bu</text></g>
+          <g class="node" id="no-ign"><rect x="770" y="118" width="210" height="44" rx="9" class="box"/><text x="875" y="137" text-anchor="middle" class="t2">이그니션 코일 → 스파크</text><text x="875" y="154" text-anchor="middle" class="t3">IGN A-1 · Y/Bu</text></g>
+          <g class="node" id="no-pump"><rect x="770" y="176" width="210" height="44" rx="9" class="box"/><text x="875" y="195" text-anchor="middle" class="t2">연료 펌프</text><text x="875" y="212" text-anchor="middle" class="t3">F-PUMP B-39 · Y</text></g>
+          <g class="node" id="no-iacv"><rect x="770" y="234" width="210" height="44" rx="9" class="box"/><text x="875" y="253" text-anchor="middle" class="t2">IACV (아이들 공기)</text><text x="875" y="270" text-anchor="middle" class="t3">A-16 ~ A-19</text></g>
+          <g class="node" id="no-evap"><rect x="770" y="292" width="210" height="44" rx="9" class="box"/><text x="875" y="311" text-anchor="middle" class="t2">EVAP 퍼지 솔레노이드</text><text x="875" y="328" text-anchor="middle" class="t3">PCS B-11 · Gr</text></g>
+          <g class="node" id="no-relay"><rect x="770" y="350" width="210" height="44" rx="9" class="box"/><text x="875" y="369" text-anchor="middle" class="t2">스타터/충전 릴레이</text><text x="875" y="386" text-anchor="middle" class="t3">S/릴레이 B-10 · Y</text></g>
+          <g class="node" id="no-meter"><rect x="770" y="408" width="210" height="44" rx="9" class="box"/><text x="875" y="427" text-anchor="middle" class="t2">컴비네이션 미터</text><text x="875" y="444" text-anchor="middle" class="t3">M-TRX B-8 · Lg</text></g>
+          <g class="node" id="no-heater"><rect x="770" y="466" width="210" height="44" rx="9" class="box"/><text x="875" y="485" text-anchor="middle" class="t2">A/F·O2 센서 히터</text><text x="875" y="502" text-anchor="middle" class="t3">LAF-HS B-1 · SO2-HT A-2</text></g>
+
+          <text x="300" y="42" class="t3">센서 입력 (화살표 방향으로 신호)</text>
+          <text x="654" y="42" class="t3">ECM 출력 (전원 → 부품)</text>
+
+          <g id="cut-pgmfi" class="cut" visibility="hidden">
+            <circle r="17" class="cutc"/><path d="M-7,-7 L7,7 M7,-7 L-7,7" class="cutx"/>
+            <text y="-26" text-anchor="middle" class="cutt">여기서 끊김</text>
+          </g>
+        </svg>
+      </div>
+      <div class="scrollhint">← 좌우로 밀어서 회로 전체를 볼 수 있어요 →</div>
+      <div id="status-pgmfi" class="status">…</div>
+      <div class="toggles" id="toggles-pgmfi"></div>
+      <div class="specs">
+        <b>매뉴얼 쪽 · 규정값 (1-13, 4-11, 4-2~4-4)</b>
+        <ul>
+          <li>회로도: 21-22년형 <b>4-9</b> · 23-24년형 OBD2 <b>4-10</b> · 24년형 이후 OBD2 <b>4-11</b> · U OBD1 <b>4-12 · 4-13</b></li>
+          <li>IAT <b>1.0 – 1.3 kΩ (40°C)</b> · ECT 21-22년형 40°C <b>1.0 – 1.2 kΩ</b> / 22년형 이후 <b>1.0 – 1.3 kΩ</b>, 100°C <b>0.1 – 0.2 kΩ</b> · IACV <b>110 – 150 Ω (25°C)</b> · 인젝터 <b>11 – 13 Ω (24°C)</b> · EVAP <b>31 – 38 Ω (20°C)</b></li>
+          <li>MAP·TP 기준 전압 <b>4.75 – 5.25 V</b> (Y/W (+) – G/O (−), 4-17·4-23) · 연료 압력 21-22년형 <b>263 – 316 kPa</b> / 22년형 이후 <b>252 – 339 kPa</b> · 유량 <b>최소 82 cm³/10초 (12 V)</b></li>
+          <li>이그니션 스위치 ON 직후 <b>연료 펌프가 약 2초 동안 작동</b>하고 연료 압력이 증가 (2-2)</li>
+          <li>페일세이프: P0335 CKP “엔진 시동이 걸리지 않음” · P0351 코일 “연료 인젝터 및 이그니션 코일 작동 중지” · P0201 인젝터 “엔진 시동이 걸리지 않음” · P0511 IACV “엔진 스톨, 시동 걸기 어려움, 거친 공회전 상태” · P2158 VS “공회전 정지 시스템 중지” · P0122/0123 TP “엔진이 공회전 속도로 작동함, HSTC가 작동하지 않음” (4-2~4-4)</li>
+          <li>시험 주행(4-14): <b>약 60 km/h, 1분 이상, 2,500 – 8,000 rpm, 스로틀 열림각 5도 이상</b></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  제작: 2026-12-26 · 피클(대지아빠) PCX125 쉬운 수리 가이드 · 원문: 혼다 PCX125 (2021·2023·2025) 정비 지침서 WW125/A/S (421쪽) · 다른 차종 내용 없음 · 이 파일은 외부 이미지·스크립트·폰트를 불러오지 않습니다.
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var NS = "http://www.w3.org/2000/svg";
+  var LS = "pcx125_easy_manual_v1";
+
+  var DEFAULTS = {
+    v: 1,
+    tab: "start",
+    start: { battery:true, ign:false, fiFuse:true, brake:false, startSw:false, smartkey:true, standDown:true },
+    ignition: { ign:false, ckp:true, coil:true, fuse:true },
+    charging: { run:false, stator:true, fi:true },
+    pgmfi: { ign:false, ckp:true, standDown:false },
+    checks: {}
+  };
+
+  function clone(o){ return JSON.parse(JSON.stringify(o)); }
+
+  var state = loadState();
+  function loadState(){
+    try{
+      var raw = localStorage.getItem(LS);
+      if(raw){
+        var s = JSON.parse(raw);
+        if(s && s.v === 1){
+          var d = clone(DEFAULTS);
+          d.tab = s.tab || d.tab;
+          ["start","ignition","charging","pgmfi"].forEach(function(k){
+            if(s[k]) for(var key in d[k]) if(typeof s[k][key] === "boolean") d[k][key] = s[k][key];
+          });
+          d.checks = (s.checks && typeof s.checks === "object") ? s.checks : {};
+          return d;
+        }
+      }
+    }catch(e){}
+    return clone(DEFAULTS);
+  }
+  function saveState(){
+    try{ localStorage.setItem(LS, JSON.stringify(state)); }catch(e){}
+  }
+
+  /* ---------- wires ---------- */
+  var wireEls = {};
+  function mk(svgId, arr){
+    var layer = document.getElementById(svgId);
+    if(!layer) return;
+    arr.forEach(function(w){
+      var b = document.createElementNS(NS, "path");
+      b.setAttribute("d", w.d); b.setAttribute("class", "base");
+      var f = document.createElementNS(NS, "path");
+      f.setAttribute("d", w.d); f.setAttribute("class", "flow" + (w.kind ? " " + w.kind : ""));
+      layer.appendChild(b); layer.appendChild(f);
+      wireEls[w.id] = { b: b, f: f };
+    });
+  }
+  function live(id, on){
+    var e = wireEls[id]; if(!e) return;
+    e.f.classList.toggle("live", !!on);
+    e.b.classList.toggle("active", !!on);
+  }
+  function setSw(id, cls){
+    var n = document.getElementById(id); if(!n) return;
+    n.classList.remove("open","closed","dead","active");
+    if(cls) cls.split(" ").forEach(function(c){ n.classList.add(c); });
+  }
+  function cut(markerId, x, y, show, text){
+    var g = document.getElementById(markerId); if(!g) return;
+    if(show){
+      g.setAttribute("visibility","visible");
+      g.setAttribute("transform","translate(" + x + "," + y + ")");
+      var t = g.querySelector("text");
+      if(t) t.textContent = text || "여기서 끊김";
+    }else{
+      g.setAttribute("visibility","hidden");
+    }
+  }
+  function setStatus(id, cls, html){
+    var el = document.getElementById(id); if(!el) return;
+    el.className = "status " + (cls || "");
+    el.innerHTML = html;
+  }
+
+  /* ---------- wire definitions ---------- */
+  mk("wires-start", [
+    { id:"w1-bat-mainfuse",  d:"M160,420 L160,78 L175,78" },
+    { id:"w1-mainfuse-ign",  d:"M275,78 L310,78" },
+    { id:"w1-ign-fi",        d:"M440,78 L475,78" },
+    { id:"w1-fi-inh",        d:"M575,78 L612,78 L612,130 L655,130 L655,162" },
+    { id:"w1-inh-ss",        d:"M710,188 L740,188" },
+    { id:"w1-ss-scu",        d:"M850,188 L865,188" },
+    { id:"w1-scu-ecm",       d:"M927,255 L927,300" },
+    { id:"w1-ecm-relay",     d:"M865,362 L830,362" },
+    { id:"w1-bat-mainrelay", d:"M160,420 L185,420 L185,335 L205,335" },
+    { id:"w1-mainrelay-relay", d:"M335,335 L620,335" },
+    { id:"w1-relay-starter", d:"M680,415 L680,560 L522,560" },
+    { id:"w1-starter-gnd",   d:"M470,612 L470,640" },
+    { id:"w1-stand-ecm",     d:"M897,470 L897,425", kind:"sig" },
+    { id:"w1-stand-gnd",     d:"M897,540 L897,590", kind:"gnd" },
+    { id:"w1-bat-gnd",       d:"M100,496 L100,536", kind:"gnd" }
+  ]);
+  mk("wires-ignition", [
+    { id:"w2-bat-mainfuse",   d:"M160,400 L160,75 L180,75" },
+    { id:"w2-mainfuse-ign",   d:"M280,75 L310,75" },
+    { id:"w2-ign-relaycoil",  d:"M440,75 L600,78" },
+    { id:"w2-relaycoil-gnd",  d:"M780,78 L800,78 L800,45", kind:"gnd" },
+    { id:"w2-rbl-fifuse",     d:"M455,75 L455,176 L470,176" },
+    { id:"w2-fi-ecm",         d:"M570,176 L620,176 L620,235" },
+    { id:"w2-bat-relaycontact", d:"M160,400 L160,120 L600,120" },
+    { id:"w2-relaycontact-fuse", d:"M780,120 L795,120 L795,146 L810,146" },
+    { id:"w2-fuse-coil",      d:"M950,146 L970,146 L970,275 L870,275" },
+    { id:"w2-coil-ecm",       d:"M700,275 L670,275" },
+    { id:"w2-ecm-gnd",        d:"M595,345 L595,400", kind:"gnd" },
+    { id:"w2-ckp-ecm",        d:"M480,275 L520,275", kind:"sig" },
+    { id:"w2-coil-spark",     d:"M785,315 L785,392 L840,392" },
+    { id:"w2-spark-gnd",      d:"M910,424 L910,470", kind:"gnd" },
+    { id:"w2-bat-gnd",        d:"M100,470 L100,505", kind:"gnd" }
+  ]);
+  mk("wires-charging", [
+    { id:"w3-alt-ecm",        d:"M790,130 L750,130" },
+    { id:"w3-ecm-relay",      d:"M570,120 L540,120" },
+    { id:"w3-relay-mainrelay", d:"M350,120 L320,120" },
+    { id:"w3-mainrelay-mainfuse", d:"M200,120 L170,120" },
+    { id:"w3-mainfuse-bat",   d:"M60,120 L45,120 L45,310 L105,310 L105,350" },
+    { id:"w3-coil-ecm",       d:"M660,210 L660,300 L480,300 L480,175", kind:"sig" },
+    { id:"w3-fifuse-coil",    d:"M370,300 L480,300", kind:"sig" },
+    { id:"w3-alt-gnd",        d:"M880,180 L880,226", kind:"gnd" },
+    { id:"w3-ecm-gnd",        d:"M600,210 L600,356", kind:"gnd" },
+    { id:"w3-bat-gnd",        d:"M105,440 L105,496", kind:"gnd" }
+  ]);
+
+  var pgmWires = [];
+  (function(){
+    var sc = [["s-ckp",82],["s-map",140],["s-ect",198],["s-af",256],["s-vs",314],["s-stand",372],["s-idle",430],["s-start",488]];
+    sc.forEach(function(a){
+      pgmWires.push({ id:a[0], d:"M230," + a[1] + " L410," + a[1], kind:"sig" });
+    });
+    var oc = [["o-inj",82],["o-ign",140],["o-pump",198],["o-iacv",256],["o-evap",314],["o-relay",372],["o-meter",430],["o-heater",488]];
+    oc.forEach(function(a){
+      pgmWires.push({ id:a[0], d:"M630," + a[1] + " L770," + a[1] });
+    });
+    mk("wires-pgmfi", pgmWires);
+  })();
+
+  /* ---------- toggles ---------- */
+  var TOGGLES = {
+    start: [
+      { k:"ign",      t:"이그니션 스위치 (스마트키)", o:[["OFF",false],["ON",true]] },
+      { k:"standDown",t:"사이드스탠드 스위치",        o:[["접음(올림)=연속",false],["내림=열림",true]] },
+      { k:"brake",    t:"리어 브레이크 레버 · 인히비터 스위치", o:[["놓음(열림)",false],["꽉 쥠(닫힘)",true]] },
+      { k:"startSw",  t:"스타터 스위치 (우측 핸들바)", o:[["뗌",false],["누름",true]] },
+      { k:"smartkey", t:"스마트키 인증 (스마트 컨트롤 유닛)", o:[["인증 실패",false],["정상",true]] },
+      { k:"fiFuse",   t:"FI 퓨즈 7.5 A",              o:[["정상",true],["단선",false]] },
+      { k:"battery",  t:"배터리",                     o:[["정상",true],["방전",false]] }
+    ],
+    ignition: [
+      { k:"ign",  t:"이그니션 스위치", o:[["OFF",false],["ON",true]] },
+      { k:"ckp",  t:"CKP 센서(크랭크 위치) 신호", o:[["없음",false],["있음",true]] },
+      { k:"coil", t:"이그니션 코일 1차 회로", o:[["정상",true],["단선",false]] },
+      { k:"fuse", t:"INJ·F/P 퓨즈 10 A", o:[["정상",true],["단선",false]] }
+    ],
+    charging: [
+      { k:"run",    t:"엔진 회전 (알터네이터 발전)", o:[["정지",false],["회전",true]] },
+      { k:"stator", t:"스테이터(충전 코일) 저항", o:[["정상 0.03–0.20 Ω",true],["규정 밖",false]] },
+      { k:"fi",     t:"FI 퓨즈 7.5 A (릴레이 코일 전원)", o:[["정상",true],["단선",false]] }
+    ],
+    pgmfi: [
+      { k:"ign",      t:"이그니션 스위치", o:[["OFF",false],["ON",true]] },
+      { k:"ckp",      t:"CKP 센서 펄스", o:[["없음",false],["있음",true]] },
+      { k:"standDown",t:"사이드스탠드 스위치", o:[["접음=연속",false],["내림=열림",true]] }
+    ]
+  };
+
+  function renderToggles(circuit){
+    var wrap = document.getElementById("toggles-" + circuit);
+    if(!wrap) return;
+    wrap.innerHTML = "";
+    TOGGLES[circuit].forEach(function(t){
+      var row = document.createElement("div"); row.className = "toggle";
+      var lab = document.createElement("span"); lab.className = "tg-label"; lab.textContent = t.t;
+      row.appendChild(lab);
+      var seg = document.createElement("div"); seg.className = "seg";
+      t.o.forEach(function(op){
+        var b = document.createElement("button"); b.type = "button"; b.textContent = op[0];
+        if(state[circuit][t.k] === op[1]) b.classList.add("on");
+        b.addEventListener("click", function(){
+          state[circuit][t.k] = op[1];
+          saveState();
+          renderAll();
+        });
+        seg.appendChild(b);
+      });
+      row.appendChild(seg);
+      wrap.appendChild(row);
+    });
+  }
+
+  /* ---------- circuit renders ---------- */
+  function renderStart(){
+    var s = state.start;
+    var power = s.battery;
+    var afterIgn = power && s.ign;
+    var afterFi = afterIgn && s.fiFuse;
+    var afterBrake = afterFi && s.brake;
+    var afterStartSw = afterBrake && s.startSw;
+    var afterKey = afterStartSw && s.smartkey;
+    var standOk = !s.standDown;
+    var relayCoil = afterKey && standOk;
+    var relayContact = relayCoil && power && s.ign;
+
+    live("w1-bat-mainfuse", power);
+    live("w1-mainfuse-ign", power);
+    live("w1-ign-fi", afterIgn);
+    live("w1-fi-inh", afterFi);
+    live("w1-inh-ss", afterBrake);
+    live("w1-ss-scu", afterStartSw);
+    live("w1-scu-ecm", afterKey);
+    live("w1-ecm-relay", relayCoil);
+    live("w1-bat-mainrelay", power);
+    live("w1-mainrelay-relay", power && s.ign);
+    live("w1-relay-starter", relayContact);
+    live("w1-starter-gnd", relayContact);
+    live("w1-stand-ecm", power && s.ign && standOk);
+    live("w1-stand-gnd", power && s.ign && standOk);
+    live("w1-bat-gnd", power);
+
+    setSw("node-battery", power ? "" : "dead");
+    setSw("node-mainfuse", s.battery ? "closed" : "open");
+    setSw("node-ign", s.ign ? "closed" : "open");
+    setSw("node-fifuse", s.fiFuse ? "closed" : "open");
+    setSw("node-inhibitor", s.brake ? "closed" : "open");
+    setSw("node-startersw", s.startSw ? "closed" : "open");
+    setSw("node-scu", s.smartkey ? "closed" : "open");
+    setSw("node-stand", standOk ? "closed" : "open");
+    setSw("node-mainrelay", s.ign ? "closed" : "open");
+    setSw("node-relay", relayCoil ? "closed" : "open");
+    setSw("node-starter", relayContact ? "active" : "");
+    var rot = document.querySelector("#node-starter .rot");
+    if(rot) rot.classList.toggle("spinner", !!relayContact);
+
+    var msg, cls = "bad", pos = null;
+    if(!s.battery){
+      msg = "❌ <b>배터리 방전</b> — 모든 전원이 끊김. 완전 충전 <b>최소 12.8 V</b> / <b>12.4 V 미만</b>이면 충전 필요 (1-13)";
+      pos = [100,448];
+    }else if(!s.ign){
+      msg = "❌ <b>이그니션 OFF</b> — FI 퓨즈(7.5 A)로 전원이 안 감. 메인 릴레이 코일도 켜지지 않음 (4-110)";
+      pos = [375,78];
+    }else if(!s.fiFuse){
+      msg = "❌ <b>FI 퓨즈 7.5 A 단선</b> — 인히비터 스위치·스타터 스위치 줄의 유일한 전원이 끊김 (4-110 · 4-111 1단계)";
+      pos = [525,78];
+    }else if(!s.brake){
+      msg = "❌ <b>인히비터 스위치 열림</b>(리어 브레이크 레버를 안 켬) — 스타터 스위치로 전원이 못 감 (4-112 3단계)";
+      pos = [655,188];
+    }else if(!s.startSw){
+      msg = "❌ <b>스타터 스위치를 안 누름</b> — 스마트 컨트롤 유닛 <b>15 START SW</b> 신호 없음 (4-112 3단계)";
+      pos = [795,188];
+    }else if(!s.smartkey){
+      msg = "❌ <b>스마트키 인증 실패</b> — 스마트 컨트롤 유닛이 <b>19 ENG START → ECM B-19 ST-SW</b> 를 안 보냄 (4-163)";
+      pos = [927,192];
+    }else if(s.standDown){
+      msg = "❌ <b>사이드스탠드 스위치 열림</b>(스탠드 내림) — ECM <b>SSTAND-SW</b>(G/Bl–Lg) 신호 없음 → 시동 차단 (4-111 2단계)";
+      pos = [897,505];
+    }else{
+      cls = "ok";
+      msg = "✅ <b>전류가 흐릅니다</b>: 배터리(+) → 메인 퓨즈 30 A → 이그니션 스위치 → FI 퓨즈 7.5 A → 인히비터 스위치 → 스타터 스위치 → 스마트 컨트롤 유닛 → ECM → 스타터/충전 릴레이 → 스타터 → 접지(−). 스타터가 돌고 시동이 걸립니다.";
+    }
+    setStatus("status-start", cls, msg);
+    if(pos) cut("cut-start", pos[0], pos[1], true, "여기서 끊김"); else cut("cut-start", 0, 0, false);
+  }
+
+  function renderIgnition(){
+    var s = state.ignition;
+    var afterIgn = s.ign;
+    var afterFuse = s.ign && s.fuse;
+    var spark = s.ign && s.fuse && s.coil && s.ckp;
+
+    live("w2-bat-mainfuse", true);
+    live("w2-mainfuse-ign", true);
+    live("w2-ign-relaycoil", afterIgn);
+    live("w2-relaycoil-gnd", afterIgn);
+    live("w2-rbl-fifuse", afterIgn);
+    live("w2-fi-ecm", afterIgn);
+    live("w2-bat-relaycontact", true);
+    live("w2-relaycontact-fuse", afterFuse);
+    live("w2-fuse-coil", afterFuse);
+    live("w2-coil-ecm", spark);
+    live("w2-ecm-gnd", spark);
+    live("w2-ckp-ecm", s.ckp);
+    live("w2-coil-spark", spark);
+    live("w2-spark-gnd", spark);
+    live("w2-bat-gnd", true);
+
+    setSw("node2-battery", "");
+    setSw("node2-mainfuse", "closed");
+    setSw("node2-ign", s.ign ? "closed" : "open");
+    setSw("node2-fifuse", "closed");
+    setSw("node2-mainrelay", s.ign ? "closed" : "open");
+    setSw("node2-fuse10", s.fuse ? "closed" : "open");
+    setSw("node2-coil", s.coil ? "closed" : "open");
+    setSw("node2-ckp", s.ckp ? "active" : "");
+    setSw("node2-spark", spark ? "active" : "");
+
+    var msg, cls = "bad", pos = null;
+    if(!s.ign){
+      msg = "❌ <b>이그니션 OFF</b> — 메인 릴레이 코일(R/Bl → G)과 FI 퓨즈 7.5 A로 전원이 안 감 → 접점이 열려 있음 (4-105 · 4-11)";
+      pos = [375,75];
+    }else if(!s.fuse){
+      msg = "❌ <b>INJ·F/P 퓨즈 10 A 단선</b> — 이그니션 코일·연료 인젝터·연료 펌프로 전원(Bl/W)이 안 감 (4-11 · 4-105)";
+      pos = [880,146];
+    }else if(!s.ckp){
+      msg = "❌ <b>CKP 신호 없음</b> — DTC <b>P0335</b> “엔진 시동이 걸리지 않음”. ECM이 점화 시점을 못 잡음 (4-3 · 4-31)";
+      pos = [410,275];
+    }else if(!s.coil){
+      msg = "❌ <b>이그니션 코일 1차 회로 단선</b> — DTC <b>P0351</b> “연료 인젝터 및 이그니션 코일 작동 중지” (4-3 · 4-33)";
+      pos = [785,275];
+    }else{
+      cls = "ok";
+      msg = "✅ <b>불꽃 발생</b>: 배터리(+) → 메인 퓨즈 30 A → R/W → 이그니션 스위치 → R/Bl → ① 메인 릴레이 <b>코일</b> → G → 접지 ② FI 퓨즈 7.5 A → Bl/R → ECM · 메인 릴레이 <b>접점</b> 닫힘(R/W → Bl/Y) → INJ·F/P 퓨즈 10 A → Bl/W → 이그니션 코일 → ECM <b>IGN(A-1)</b>이 1차(Y/Bu)를 접지 → 스파크 플러그. 최대 전압 <b>최소 100 V</b> (4-106)";
+    }
+    setStatus("status-ignition", cls, msg);
+    if(pos) cut("cut-ignition", pos[0], pos[1], true); else cut("cut-ignition", 0, 0, false);
+  }
+
+  function renderCharging(){
+    var s = state.charging;
+    var gen = s.run && s.stator;
+    var coil = s.run && s.fi;
+    var path = gen && coil;
+
+    live("w3-alt-ecm", gen);
+    live("w3-ecm-relay", gen);
+    live("w3-relay-mainrelay", path);
+    live("w3-mainrelay-mainfuse", path);
+    live("w3-mainfuse-bat", path);
+    live("w3-coil-ecm", coil);
+    live("w3-fifuse-coil", coil);
+    live("w3-alt-gnd", gen);
+    live("w3-ecm-gnd", s.run);
+    live("w3-bat-gnd", true);
+
+    setSw("node3-battery", "");
+    setSw("node3-mainfuse", "closed");
+    setSw("node3-mainrelay", s.run ? "closed" : "open");
+    setSw("node3-relay", coil ? "closed" : "open");
+    setSw("node3-fifuse", s.fi ? "closed" : "open");
+    setSw("node3-ecm", s.run ? "active" : "");
+    setSw("node3-alt", s.run ? "active" : "");
+
+    var msg, cls = "bad", pos = null;
+    if(!s.run){
+      msg = "❌ <b>엔진 정지</b> — 알터네이터가 발전하지 않음. 충전은 엔진이 돌 때만 (4-137 회로도)";
+      pos = [880,130];
+    }else if(!s.fi){
+      msg = "❌ <b>FI 퓨즈 7.5 A 단선</b> — 스타터/충전 릴레이 코일(Bl/R) 전원이 없어 충전 접점이 닫히지 않음 (4-137 · 4-110)";
+      pos = [305,300];
+    }else if(!s.stator){
+      msg = "❌ <b>스테이터(충전 코일) 저항 규정 밖</b> — 규정 <b>0.03 – 0.20 Ω (20°C)</b> (4-112 6단계 · 1-13). 와이어 정상이면 알터네이터/스타터 교체";
+      pos = [660,135];
+    }else{
+      cls = "ok";
+      msg = "✅ <b>충전 중</b>: 알터네이터 3상(R/Y·R/W·R/Bu) → ECM(D-3·D-2·D-1) → ECM <b>P(+) C-1</b> → 스타터/충전 릴레이 접점 → 메인 릴레이 접점 → 메인 퓨즈 30 A → 배터리(+) → 접지. 알터네이터 용량 <b>0.57 W/5,000 rpm</b> (1-13)";
+    }
+    setStatus("status-charging", cls, msg);
+    if(pos) cut("cut-charging", pos[0], pos[1], true); else cut("cut-charging", 0, 0, false);
+  }
+
+  function renderPgmfi(){
+    var s = state.pgmfi;
+    var on = s.ign;
+    var ckp = on && s.ckp;
+    var standOk = !s.standDown;
+
+    live("s-ckp", ckp);
+    live("s-map", on);
+    live("s-ect", on);
+    live("s-af", on);
+    live("s-vs", on);
+    live("s-stand", on && standOk);
+    live("s-idle", on);
+    live("s-start", on);
+
+    live("o-inj", ckp);
+    live("o-ign", ckp);
+    live("o-pump", on);
+    live("o-iacv", on);
+    live("o-evap", on);
+    live("o-relay", ckp && standOk);
+    live("o-meter", on);
+    live("o-heater", on);
+
+    setSw("ns-ckp", ckp ? "active" : "");
+    setSw("ns-map", on ? "active" : "");
+    setSw("ns-ect", on ? "active" : "");
+    setSw("ns-af", on ? "active" : "");
+    setSw("ns-vs", on ? "active" : "");
+    setSw("ns-idle", on ? "active" : "");
+    setSw("ns-start", on ? "active" : "");
+    setSw("ns-stand", standOk ? "closed" : "open");
+
+    setSw("no-inj", ckp ? "active" : "");
+    setSw("no-ign", ckp ? "active" : "");
+    setSw("no-pump", on ? "active" : "");
+    setSw("no-iacv", on ? "active" : "");
+    setSw("no-evap", on ? "active" : "");
+    setSw("no-relay", (ckp && standOk) ? "active" : "");
+    setSw("no-meter", on ? "active" : "");
+    setSw("no-heater", on ? "active" : "");
+    setSw("node4-ecm", on ? "active" : "");
+
+    var msg, cls = "bad";
+    if(!on){
+      msg = "❌ <b>이그니션 OFF</b> — ECM <b>IGN A-1</b>에 전원이 안 들어옴 (4-11)";
+    }else if(s.standDown){
+      msg = "❌ <b>사이드스탠드 스위치 열림</b>(스탠드 내림) — ECM <b>SSTAND-SW</b> 없음 → 시동 차단 (4-111 2단계). (연료 펌프는 이그니션 ON 직후 약 2초 작동 — 2-2)";
+    }else if(!s.ckp){
+      msg = "❌ <b>CKP 펄스 없음</b> — DTC <b>P0335</b> “엔진 시동이 걸리지 않음” → 인젝터·이그니션 코일 출력 중지 (4-3 · 4-31)";
+    }else{
+      cls = "ok";
+      msg = "✅ <b>정상</b>: CKP 펄스(IHU A-11 · IHV A-5 · IHW A-13) → ECM → 연료 인젝터(INJ A-15) · 이그니션 코일(IGN A-1) · 연료 펌프(F-PUMP B-39) · IACV(A-16~19) · EVAP(PCS B-11) 제어";
+    }
+    setStatus("status-pgmfi", cls, msg);
+    if(cls === "ok") cut("cut-pgmfi", 0, 0, false); else cut("cut-pgmfi", 520, 285, true);
+  }
+
+  /* ---------- checklist ---------- */
+  var STEPS = [
+    { id:"pre", n:"사", title:"사전 점검 (4-111 머리말)",
+      desc:"배터리 상태(완전 충전 최소 12.8 V / 12.4 V 미만이면 충전 필요, 1-13) · 퓨즈 단선 · 관련 단자/커넥터 접촉 불량 · 이모빌라이저 통신 회로(4-174~175) · DTC(PGM-FI, 4-2). 우측 프런트 사이드 커버(3-15)를 뗀다.",
+      passLabel:"확인했음 (이상 없음)", failLabel:"이상 있음",
+      failConc:"배터리·퓨즈·커넥터·이모빌라이저 통신 회로를 먼저 수리한 뒤 다시 점검 (4-111 · 1-13 · 4-174~175)",
+      failPreset:{ battery:false } },
+    { id:"s1", n:"1", title:"스타터/충전 릴레이 회로 검사 (4-111 · 4-113 · 4-115)",
+      desc:"검사 대상: 스타터/충전 릴레이 · FI 퓨즈 7.5 A · 스위치 회로 R·R/Y · 코일 회로 Bl/R·Y. 부품이 정상입니까?",
+      passLabel:"예 — 정상", failLabel:"아니요 — 이상",
+      failConc:"결함 부품 수리: 스타터/충전 릴레이 · FI 퓨즈 7.5 A · 스위치 회로(R·R/Y) · 코일 회로(Bl/R·Y)",
+      failPreset:{ fiFuse:false } },
+    { id:"s2", n:"2", title:"사이드스탠드 스위치 검사 (4-111 · 4-113 · 4-115)",
+      desc:"연결 G/W – G/Bl (21-22년형) / Lg – G/Bl (23-24년형·24년형 이후). 사이드스탠드를 넣었을 때(접었을 때)만 연속성이 있습니까?",
+      passLabel:"예 — 접었을 때만 연속", failLabel:"아니요 — 연속 안 됨",
+      failConc:"사이드스탠드 스위치 · 관련 회로를 수리/교체 (스위치 35700-K1A-N01 · 4-156~157)",
+      failPreset:{ standDown:true } },
+    { id:"s3", n:"3", title:"스타터 스위치/인히비터 스위치 회로 검사 (4-112 · 4-114 · 4-116)",
+      desc:"연결 Bl/R(FI 퓨즈) – Bl/R(스마트 컨트롤 유닛) [21-24년형] / Bl/R(FI 7.5 A) – W(스마트 컨트롤 유닛) [24년형 이후]. 리어 브레이크 레버를 꽉 쥐고 스타터 스위치를 누릅니다. 연속성이 존재합니까?",
+      passLabel:"예 — 연속 있음", failLabel:"아니요 — 연속 없음",
+      failConc:"인히비터 스위치 · 스타터 스위치(우측 핸들바 스위치) · 관련 회로를 점검/교체",
+      failPreset:{ brake:false } },
+    { id:"s4", n:"4", title:"스타터 신호 라인 검사 (4-112 · 4-114 · 4-116)",
+      desc:"연결 Bu/Bl – Bu/Bl (21-22년형) / Bu – Bu (23-24년형·24년형 이후). 연속성이 존재합니까?",
+      passLabel:"예 — 연속 있음", failLabel:"아니요 — 연속 없음",
+      failConc:"Bu/Bl(또는 Bu) 와이어 결함 — 배선 수리",
+      failPreset:{ startSw:false } },
+    { id:"s5", n:"5", title:"스마트 컨트롤 유닛 검사 (4-112 · 4-114 · 4-116)",
+      desc:"스마트 컨트롤 유닛을 신품으로 교체한 후 재점검합니다. 엔진 시동이 걸립니까?",
+      passLabel:"예 — 시동 걸림", failLabel:"아니요 — 안 걸림",
+      passConc:"본래 스마트 컨트롤 유닛 결함 — 교체로 완료 ✅ (교체 시 스마트 인증 ID 등록 4-185~4-191)",
+      failConc:"6단계(스테이터 저항 검사)로 계속",
+      failPreset:{} },
+    { id:"s6", n:"6", title:"스테이터 저항 검사 (4-112 · 4-114 · 4-116)",
+      desc:"연결 R/Y – R/W, R/Y – R/Bu, R/W – R/Bu. 저항이 0.03 – 0.20 Ω (20°C) 이내입니까?",
+      passLabel:"예 — 규정 안", failLabel:"아니요 — 규정 밖",
+      failConc:"R/Y·R/W·R/Bu 와이어 결함 → 와이어가 정상이면 알터네이터/스타터를 신품으로 교체한 후 다시 점검",
+      passConc:"ECM을 신품으로 교체한 후 다시 점검 (교체 시 크랭크 펄스 초기화 학습 4-99 · 이모빌라이저 인증 ID 등록 4-189)",
+      failPreset:{} }
+  ];
+  var FLOW = ["pre","s1","s2","s3","s4","s5","s6"];
+  function stepById(id){ for(var i=0;i<STEPS.length;i++) if(STEPS[i].id === id) return STEPS[i]; return null; }
+
+  function flowState(){
+    var current = null, conclusion = null, doneMain = 0;
+    for(var i=0;i<FLOW.length;i++){
+      var id = FLOW[i];
+      var r = state.checks[id];
+      if(!r){ current = id; break; }
+      if(id !== "pre") doneMain++;
+      if(id === "pre"){
+        if(r === "fail"){ conclusion = { type:"fix", title:"사전 점검에서 이상", text:stepById("pre").failConc }; break; }
+        continue;
+      }
+      if(id === "s5"){
+        if(r === "pass"){ conclusion = { type:"ok", title:"결론 — 원인 확정", text:stepById("s5").passConc }; break; }
+        continue;
+      }
+      if(id === "s6"){
+        conclusion = (r === "pass")
+          ? { type:"fix", title:"결론 — ECM 교체", text:stepById("s6").passConc }
+          : { type:"fix", title:"결론 — 알터네이터/스타터(스테이터) 교체", text:stepById("s6").failConc };
+        break;
+      }
+      if(r === "fail"){ conclusion = { type:"fix", title:"결론 — 여기를 수리/교체", text:stepById(id).failConc }; break; }
+    }
+    return { current: current, conclusion: conclusion, doneMain: doneMain };
+  }
+
+  function applyPreset(id, fail){
+    var base = { battery:true, ign:true, fiFuse:true, brake:true, startSw:true, smartkey:true, standDown:false };
+    var st = base;
+    if(fail){
+      var stp = stepById(id);
+      if(stp && stp.failPreset) for(var k in stp.failPreset) st[k] = stp.failPreset[k];
+    }
+    for(var key in st) state.start[key] = st[key];
+  }
+
+  function renderChecklist(){
+    var fs = flowState();
+    var wrap = document.getElementById("checklist");
+    var conc = document.getElementById("conclusion");
+    var fill = document.getElementById("barFill");
+    var ptxt = document.getElementById("progressText");
+    wrap.innerHTML = "";
+    if(fill) fill.style.width = Math.round(Math.min(fs.doneMain,6) / 6 * 100) + "%";
+    if(ptxt) ptxt.textContent = Math.min(fs.doneMain,6) + " / 6단계 확인";
+
+    STEPS.forEach(function(st){
+      var r = state.checks[st.id];
+      var cls = "step";
+      if(r) cls += (r === "pass" ? " done-pass" : " done-fail");
+      else if(fs.current === st.id) cls += " current";
+      else cls += " locked";
+
+      var div = document.createElement("div"); div.className = cls;
+      var head = document.createElement("div"); head.className = "head";
+      var num = document.createElement("span"); num.className = "num"; num.textContent = st.n;
+      var box = document.createElement("div");
+      var h3 = document.createElement("h3"); h3.textContent = st.title;
+      if(r){
+        var b = document.createElement("span"); b.className = "badge-res";
+        b.textContent = (r === "pass" ? "✓ " : "✕ ") + (r === "pass" ? st.passLabel : st.failLabel);
+        h3.appendChild(b);
+      }
+      var p = document.createElement("p"); p.textContent = st.desc;
+      box.appendChild(h3); box.appendChild(p);
+      head.appendChild(num); head.appendChild(box); div.appendChild(head);
+
+      var act = document.createElement("div"); act.className = "actions";
+      if(!r && fs.current === st.id){
+        var bp = document.createElement("button"); bp.type="button"; bp.className="pass"; bp.textContent = "✓ " + st.passLabel;
+        bp.addEventListener("click", function(){ answer(st.id, "pass"); });
+        var bf = document.createElement("button"); bf.type="button"; bf.className="fail"; bf.textContent = "✕ " + st.failLabel;
+        bf.addEventListener("click", function(){ answer(st.id, "fail"); });
+        act.appendChild(bp); act.appendChild(bf);
+      }
+      if(r){
+        var again = document.createElement("button"); again.type="button"; again.className="ghost";
+        again.textContent = "이 단계 다시 하기"; again.addEventListener("click", function(){ redo(st.id); });
+        act.appendChild(again);
+      }
+      if(!r && fs.current === st.id){
+        var g = document.createElement("button"); g.type="button"; g.className="ghost";
+        g.textContent = "회로 그림으로 보기";
+        g.addEventListener("click", function(){ applyPreset(st.id, false); saveState(); showTab("start"); renderAll(); window.scrollTo({top:0, behavior:"smooth"}); });
+        act.appendChild(g);
+      }
+      div.appendChild(act);
+      wrap.appendChild(div);
+    });
+
+    if(fs.conclusion){
+      var c = fs.conclusion;
+      conc.innerHTML = "";
+      var cd = document.createElement("div"); cd.className = "conclusion " + (c.type === "ok" ? "ok" : "fix");
+      var ch = document.createElement("h3"); ch.textContent = (c.type === "ok" ? "✅ " : "🔧 ") + c.title;
+      var cp = document.createElement("div"); cp.textContent = c.text;
+      cd.appendChild(ch); cd.appendChild(cp);
+      var note = document.createElement("div"); note.className = "muted"; note.style.marginTop = "4px";
+      note.textContent = "수리 후: 시동 확인 → 공회전 1,700 ± 100 rpm (4-107) → DTC 삭제·재점검 → 시험 주행(약 60 km/h, 1분 이상, 2,500–8,000 rpm, 스로틀 열림도 5도 이상, 4-14)";
+      cd.appendChild(note);
+      conc.appendChild(cd);
+    }else{
+      conc.innerHTML = "";
+    }
+  }
+
+  function answer(id, res){
+    state.checks[id] = res;
+    var idx = FLOW.indexOf(id);
+    for(var i=idx+1;i<FLOW.length;i++) delete state.checks[FLOW[i]];
+    applyPreset(id, res === "fail" && !(id === "s5" || id === "s6"));
+    saveState();
+    renderAll();
+  }
+  function redo(id){
+    var idx = FLOW.indexOf(id);
+    for(var i=idx;i<FLOW.length;i++) delete state.checks[FLOW[i]];
+    saveState();
+    renderAll();
+  }
+
+  /* ---------- tabs and all ---------- */
+  function showTab(name){
+    state.tab = name;
+    var btns = document.querySelectorAll(".tabbtn");
+    for(var i=0;i<btns.length;i++) btns[i].classList.toggle("active", btns[i].getAttribute("data-tab") === name);
+    var panels = document.querySelectorAll(".tab-panel");
+    for(var j=0;j<panels.length;j++) panels[j].classList.toggle("active", panels[j].getAttribute("data-panel") === name);
+    saveState();
+  }
+
+  function renderAll(){
+    renderToggles("start"); renderToggles("ignition"); renderToggles("charging"); renderToggles("pgmfi");
+    renderStart(); renderIgnition(); renderCharging(); renderPgmfi();
+    renderChecklist();
+  }
+
+  document.addEventListener("DOMContentLoaded", function(){
+    var btns = document.querySelectorAll(".tabbtn");
+    for(var i=0;i<btns.length;i++){
+      (function(b){
+        b.addEventListener("click", function(){ showTab(b.getAttribute("data-tab")); renderAll(); });
+      })(btns[i]);
+    }
+    var reset = document.getElementById("resetBtn");
+    if(reset){
+      reset.addEventListener("click", function(){
+        var tab = state.tab;
+        state = clone(DEFAULTS);
+        state.tab = tab;
+        saveState();
+        showTab(tab);
+        renderAll();
+      });
+    }
+    showTab(state.tab || "start");
+    renderAll();
+  });
+})();
+</script>
+</body>
+</html>
