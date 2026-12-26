@@ -1,5 +1,5 @@
 {
- "builtAt": "2026-12-26 15:46:28",
+ "builtAt": "2026-12-26 17:12:43",
  "models": [
   {
    "id": "scv125s",
@@ -23,13 +23,18 @@
    "docs": 4,
    "html": "pcx125.html",
    "htmlMd5": "d16a54dc21f2f5e3b37607f48ee72cbb",
-   "jsonBytes": 211457,
+   "jsonBytes": 313471,
    "titles": [
     "📘 PCX125 연료 펌프 교체 — 처음부터 끝까지 (전 과정 카드)",
     "📘 PCX125 시스템 로직 · 인터락 정리 (PCX125 매뉴얼만으로)",
     "📘 PCX125 증상별 수리 카드 (8장)",
     "📘 PCX125 커버·패널 탈거 순서 + 볼트·스크류 대조표"
-   ]
+   ],
+   "flow": {
+    "cards": 8,
+    "nodes": 150
+   },
+   "flowSrc": "03-PCX125-증상별-수리카드.flows.json"
   },
   {
    "id": "forza350",
